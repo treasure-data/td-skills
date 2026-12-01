@@ -7,78 +7,133 @@
   Keep the CSS as it is. The CSS is inline only. Do not use JavaScript, external fonts, or external images.
   Match the labels to the output language (the template labels are in Japanese).
   Escape < > & in the transcript text. Do not write weekdays from memory.
+  Layout: the sections stay in the same order as the Markdown. On a wide screen the CSS puts 宿題, 未決事項, and 要確認 in a right column; on a narrow screen and in print, everything is one column. Do not change the order of the sections or the class names (s-summary, s-decisions, s-homework, s-open, s-discussion, s-confirm).
 -->
 <style>
-:root{--ink:#140F24;--sub:#5A5570;--line:#E2DDEE;--brand:#7B32DC;--brand-d:#5A21A8;--soft:#EFE9FC;--bg:#F7F5F9}
+:root{--ink:#15121F;--ink2:#2F2B3D;--sub:#575266;--mute:#8A8599;--line:#E4E0EC;--line2:#EFECF4;--bg:#F6F4FA;--p:#6B2FD0;--p-d:#4B1CA0;--p-dd:#24104F;--p-s:#EDE5FC;--p-t:#F5F1FD;--g:#17785A;--g-s:#E2F3EC;--a:#B0600C;--a-s:#FDF2E3;--r:#C2364F;--grey:#C9C6D6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:24px 20px 56px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--brand);padding-bottom:12px}
-.top h1{font-size:24px;margin:0;line-height:1.3;color:var(--brand-d)}
-.top .meta{color:var(--sub);font-size:13px;margin-top:2px}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.8 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 32px 56px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub);font-weight:600}
+.top .kind{color:#fff;background:var(--p);border-radius:6px;padding:1px 10px;font-weight:700;letter-spacing:.06em}
+.top .meta i{width:4px;height:4px;border-radius:50%;background:var(--mute)}
+.top h1{font-size:30px;line-height:1.4;margin:10px 0 0;font-weight:800}
 .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px 10px;font-size:12px;color:var(--sub);white-space:nowrap}
-.badge.key{border-color:var(--brand);color:var(--brand-d);font-weight:700}
-.lead{margin:22px 0 6px;font-size:20px;font-weight:700;line-height:1.5}
-.info{display:grid;grid-template-columns:7em 1fr;gap:4px 12px;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin:14px 0 18px}
-.info span:nth-child(odd){color:var(--sub)}
-section.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:16px 20px;margin-bottom:14px}
-section.panel h2{font-size:16px;margin:0 0 8px;color:var(--brand-d)}
-section.panel ul,section.panel ol{margin:0;padding-left:1.4em}
-section.panel li{margin-bottom:2px}
-section.panel h3{font-size:14px;margin:14px 0 4px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th{background:var(--soft);color:var(--brand-d);text-align:left;padding:7px 10px;border:1px solid var(--line);font-weight:700}
-td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
-.tbc{border-left:4px solid var(--brand);background:var(--soft)}
-.tbc h2{color:var(--brand-d)}
-footer{margin-top:22px;font-size:12px;color:var(--sub)}
+.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 12px;font-size:12px;color:var(--sub);white-space:nowrap;font-weight:600}
+.badge.key{border-color:#D9CCF6;background:var(--p-s);color:var(--p-d);font-weight:700}
+.badge.open{border-color:#D9CCF6;background:var(--p-s);color:var(--p-d);font-weight:700}
+.badge.mute{border-color:var(--line2);background:var(--line2);color:var(--sub)}
+.lead{margin:20px 0 0;padding:22px 28px;background:var(--p-dd);color:#fff;border-radius:16px;font-size:18px;line-height:1.8;font-weight:600;box-shadow:0 16px 40px -26px rgba(36,16,79,.6)}
+.lead mark{background:none;color:#fff;font-weight:800;box-shadow:inset 0 -.45em 0 rgba(150,110,240,.55)}
+.ts{display:inline-block;font:700 11.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;color:var(--p-d);background:#fff;border:1px solid #D9CCF6;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none;line-height:1}
+.av.a{background:#7444D6}.av.b{background:#1F8A66}.av.c{background:#4F6BD8}.av.d{background:#C77432}.av.e{background:#A0698F}.av.x{background:#B8B3C6}
+.av.sm{width:20px;height:20px;font-size:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.panel h2{font-size:17px;font-weight:800;margin:0 0 12px}
+.panel h3{font-size:14.5px;font-weight:800;margin:16px 0 6px}
+.panel h3:first-of-type{margin-top:0}
+.panel ul{list-style:none;margin:0;padding:0}
+.panel ul li{position:relative;padding-left:18px;margin-bottom:8px;color:var(--ink2)}
+.panel ul li:last-child{margin-bottom:0}
+.panel ul li::before{content:"";position:absolute;left:2px;top:.7em;width:7px;height:7px;border-radius:2px;background:var(--p);opacity:.55}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--p-t);color:var(--p-d);text-align:left;padding:8px 12px;border-bottom:1px solid #E6DDF9;font-weight:800;font-size:12.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.cols{display:grid;gap:18px 24px;margin-top:20px;align-items:start}
+.cols>.panel{margin:0}
+.cols>.wide{grid-column:1/-1;grid-row:auto}
+.tbc,.note{border-left:4px solid var(--p);background:var(--p-t)}
+.todo{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.todo:first-of-type{border-top:none;padding-top:2px}
+.cb{width:18px;height:18px;border:2px solid #B9A6E6;border-radius:5px;margin-top:3px}
+.todo p{margin:0;font-size:14.5px;font-weight:600;line-height:1.65}
+.by{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px;color:var(--sub);font-weight:600;flex-wrap:wrap}
+.by .av{width:20px;height:20px;font-size:10px}
+.by b{color:var(--ink2);font-weight:700}
+.due{margin-left:auto;font-weight:800;color:#fff;background:var(--p);border-radius:6px;padding:0 8px;font-size:12px;line-height:1.8;white-space:nowrap}
+.due.m{background:var(--line2);color:var(--sub)}
+footer{margin-top:22px;font-size:12px;color:var(--mute)}
 footer p{margin:3px 0}
-@media print{body{background:#fff}.wrap{padding:0}section.panel{break-inside:avoid}}
+@media(max-width:1020px){.cols{grid-template-columns:1fr}.cols>section.panel{grid-column:1;grid-row:auto}.wrap{padding:24px 18px 40px}}
+@media print{html,body{background:#fff}.wrap{padding:0;max-width:none}.lead{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cols{grid-template-columns:1fr}.cols>section.panel{grid-column:1;grid-row:auto;break-inside:avoid}.ts,.av,.due,.badge,.kind,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.cols{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto auto 1fr}
+.s-summary{grid-column:1;grid-row:1}
+.s-decisions{grid-column:1;grid-row:2}
+.s-homework{grid-column:2;grid-row:1/span 2;align-self:stretch}
+.s-open{grid-column:2;grid-row:3}
+.s-discussion{grid-column:1;grid-row:3/span 2}
+.s-confirm{grid-column:2;grid-row:4}
+.info{display:grid;grid-template-columns:5.5em 1fr;gap:8px 12px;align-items:center;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 22px;margin-top:16px}
+.info>span:nth-child(odd){color:var(--sub);font-weight:700;font-size:13px}
+.atts{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center}
+.att{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.dec{list-style:none;margin:0;padding:0;counter-reset:n}
+.dec li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;padding:12px 14px;margin-bottom:10px;background:var(--p-t);border:1px solid #E3D8FA;border-radius:12px;font-size:15.5px;font-weight:700;line-height:1.7}
+.dec li:last-child{margin-bottom:0}
+.dec li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:var(--p);color:#fff;font-size:13px;font-weight:800;display:grid;place-items:center}
+@media(max-width:1020px){.cols{grid-template-columns:1fr;grid-template-rows:none}}
+@media print{.cols{grid-template-columns:1fr;grid-template-rows:none}}
 </style></head><body><div class="wrap">
 
 <!-- Header: title, a line for the date and time, and badges (date and time, number of items to confirm) -->
 <div class="top">
-  <div><h1>{{会議のタイトル}}</h1><div class="meta">議事録 / 記録者 {{記録者}}</div></div>
+  <div><div class="meta"><span class="kind">議事録</span><span>記録者 {{記録者}}</span></div><h1>{{会議のタイトル}}</h1></div>
   <div class="badges"><span class="badge key">{{日付、開始〜終了時刻}}</span><span class="badge">要確認 {{n}}件</span></div>
 </div>
 
-<!-- Lead: what was decided in the meeting, in one sentence -->
+<!-- Lead: what was decided in the meeting, in one sentence.
+     Wrap the key words (the decision itself, or the number) in <mark>...</mark>. Use <mark> once or twice here and nowhere else in the page. -->
 <p class="lead">{{結論を1文で}}</p>
 
 <div class="info">
   <span>日時</span><span>{{日付、開始〜終了時刻}}</span>
-  <span>出席者</span><span>{{名前。不明なら「録音からは特定できず」}}</span>
+  <span>出席者</span>
+  <!-- Attendees: one .att per person, in order of appearance, with the colored class a, b, c, d, e (then repeat) on the avatar.
+       The avatar shows the first character of the name. If the speakers cannot be identified (the voices were not separated), show one avatar per speaker ID with the text S1, S2, ... (class x is not used for this; keep a, b, c in order),
+       and write 「録音からは特定できず」 (cannot be identified from the recording) once after them instead of names. -->
+  <span class="atts">
+    <span class="att"><span class="av a">{{名前の頭文字1字}}</span>{{名前}}</span>
+    <span class="att"><span class="av b">{{名前の頭文字1字}}</span>{{名前}}</span>
+  </span>
 </div>
 
-<section class="panel"><h2>要旨</h2>
+<div class="cols">
+
+<section class="panel s-summary"><h2>要旨</h2>
   <ul><li>{{目的と結果を3〜5項目}}</li></ul>
 </section>
 
-<section class="panel"><h2>決定事項</h2>
-  <ol><li>{{決定したこと}}</li></ol>
+<section class="panel s-decisions"><h2>決定事項</h2>
+  <ol class="dec"><li>{{決定したこと}}</li></ol>
 </section>
 
-<section class="panel"><h2>宿題</h2>
-  <table>
-    <thead><tr><th>内容</th><th>担当</th><th>期限</th></tr></thead>
-    <tbody><tr><td>{{やること}}</td><td>{{名前、または「未記載」}}</td><td>{{話されたまま、または「未記載」}}</td></tr></tbody>
-  </table>
+<!-- Homework: one .todo per item. Owner: the avatar shows the first character of the name; if no owner was mentioned, use class "av x" with ? and write 「未記載」 (not stated).
+     Due: keep the words that were spoken. If none was mentioned, use class "due m" and write 「未記載」 (not stated). -->
+<section class="panel s-homework"><h2>宿題</h2>
+  <div class="todo"><span class="cb"></span><div><p>{{やること}}</p><div class="by"><span class="av a">{{担当の頭文字1字}}</span><b>{{名前、または「未記載」}}</b><span class="due">{{話されたままの期限}}</span></div></div></div>
 </section>
 
-<section class="panel"><h2>未決事項</h2>
+<section class="panel s-open"><h2>未決事項</h2>
   <ul><li>{{結論が出なかった論点}}</li></ul>
 </section>
 
-<section class="panel"><h2>議論の内容</h2>
+<!-- Discussion: one h3 per topic. The time chip is the start time of the first related transcript segment (m:ss, or h:mm:ss when over an hour).
+     Delete the chip when the time is not known. Do not guess times. -->
+<section class="panel s-discussion"><h2>議論の内容</h2>
   <h3>{{トピック}}</h3>
-  <ul><li>{{要点、誰が提起したか、どう決着したか}}</li></ul>
+  <ul><li><span class="ts">{{m:ss}}</span>{{要点、誰が提起したか、どう決着したか}}</li></ul>
 </section>
 
 <!-- Always keep: what cannot be decided from the recording -->
-<section class="panel tbc"><h2>要確認</h2>
+<section class="panel tbc s-confirm"><h2>要確認</h2>
   <ul><li>{{担当や期限の言及なし / 文字起こしの誤りと思われる箇所 / 文脈から推定した話者}}</li></ul>
 </section>
+
+</div>
 
 <footer>
   <p>{{出典:録音のタイトル、録音日、長さ}}</p>

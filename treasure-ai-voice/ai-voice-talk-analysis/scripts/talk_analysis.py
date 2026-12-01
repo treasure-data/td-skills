@@ -40,10 +40,10 @@ from datetime import datetime
 from pathlib import Path
 
 SIL_MS = 3000
-SELF_COL = ["#7B32DC", "#B793F0", "#4B1B8F"]  # our side: purple family
-CUST_COL = ["#1E77FF", "#7FB1FF", "#0F4DB3"]  # customer side: blue family
-OTHER_COL = "#9A96A8"
-SIL_COL = "#CFC8E4"
+SELF_COL = ["#7444D6", "#B99BEF", "#4B1CA0"]  # our side: purple family
+CUST_COL = ["#2A9270", "#8ED0B5", "#17785A"]  # customer side: green family
+OTHER_COL = "#B8B3C6"
+SIL_COL = "#DCD8E6"
 
 LABELS = {
     "ja": {
@@ -132,41 +132,63 @@ LABELS = {
     },
 }
 
-CSS = """:root{--ink:#140F24;--sub:#5A5570;--line:#E2DDEE;--brand:#7B32DC;--brand-d:#5A21A8;--soft:#EFE9FC;--bg:#F7F5F9}
+CSS = """:root{--ink:#15121F;--ink2:#2F2B3D;--sub:#575266;--mute:#8A8599;--line:#E4E0EC;--line2:#EFECF4;--bg:#F6F4FA;--p:#6B2FD0;--p-d:#4B1CA0;--p-dd:#24104F;--p-s:#EDE5FC;--p-t:#F5F1FD;--g:#17785A;--g-s:#E2F3EC}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
-.wrap{max-width:1000px;margin:0 auto;padding:24px 20px 56px}
-.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid var(--brand);padding-bottom:12px}
-.top h1{font-size:24px;margin:0;line-height:1.3;color:var(--brand-d)}
-.top .meta{color:var(--sub);font-size:13px;margin-top:2px}
-.badges{display:flex;gap:6px}
-.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:4px;padding:2px 10px;font-size:12px;color:var(--sub);white-space:nowrap}
-.badge.key{border-color:var(--brand);color:var(--brand-d);font-weight:700}
-section.panel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin:18px 0 14px}
-.cap{font-size:12px;color:var(--sub);margin:0 0 10px}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:4px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.legend i.dia{width:9px;height:9px;background:#140F24;transform:rotate(45deg);border-radius:0;margin-right:7px}
-.kpis5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
-.kpi{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
-.kpi .k{font-size:11px;color:var(--sub);line-height:1.4;min-height:32px}
-.kpi .v{font-size:26px;font-weight:700;line-height:1.3;color:var(--brand-d)}
-.kpi .u{font-size:12px;color:var(--sub);margin-left:3px;font-weight:400}
-.grid2{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.8 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 32px 56px}
+.meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub);font-weight:600}
+.meta .kind{color:#fff;background:var(--p);border-radius:6px;padding:1px 10px;font-weight:700;letter-spacing:.06em}
+.meta i{width:4px;height:4px;border-radius:50%;background:var(--mute)}
+h1{font-size:30px;line-height:1.4;margin:10px 0 14px;font-weight:800}
+.attendees{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center}
+.att{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+.att small{color:var(--sub);font-size:12px;font-weight:500}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none;line-height:1}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;margin-top:22px;border-radius:18px;overflow:hidden;box-shadow:0 16px 40px -26px rgba(36,16,79,.6);background:#fff}
+.hl-side{background:var(--p-dd);color:#fff;padding:26px 32px 24px;display:flex;flex-direction:column}
+.hl-side .lb{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--p-dd);background:#C9B2FA;border-radius:6px;padding:2px 10px}
+.hl-side .big{font-size:68px;font-weight:800;line-height:1.1;margin-top:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl-side .big i{font-style:normal;opacity:.4;margin:0 12px;font-weight:500}
+.hl-side .big .c2{color:#8FE0BE}
+.barr{display:flex;height:12px;border-radius:999px;overflow:hidden;margin-top:auto}
+.barr i{display:block;height:100%}
+.lbs{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;opacity:.85;margin-top:10px}
+.hr-side{padding:22px 24px;display:flex;align-items:center}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border-radius:12px;overflow:hidden;width:100%}
+.kv div{background:#fff;padding:14px 16px}
+.kv b{display:block;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.kv b small{font-size:13px;color:var(--sub);margin-left:3px;font-weight:700}
+.kv span{font-size:12px;color:var(--sub);font-weight:600;line-height:1.5;display:block}
+h2{font-size:17px;font-weight:800;margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2 .cap{margin-left:auto;font-weight:500;font-size:12.5px;color:var(--mute)}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:10px;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.legend i.dia{width:9px;height:9px;background:#15121F;transform:rotate(45deg);border-radius:0}
+.split{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center}
 .donutbox{text-align:center}
-.dl{font-size:13px;text-align:left;display:inline-block;margin-top:6px}
-.dl i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{background:var(--soft);color:var(--brand-d);text-align:left;padding:7px 10px;border:1px solid var(--line);font-weight:700;white-space:nowrap}
-td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
-.chip{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
-tr.sum td{background:var(--bg);font-weight:700;color:var(--brand-d)}
-.note{font-size:14px;margin-top:12px}
-.note b{display:block;font-size:12px;color:var(--brand);margin:0 0 2px}
-footer{margin-top:22px;font-size:12px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--p-t);color:var(--p-d);text-align:left;padding:8px 12px;border-bottom:1px solid #E6DDF9;font-weight:800;font-size:12.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap;line-height:1.7}
+.pill.p{background:var(--p-s);color:var(--p-d)}.pill.g{background:var(--g-s);color:var(--g)}.pill.m{background:var(--line2);color:var(--sub)}
+.share{display:flex;align-items:center;gap:8px;min-width:120px}
+.share .tr{flex:1;height:6px;border-radius:3px;background:var(--line2)}
+.share .tr i{display:block;height:100%;border-radius:3px}
+.share b{width:3em;text-align:right;font-variant-numeric:tabular-nums}
+tr.sum td{background:var(--p-t);font-weight:800;color:var(--p-d)}
+.insight{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin-top:18px;padding:14px 18px;background:var(--p-t);border-radius:12px;font-size:14px;color:var(--ink2)}
+.insight b{font-size:12px;color:#fff;background:var(--p);border-radius:5px;padding:2px 8px 0;height:fit-content;letter-spacing:.06em;white-space:nowrap}
+footer{margin-top:22px;font-size:12px;color:var(--mute)}
 footer p{margin:4px 0}
-@media(max-width:760px){.kpis5{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media print{body{background:#fff}.wrap{padding:0}section.panel{break-inside:avoid}}
+@media(max-width:1020px){.wrap{padding:24px 18px 40px}.hero{grid-template-columns:1fr}.hl-side .big{font-size:56px}}
+@media(max-width:760px){.split{grid-template-columns:1fr}.box{overflow-x:auto}}
+@media print{html,body{background:#fff}.wrap{padding:0;max-width:none}.hero{box-shadow:none;grid-template-columns:1fr 1fr}.box{break-inside:avoid}.hl-side,.hl-side .lb,.barr,.kv,.pill,th,tr.sum td,.insight,.insight b,.av,.meta .kind{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 
 
@@ -374,22 +396,22 @@ def timeline_svg(m, order, cfg, col, lab):
                     f'<rect x="{k * bw + 0.5:.1f}" y="{yy:.1f}" width="{max(bw - 1, 0.5):.1f}" height="{h:.1f}" fill="{col[s]}" opacity=".92"><title>{esc(tip)}</title></rect>'
                 )
                 y = (y - h) if up < 0 else (y + h)
-    p.append(f'<line x1="0" x2="{w}" y1="{mid}" y2="{mid}" stroke="#140F24" stroke-width="1"/>')
+    p.append(f'<line x1="0" x2="{w}" y1="{mid}" y2="{mid}" stroke="#15121F" stroke-width="1"/>')
     for t in m["ov_list"]:
         x = t / total * w
         p.append(
-            f'<path d="M{x:.1f} {mid - 7} l5 7 l-5 7 l-5 -7 z" fill="#140F24"><title>{esc(lab["tip_ov"].format(t=mmss(t)))}</title></path>'
+            f'<path d="M{x:.1f} {mid - 7} l5 7 l-5 7 l-5 -7 z" fill="#15121F"><title>{esc(lab["tip_ov"].format(t=mmss(t)))}</title></path>'
         )
     step = pick_tick(total)
     for i in range(0, int(total // step) + 1):
         x = i * step / total * w
         p.append(
-            f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{ht}" y2="{ht + 5}" stroke="#5A5570"/>'
-            f'<text x="{x:.1f}" y="{ht + 17}" font-size="11" fill="#5A5570" text-anchor="{"start" if i == 0 else "middle"}">{mmss(i * step)}</text>'
+            f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{ht}" y2="{ht + 5}" stroke="#575266"/>'
+            f'<text x="{x:.1f}" y="{ht + 17}" font-size="11" fill="#575266" text-anchor="{"start" if i == 0 else "middle"}">{mmss(i * step)}</text>'
         )
     p.append(
-        f'<text x="4" y="14" font-size="11" fill="#1E77FF" font-weight="700">{esc(lab["cust"])}</text>'
-        f'<text x="4" y="{ht - 6}" font-size="11" fill="#7B32DC" font-weight="700">{esc(lab["self"])}</text></svg>'
+        f'<text x="4" y="14" font-size="11" fill="#17785A" font-weight="700">{esc(lab["cust"])}</text>'
+        f'<text x="4" y="{ht - 6}" font-size="11" fill="#6B2FD0" font-weight="700">{esc(lab["self"])}</text></svg>'
     )
     return "".join(p)
 
@@ -407,8 +429,8 @@ def donut(slices, main, sub):
         )
         off += a
     parts.append(
-        f'<text x="70" y="68" text-anchor="middle" font-size="24" font-weight="700" fill="#5A21A8">{esc(main)}</text>'
-        f'<text x="70" y="88" text-anchor="middle" font-size="11" fill="#5A5570">{esc(sub)}</text></svg>'
+        f'<text x="70" y="68" text-anchor="middle" font-size="24" font-weight="700" fill="#4B1CA0">{esc(main)}</text>'
+        f'<text x="70" y="88" text-anchor="middle" font-size="11" fill="#575266">{esc(sub)}</text></svg>'
     )
     return "".join(parts)
 
@@ -481,17 +503,22 @@ def render(d, cfg, order, m):
     )
     legend += f'<span><i style="background:{SIL_COL}"></i>{esc(lab["sil"])}</span><span><i class="dia"></i>{esc(lab["ov"])}</span>'
     side_name = {"self": lab["self"], "customer": lab["cust"], "other": lab["other"]}
+    pill_cls = {"self": "p", "customer": "g", "other": "m"}
+    mx_share = max((talk[s] for s in ordered), default=0) or 1
     rows = []
     for s in ordered:
         t = m["turns"].get(s, {"n": 0, "avg": 0, "mx": 0})
         rows.append(
-            f'<tr><td><i class="chip" style="background:{col[s]}"></i>{esc(cfg[s]["name"])}</td><td>{esc(side_name[side_of[s]])}</td>'
-            f"<td>{dur(talk[s], lab)}</td><td>{pct(talk[s])}%</td><td>{t['n']}{esc(lab['times'])}</td><td>{dur(t['avg'], lab)}</td><td>{dur(t['mx'], lab)}</td></tr>"
+            f'<tr><td><i class="sw" style="background:{col[s]}"></i>{esc(cfg[s]["name"])}</td>'
+            f'<td><span class="pill {pill_cls[side_of[s]]}">{esc(side_name[side_of[s]])}</span></td>'
+            f'<td class="num">{dur(talk[s], lab)}</td>'
+            f'<td><div class="share"><div class="tr"><i style="width:{talk[s] / mx_share * 100:.0f}%;background:{col[s]}"></i></div><b>{pct(talk[s])}%</b></div></td>'
+            f'<td class="num">{t["n"]}{esc(lab["times"])}</td><td class="num">{dur(t["avg"], lab)}</td><td class="num">{dur(t["mx"], lab)}</td></tr>'
         )
     if multi:
         for key, label in (("self", lab["sum_self"]), ("customer", lab["sum_cust"])):
             rows.append(
-                f'<tr class="sum"><td>{esc(label)}</td><td></td><td>{dur(side_ms[key], lab)}</td><td>{pct(side_ms[key])}%</td><td></td><td></td><td></td></tr>'
+                f'<tr class="sum"><td>{esc(label)}</td><td></td><td class="num">{dur(side_ms[key], lab)}</td><td class="num">{pct(side_ms[key])}%</td><td></td><td></td><td></td></tr>'
             )
     cap = lab["cap"].format(
         dur=dur(m["total"], lab),
@@ -500,10 +527,6 @@ def render(d, cfg, order, m):
     )
     if others:
         cap += lab["cap_other"].format(o=lab["names"].join(cfg[s]["name"] for s in others))
-    dl = "".join(
-        f'<div><i style="background:{col[s]}"></i>{esc(cfg[s]["name"])} {dur(talk[s], lab)}</div>'
-        for s in ordered
-    )
     slices = [(talk[s] / tot, col[s]) for s in ordered]
     n_people = len(selfs) + len(custs)
     rec = d.get("recorded_at")
@@ -512,34 +535,68 @@ def render(d, cfg, order, m):
         if rec
         else lab["meta_norec"].format(today=today_iso())
     )
+    meta_parts = [x.strip() for x in meta.split(" / ")]
+    meta_html = f'<span class="kind">{esc(meta_parts[0])}</span>' + "".join(
+        f"<i></i><span>{esc(x)}</span>" for x in meta_parts[1:]
+    )
+    meta_html += f'<i></i><span>{esc(lab["people"].format(n=n_people))}</span>'
     times = esc(lab["times"])
 
-    def kpi(k, v, u=""):
-        return f'<div class="kpi"><div class="k">{esc(k)}</div><div class="v">{v}<span class="u">{u}</span></div></div>'
+    def initial(name):
+        name = str(name).strip()
+        return name[:1] if name else "?"
 
-    kpis = (
-        kpi(lab["k_ratio"], ratio)
-        + kpi(lab["k_sil"], len(m["sil_list"]), times)
-        + kpi(lab["k_ov"], len(m["ov_list"]), times)
-        + kpi(lab["k_rally"], m["rally"], times)
-        + kpi(lab["k_long"], dur(mx_self, lab) if mx_self is not None else lab["nobody"])
+    attendees = "".join(
+        f'<span class="att"><span class="av" style="background:{col[s]}">{esc(initial(cfg[s]["name"]))}</span>'
+        f'{esc(cfg[s]["name"])}<small>{esc(side_name[side_of[s]])}</small></span>'
+        for s in ordered
     )
-    th = "".join(f"<th>{esc(h)}</th>" for h in lab["th"])
+    if tl:
+        big = f'<span>{pair_pct(side_ms["self"])}</span><i>:</i><span class="c2">{pair_pct(side_ms["customer"])}</span>'
+    else:
+        big = f'<span>{esc(lab["nobody"])}</span>'
+    share_bar = "".join(
+        f'<i style="width:{side_ms[k] / tot * 100:.1f}%;background:{c}"></i>'
+        for k, c in (("self", SELF_COL[1]), ("customer", "#5FC39C"), ("other", OTHER_COL))
+        if side_ms[k] > 0
+    )
+
+    def kv(v, unit, label):
+        return f'<div><b>{v}<small>{unit}</small></b><span>{esc(label)}</span></div>'
+
+    longest = dur(mx_self, lab) if mx_self is not None else lab["nobody"]
+    rhythm = (
+        kv(len(m["sil_list"]), times, lab["k_sil"])
+        + kv(len(m["ov_list"]), times, lab["k_ov"])
+        + kv(m["rally"], times, lab["k_rally"])
+        + f'<div><b>{esc(longest)}</b><span>{esc(lab["k_long"])}</span></div>'
+    )
+    th = "".join(
+        f'<th class="num">{esc(h)}</th>' if i in (2, 4, 5, 6) else f"<th>{esc(h)}</th>"
+        for i, h in enumerate(lab["th"])
+    )
     note = f"<p>{esc(d['note'])}</p>" if d.get("note") else ""
-    return f"""<!doctype html><html lang="{d.get("lang", "ja") if d.get("lang", "ja") in LABELS else "ja"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(d.get("title") or "Conversation analysis")}</title><style>{CSS}</style></head><body><div class="wrap">
-<div class="top"><div><h1>{esc(d.get("title") or "Conversation analysis")}</h1><div class="meta">{esc(meta)}</div></div>
-<div class="badges"><span class="badge key">{esc(lab["people"].format(n=n_people))}</span></div></div>
-<section class="panel">
-<p class="cap">{esc(cap)}</p>
-<div class="legend">{legend}</div>
-{timeline_svg(m, ordered, cfg, col, lab)}
-<div class="kpis5">{kpis}</div>
-<div class="grid2">
-  <div class="donutbox">{donut(slices, f"{pair_pct(side_ms['self'])}%" if tl else lab["nobody"], lab["donut"])}<div class="dl">{dl}</div></div>
-  <div><table><thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table>
-  <div class="note"><b>{esc(lab["finding"])}</b>{esc(lab["join"].join(facts))}</div></div>
-</div></section>
+    lang = d.get("lang", "ja") if d.get("lang", "ja") in LABELS else "ja"
+    title = esc(d.get("title") or "Conversation analysis")
+    self_line = f'{esc(lab["self"])} {dur(side_ms["self"], lab)} ({pair_pct(side_ms["self"])}%)' if tl else ""
+    cust_line = f'{esc(lab["cust"])} {dur(side_ms["customer"], lab)} ({pair_pct(side_ms["customer"])}%)' if tl else ""
+    return f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>{CSS}</style></head><body><div class="wrap">
+<div class="meta">{meta_html}</div>
+<h1>{title}</h1>
+<div class="attendees">{attendees}</div>
+<section class="hero"><div class="hl-side"><span class="lb">{esc(lab["k_ratio"])}</span>
+<div class="big">{big}</div>
+<div class="barr">{share_bar}</div>
+<div class="lbs"><span>{self_line}</span><span>{cust_line}</span></div></div>
+<div class="hr-side"><div class="kv">{rhythm}</div></div></section>
+<h2>{esc(lab["aria_tl"])}<span class="cap">{esc(cap)}</span></h2>
+<div class="box"><div class="legend">{legend}</div>
+{timeline_svg(m, ordered, cfg, col, lab)}</div>
+<h2>{esc(lab["aria_dn"])}</h2>
+<div class="box"><div class="split"><div class="donutbox">{donut(slices, f"{pair_pct(side_ms['self'])}%" if tl else lab["nobody"], lab["donut"])}</div>
+<table><thead><tr>{th}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>
+<div class="insight"><b>{esc(lab["finding"])}</b><span>{esc(lab["join"].join(facts) if lab["join"] else "".join(facts))}</span></div></div>
 <footer><p>{esc(lab["foot"])}</p>{note}</footer>
 </div></body></html>"""
 
