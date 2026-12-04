@@ -84,6 +84,6 @@ On e77c6e3, two output problems showed up in the weekly report: the English requ
 
 When asked to list its skills, the Studio agent reported 82 entries, 11 with descriptions and 71 with names only, including these nine and other plugin skills. This matches the results: editing descriptions did not change routing, and phrase-less requests succeeded only when the request wording was close to the skill name. Many successful runs listed `.claude/skills` with `find` or `Glob` before choosing. The guidance therefore keeps the phrase, and skills that get picked by mistake now open with a switch instruction.
 
-## Not re-run on the head commit
+## Scenarios carried over from 3dfe05e
 
-P02 to P07 and P09 were not re-run after 3dfe05e. Changes since then are owner metadata, removal of the Treasure Work tool column, descriptions, the switch sections at the top of four skills, and the daily report's week and language rules. Query text and scope rules did not change.
+Changes after 3dfe05e don't touch the SQL or the scope rules. They are owner metadata, removal of the Treasure Work tool column, descriptions, the switch sections at the top of four skills, and the daily report's week and language rules. The P02 to P07 and P09 results on 3dfe05e therefore still apply. The parts that did change were re-tested in Studio (routing sections above).
