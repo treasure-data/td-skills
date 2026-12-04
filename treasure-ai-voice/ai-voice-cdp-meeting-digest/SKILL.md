@@ -10,6 +10,14 @@ classification: product
 
 Use the AI Voice tables exported to Treasure Data CDP to summarize multiple meetings and track decisions and follow-ups. Ask in plain language, run read-only SQL, and show results rather than queries. See ai-voice-cdp-table-guide for schema definitions and [routing examples](references/routing-examples.md) for English and Japanese requests.
 
+## First, check that this is the right skill
+
+Before asking anything or running a query, check the request. Continue only if it explicitly mentions CDP, the exported AI Voice tables or export database, organization-wide or multi-user coverage, or joins with other Treasure Data tables. Otherwise, do not ask for a database name; switch now:
+
+- One customer's, deal's, or project's history, status, or next steps (for example 「A社との商談がこれまでどう進んできたか、今の状況と次の一手をまとめて」), even across many meetings: use ai-voice-analysis.
+- One meeting's minutes: use ai-voice-meeting-minutes.
+- The user's own day or week, including a report for a manager: use ai-voice-daily-report.
+
 ## Before you start
 
 - **Access is not consent.** Database read permission is necessary, but does not establish authorization for every recording. Check the established organization/role and applicable data-access policy for the requested recordings. User confirmation selects relevant meetings; it does not grant per-recording access. If authorization is unclear, stop and ask for verification through the approved administrator/access process. Do not invent an ACL table or claim that confirmation overrides AI Voice permissions.
