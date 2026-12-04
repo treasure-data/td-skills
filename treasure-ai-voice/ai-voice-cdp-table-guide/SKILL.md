@@ -12,6 +12,14 @@ Explain the four tables that AI Voice writes to Treasure Data CDP, and write and
 
 Column definitions are in `references/schema.md`. Adapt the patterns in `references/queries.md`; apply the scope gate below even when a query is copied from another skill. `references/recording-scope.md` describes the small local scope helper and fixture tests.
 
+## First, check that this is the right skill
+
+Before asking anything or running a query, check the request. Continue only if it explicitly mentions CDP, the exported AI Voice tables or export database, or a question about those tables or their columns. Otherwise, do not ask for a database name or organization ID; switch now:
+
+- The user's own day or week, including a report for a manager (for example "Summarize my week for my manager from my AI Voice recordings"): use ai-voice-daily-report.
+- One customer's, deal's, or project's history, status, or next steps: use ai-voice-analysis.
+- One meeting's minutes: use ai-voice-meeting-minutes.
+
 ## Before you start
 
 - **Permission and selection are separate.** CDP requires actual read permission on the export database and authorization for the organization being queried. It does not inherit the connector's per-recording permission checks. Database access does not mean the user selected every accessible recording. Confirmation selects recordings; it does not grant access. A configured policy-reference string is not evidence of entitlement. If permission is missing or uncertain, stop and ask the database/organization administrator; never change authentication, profiles, or grants.

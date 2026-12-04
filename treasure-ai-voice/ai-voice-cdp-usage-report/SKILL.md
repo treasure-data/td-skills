@@ -10,6 +10,14 @@ classification: product
 
 Report how AI Voice is being used, based on the tables that AI Voice exports to Treasure Data CDP. The readers are the people who want to see how AI Voice is used, and they are not necessarily technical. Run the SQL yourself, and show numbers and plain conclusions, not queries. For what each table means, see ai-voice-cdp-table-guide.
 
+## First, check that this is the right skill
+
+Before asking anything or running a query, check the request. Continue only if it explicitly mentions CDP, the exported AI Voice tables or export database, or AI Voice usage, adoption, or recording counts by person or device. Otherwise, do not ask for a database name or organization ID; switch now:
+
+- The user's own day or week, including a report for a manager (for example "Summarize my week for my manager from my AI Voice recordings"): use ai-voice-daily-report.
+- One customer's, deal's, or project's history, status, or next steps: use ai-voice-analysis.
+- One meeting's minutes: use ai-voice-meeting-minutes.
+
 ## Before you start
 
 - **Permission**: the user needs read permission on the export database. The scope follows that permission, not the AI Voice permission on each recording. The report covers all recordings in that database, so it shows usage across the organization.
