@@ -1,7 +1,7 @@
 ---
 name: ai-voice-cdp-meeting-digest
 description: "Use for a digest of multiple Treasure AI Voice meetings across a period or recurring series, with decisions and open action items, when the user explicitly requests CDP/exported tables, organization-wide or multi-user coverage, or joins with other Treasure Data tables. An explicit CDP/export digest can include the user's own recordings. Route customer/deal status and personal reviews to ai-voice-analysis, and a single meeting's minutes to ai-voice-meeting-minutes. Without a CDP/export or broader-coverage request, use ai-voice-analysis for personal meeting summaries; a week or month alone is not a CDP trigger. Confirm an exact recording scope before content reads."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---

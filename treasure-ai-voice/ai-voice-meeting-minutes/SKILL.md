@@ -1,7 +1,7 @@
 ---
 name: ai-voice-meeting-minutes
 description: "Create shareable meeting minutes from one Treasure AI Voice recording: attendees, decisions, action items with owner and deadline, and open issues. Reads the recording via the AI Voice connector. Use when asked to write minutes or a summary for a meeting or call (e.g. \"write minutes for the meeting I just recorded\", \"turn this AI Voice recording into meeting minutes\", \"summarize my 3 pm meeting with decisions and action items\"). Also triggers for Japanese requests such as「さっきの会議の議事録を作って」「この録音を議事録にして」「3時の打ち合わせをまとめて」. For digests across multiple meetings, use ai-voice-cdp-meeting-digest."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---
@@ -14,13 +14,13 @@ Write every message to the user in the user's own language (the language of thei
 
 ## How to read recordings
 
-Use the Treasure AI Voice connector. Tool names differ by app, so choose by role.
+Use the Treasure AI Voice connector in Treasure AI Studio. Choose the operation by role.
 
-| Purpose | Connector in AI Studio | Treasure Work |
-|---|---|---|
-| List recordings | The recording list operation (`ai_voice.list_recordings`; in some environments it is split into "my recordings" and "organization recordings") | `ai_voice_list_recordings` |
-| Full transcript | `ai_voice.get_recording` | `ai_voice_get_recording` |
-| Who spoke when (speaker and time) | `ai_voice.get_transcript_segments` | `ai_voice_get_recording` (`transcript_format: "json"`) |
+| Purpose | Connector in AI Studio |
+|---|---|
+| List recordings | The recording list operation (`ai_voice.list_recordings`; in some environments it is split into "my recordings" and "organization recordings") |
+| Full transcript | `ai_voice.get_recording` |
+| Who spoke when (speaker and time) | `ai_voice.get_transcript_segments` |
 
 - **Details**: finding recordings, paging, and reading long transcripts follow ai-voice-analysis, the connector basics.
 - **When not connected**: Tell the user (in their language), for example: 「設定 → コネクション から Treasure AI Voice を接続してください。一覧にない場合は、管理者に Treasure AI Voice コネクタの有効化を依頼してください」 Then stop.
@@ -62,7 +62,7 @@ Write in the language the user writes in. If the user asks for another language,
 
 ## 宿題
 | 内容 | 担当 | 期限 |
-|---|---|---|
+|---|---|
 | <やること> | <名前。言及がなければ「未記載」> | <日付。言及がなければ「未記載」> |
 
 ## 未決事項

@@ -1,7 +1,7 @@
 ---
 name: ai-voice-cdp-table-guide
 description: "Explain the four tables AI Voice exports to Treasure Data CDP (recordings, transcript_segments, summaries, devices) and write and run queries for what the user wants to know: column meanings, how to join tables, deduplication, time filtering, keyword search in transcripts, talk time per speaker, listing action items (e.g. \"what is in the recordings table\", \"how do I join the AI Voice tables\", \"search exported transcripts for a keyword\", \"count recordings per person from the export\"). Also triggers for Japanese requests such as「AI Voiceのエクスポートデータの見方を教えて」「recordings テーブルには何が入っている?」「録音の中から○○と言った発言を探したい」「エクスポートしたデータで人ごとの録音数を出したい」. For cross-period meeting digests use ai-voice-cdp-meeting-digest; for usage statistics use ai-voice-cdp-usage-report; for reading individual recordings use the connector skills."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---

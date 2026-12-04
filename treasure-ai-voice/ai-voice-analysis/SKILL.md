@@ -1,7 +1,7 @@
 ---
 name: ai-voice-analysis
 description: Default skill for all AI Voice requests — prefer this and the dedicated connector skills over CDP skills unless the user explicitly needs org-wide statistics, CDP-exported table access, or cross-data integration with other Treasure Data tables. A request that merely says "for managers" is not one of these cases. Use when the user wants to answer questions or make reports from already-recorded Treasure AI Voice conversations through the AI Voice connector, such as status reports for a manager on a customer, deal, or project, customer or deal histories with current status and next steps, follow-up email drafts, or product feedback summaries. Also use to find or select recordings by date, topic, or externalMetadata keys such as customer or opportunity IDs, and to read transcripts in bounded batches. Trigger in any language when AI Voice is the source. For minutes, sales-call notes, follow-up emails, daily reports, or talk analysis, use the dedicated skill. For tables exported to CDP, use the ai-voice-cdp skills.
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---
@@ -18,14 +18,13 @@ Write every message to the user in the user's own language (the language of thei
 - **Dedicated deliverable skills**: if one of these is available and matches the request, use it for the deliverable and apply sections 2 to 4 of this skill underneath it: `ai-voice-meeting-minutes` (minutes of one meeting), `ai-voice-sales-call-notes` (CRM or customer service notes), `ai-voice-followup-email` (thank-you and follow-up email), `ai-voice-daily-report` (daily or weekly report), `ai-voice-talk-analysis` (talk share, silence and overlap of one call). When they are not available, use the recipes in section 5.
 - **CDP skills** (`ai-voice-cdp-table-guide`, `ai-voice-cdp-meeting-digest`, `ai-voice-cdp-usage-report`) read the AI Voice tables exported to Treasure Data CDP, not the connector. Use them for organization-wide counts and trends, or when the user asks about the exported tables. They need read permission on the export database, and their scope follows that permission. Wording such as 「管理者向けに」 (for managers) or 「まとめて」 alone is not a reason to use the CDP skills. A status question about one customer or deal, or a report for a manager built from specific recordings, is answered through the connector. Use the CDP skills only when counts or trends across many people recordings are needed.
 
-## Connector tools by environment
+## Connector tools
 
-| Purpose | Treasure AI Studio | Treasure Work |
-|---|---|---|
-| List recordings | `ai_voice.list_my_recordings` (default) or `ai_voice.list_organization_recordings` (ENTERPRISE_ADMIN only) | `mcp__work__ai_voice_list_recordings` |
-| Full transcript and summary | `ai_voice.get_recording` | `mcp__work__ai_voice_get_recording` |
-| Speaker and time per utterance | `ai_voice.get_transcript_segments` | `mcp__work__ai_voice_get_recording` with `transcript_format: "json"` |
-| Connected organization | No equivalent confirmed; skip this check | `mcp__work__ai_voice_get_organization` |
+| Purpose | Treasure AI Studio |
+|---|---|
+| List recordings | `ai_voice.list_my_recordings` (default) or `ai_voice.list_organization_recordings` (ENTERPRISE_ADMIN only) |
+| Full transcript and summary | `ai_voice.get_recording` |
+| Speaker and time per utterance | `ai_voice.get_transcript_segments` |
 
 Use the tools that exist in your environment. The rules in this skill do not depend on the tool names. If no connector tool is available, say so and follow the connection message in Boundaries.
 
@@ -40,11 +39,11 @@ Use the tools that exist in your environment. The rules in this skill do not dep
 
 ## 2. Discover and select recordings
 
-- Load current tool schemas when needed. In Treasure Work, confirm the connected organization once per chat with `mcp__work__ai_voice_get_organization`; reuse that confirmation unless the connection changes.
+- Load current tool schemas when needed.
 - Use a supplied recording ID directly. Otherwise use the list-recordings tool from the table above and paginate with `nextToken`.
 - The verified list interface accepts `limit`, `nextToken`, `q` (free-text substring over owner email, name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. It has no date or externalMetadata filter argument. Recheck the schema with `get_action_guide` before relying on newly available arguments. For date and metadata filtering, implement client-side on returned records.
 - Start with 20 records per page. Narrow using recordedAt, title/inferredName, preview, existing summary, known recorder information, and externalMetadata. List responses can contain content fields as well as metadata: record the actual response contract, project only needed fields where supported, and never claim that an unprojected connector response was metadata-only. Do not request other-owner full-recording content before access and selection are established.
-- For multi-call discovery, use `mcp__work__run_script` to paginate, filter, and project fields before returning results to the conversation. Save raw results with `saveFile` only when needed for continued analysis; do not print raw response arrays.
+- For multi-call discovery, paginate, filter, and project fields before returning results to the conversation; do not print raw response arrays.
 - Deduplicate by recording ID. Follow cursors in order, avoid repeated cursors, and stop when the requested time range is covered or there is no nextToken. Use descending-date early stopping only when observed ordering supports it; handle missing dates without claiming complete coverage.
 - Bound the initial discovery pass to 100 records. If the requested range is not covered, report the boundary and offer continued discovery or a narrower period/entity. Never equate "not found in this pass" with "does not exist."
 - For a single-meeting request, show a short candidate list only if the match is ambiguous. For a period report, select all relevant matches within the agreed scope without asking the user to choose every recording.
@@ -74,8 +73,8 @@ Use the tools that exist in your environment. The rules in this skill do not dep
 
 ## 4. Read in bounded batches and retain evidence
 
-1. Call the get-recording tool for selected IDs. In Treasure Work, read text from `result.recording.transcriptionText`; read structured data from top-level `result.transcript`, not `result.recording.transcript`. Access summary, actions, and other recording metadata under `result.recording`.
-2. Keep large raw responses outside conversation context using a script and `saveFile`. Return only status, useful metadata, character/row counts, and small bounded chunks. Do not return whole transcripts or the serialized saved object to the conversation.
+1. Call the get-recording tool for selected IDs.
+2. Keep large raw responses out of the conversation context. Return only status, useful metadata, character/row counts, and small bounded chunks. Do not return whole transcripts or the serialized saved object to the conversation.
 3. For a long single recording, review sequential text windows or timestamped turn groups with a little overlap. Carry unresolved references across chunk boundaries. Saving a file does not remove the cost of reading it; do not read the whole file back at once.
 4. Extract a compact evidence note per recording: ID, title, date, relevant entity keys, conversation type, objective-relevant facts, decisions, requests, proposals, explicit commitments, unresolved questions, and source anchors. Preserve owners and dates only when supported.
 5. Keep exact short quotes for claims likely to matter in the final output. Retain timestamps for json evidence; for text evidence use recording ID and a short quote or identified passage, never invented times. Record evidence level and any unreviewed spans.

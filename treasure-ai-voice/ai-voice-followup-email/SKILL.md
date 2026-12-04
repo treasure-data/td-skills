@@ -1,7 +1,7 @@
 ---
 name: ai-voice-followup-email
 description: "Draft a thank-you or follow-up email after a meeting or sales call from an AI Voice recording (e.g. 「お礼メールを書いて」「直近の打ち合わせのお礼メールを書いて」「商談のあとのお礼メールを作って」). Draft a thank-you and follow-up email to send after a meeting, sales call, or customer service interaction: recap, agreed items, next actions for both sides, and points to confirm. Always searches Treasure AI Voice recordings via the connector first — do not write from general knowledge. Triggers even when the user does not mention Voice (e.g. \"draft a thank-you email after my meeting with Company A\", \"follow-up email from the AI Voice recording\", \"email to confirm what we agreed in the call\"). Also triggers for Japanese requests such as「録音をもとに、打ち合わせのお礼メールを書いて」「A社との打ち合わせの録音からお礼メールを書いて」「さっきの打ち合わせのフォローメール」. Outputs subject and draft only — does not send."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---
@@ -14,13 +14,13 @@ Write every message to the user in the user's own language (the language of thei
 
 ## How to read recordings
 
-Use the Treasure AI Voice connector. Tool names differ by app, so choose by role.
+Use the Treasure AI Voice connector in Treasure AI Studio. Choose the operation by role.
 
-| Purpose | AI Studio connector | Treasure Work |
-|---|---|---|
-| List recordings | The list-recordings operation (`ai_voice.list_recordings`; in some environments it is split into 「自分の録音」 (my recordings) and 「組織の録音」 (organization recordings)) | `ai_voice_list_recordings` |
-| Full transcript | `ai_voice.get_recording` | `ai_voice_get_recording` |
-| Who spoke when (speaker and time) | `ai_voice.get_transcript_segments` | `ai_voice_get_recording` (`transcript_format: "json"`) |
+| Purpose | AI Studio connector |
+|---|---|
+| List recordings | The list-recordings operation (`ai_voice.list_recordings`; in some environments it is split into 「自分の録音」 (my recordings) and 「組織の録音」 (organization recordings)) |
+| Full transcript | `ai_voice.get_recording` |
+| Who spoke when (speaker and time) | `ai_voice.get_transcript_segments` |
 
 - **Details**: finding recordings, paging, and reading long transcripts follow ai-voice-analysis, the connector basics.
 - **When not connected**: Tell the user (in their language), for example: 「設定 → コネクション から Treasure AI Voice を接続してください。一覧にない場合は、管理者に Treasure AI Voice コネクタの有効化を依頼してください」, then stop.

@@ -38,6 +38,7 @@ For manager-facing requests, route by subject: personal activity goes to daily-r
 
 ## Requirements and preserved behavior
 
+- Supported surface: Treasure AI Studio. Treasure Work is not covered by this release.
 - The AI Voice connector is connected for connector skills. CDP skills need an enabled export, an approved database/organization, read permission, and `tdx`. Do not switch TD profiles.
 - Talk analysis uses Python 3.8+ and the standard library. The synthetic SQL regression tests use Python 3.9+ because their time-zone stand-ins use `zoneinfo`.
 - Use the user's own recordings by default. Other-owner full content requires established access and the applicable selection confirmation. A role assertion or confirmation does not grant access.
@@ -69,9 +70,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s treasure-ai-voice/t
 claude plugin validate .
 ```
 
-The local suite covers the talk renderer/language behavior, scoped table-guide/digest queries, and unknown-creator/device-reassignment attribution. SQL checks execute the documented queries using explicit SQLite adaptations. They are not native Trino syntax/partition-plan proof or Studio/Work permission tests.
+The local suite covers the talk renderer/language behavior, scoped table-guide/digest queries, and unknown-creator/device-reassignment attribution. SQL checks execute the documented queries using explicit SQLite adaptations. They are not native Trino syntax/partition-plan proof or Studio permission tests.
 
-Routing cases live in repository-root `tests/trigger-tests.yml`. `./tests/run-tests.sh --verbose` requires `claude` and `yq`. Use a fresh configuration if the CLI loads competing installed skills; do not discard required authentication or override a Treasure Work TD profile. Classification does not execute connector tools.
+Routing cases live in repository-root `tests/trigger-tests.yml`. `./tests/run-tests.sh --verbose` requires `claude` and `yq`. Use a fresh configuration if the CLI loads competing installed skills; do not discard required authentication or override an existing TD profile. Classification does not execute connector tools.
 
 The manual `evals/japanese_output/run_eval.py` uses synthetic evidence and tools-disabled model calls to inspect Japanese output plus English controls (11 calls). Outputs are git-ignored. This does not replace tool-enabled host validation, and errors/empty responses must not be recorded as passes.
 
@@ -79,6 +80,6 @@ The [staging checklist](validation/staging-checklist.md) records the remaining u
 
 ## Maintenance
 
-The confirmed maintenance owner is the **JP SA team**, with PM accountability. Public bug and request contact is [GitHub Issues in this repository](https://github.com/treasure-data/td-skills/issues). No unconfirmed personal email has been assigned as owner.
+The maintenance owner is **kentaro.omi@treasure.ai** (JP CSE team), who answers for these skills when connector or export behavior changes. Public bug and request contact is [GitHub Issues in this repository](https://github.com/treasure-data/td-skills/issues).
 
-When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill on each supported surface. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.
+When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill in Treasure AI Studio. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.

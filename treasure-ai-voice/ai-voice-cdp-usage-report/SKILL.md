@@ -1,7 +1,7 @@
 ---
 name: ai-voice-cdp-usage-report
 description: "Use only to see how AI Voice is being used (who recorded how much, how devices are used). Do not use it to find out what was said in a deal or meeting (use ai-voice-analysis for that). Create an AI Voice usage report from tables exported to Treasure Data CDP: recording count and hours per person and device, unassigned or unused devices, failed or still-processing recordings. Use when anyone with read access to the export database wants to understand how AI Voice is being used (e.g. \"AI Voice usage report\", \"who is recording how much\", \"unused AI Voice devices\", \"last month's AI Voice adoption\"). Also triggers for Japanese requests such as「AI Voiceの利用状況を出して」「使われていない端末は」「誰がどれくらい録音しているか」「先月の利用レポート」."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---

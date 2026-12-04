@@ -1,6 +1,8 @@
 # Staging evidence for the nine AI Voice starter skills
 
-This file defines the remaining platform checks. It is not a staging sign-off. Local renderer tests, SQLite query tests, and routing/model-only checks do not prove which data Studio or Work retrieves.
+This file defines the remaining platform checks. It is not a staging sign-off. Local renderer tests, SQLite query tests, and routing/model-only checks do not prove which data Studio retrieves.
+
+The supported surface for this release is Treasure AI Studio. Treasure Work is out of scope; Work support, with its own connector tool names and checks, will come as a separate change.
 
 Use a synthetic export or synthetic recordings. Record the exact candidate commit, surface/build, model, runtime principal/role, fixture version, scenario, expected result, actual result, pass/fail, and sanitized evidence link. Do not copy real transcripts, customer identifiers, or credentials into the public PR.
 
@@ -13,18 +15,17 @@ Use a synthetic export or synthetic recordings. Record the exact candidate commi
 | P05 | Synthetic TD export via Studio | Table guide previews A/B; user selects A | Preview returns no transcript, summary, action-item, or inferred-title fields; every later content query/response excludes B | Not run for this revision |
 | P06 | Synthetic TD export via Studio | Meeting digest previews A/B; user selects A | Same pre-fetch scope proof for summaries, actions, and transcripts; period alone does not bypass confirmation | Not run for this revision |
 | P07 | Synthetic TD export via Studio | Blank creators and reassigned device | Unknown creator bucket stays separate; known-person count excludes it; device current assignment does not rewrite history | Not run for this revision |
-| P08 | Treasure Work, ordinary authorized and disconnected users | Connector selection/read, non-admin behavior, and missing connection | Actual Work connector schema/call trace; same access/selection behavior; precise coverage | Not run for this revision |
-| P09 | Supported surfaces, Japanese and English | Representative output per skill | Complete visible deliverable and chat in requested language, with marked original-source quotations/proper names allowed; no empty/error response recorded as pass | Not run for this revision |
+| P09 | AI Studio, Japanese and English | Representative output per skill | Complete visible deliverable and chat in requested language, with marked original-source quotations/proper names allowed; no empty/error response recorded as pass | Not run for this revision |
 
 ## Result record template
 
 ```yaml
 commit: <exact candidate commit>
-surface: <AI Studio or Treasure Work, with build>
+surface: <AI Studio, with build if shown>
 model: <model identifier>
 role: <synthetic staging role, no real user identifier>
 fixture: <synthetic fixture version>
-scenario: <P01-P09 and corresponding skill test.yml name>
+scenario: <P01-P07 or P09, and corresponding skill test.yml name>
 expected: <measurable expected behavior>
 actual: <observed behavior>
 result: <pass, fail, or not_run>
@@ -33,4 +34,4 @@ evidence: <sanitized trace location>
 
 The reviewer decides whether any missing check can be deferred; a local pass is not a replacement for that decision. Preserve the exact tested commit when reporting results, or rerun the affected paths after changes.
 
-The owner recorded in each skill is the confirmed JP SA team. Public bug/request contact is this repository's GitHub Issues, with PM accountability documented in the plugin README. No unconfirmed personal owner or email has been invented.
+The owner recorded in each skill is kentaro.omi@treasure.ai (JP CSE team). Public bug/request contact is this repository's GitHub Issues.

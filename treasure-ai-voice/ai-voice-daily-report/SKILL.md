@@ -1,7 +1,7 @@
 ---
 name: ai-voice-daily-report
 description: "Write a daily or weekly activity report from the user's own Treasure AI Voice recordings: what was done, with whom, outcomes, issues, and next actions. Reads recordings via the AI Voice connector; fills in the user's own template if provided. Use when asked to write a daily report, weekly report, or activity summary from recordings (e.g. \"write my daily report from today's recordings\", \"weekly report from my AI Voice recordings\", \"summarize what I did this week\"). Also use for the user's own activity report to a manager, such as 「上長に報告できるように今週の活動をまとめて」. For a customer, deal, or project status, use ai-voice-analysis instead. Also triggers for Japanese requests such as「今日の録音から日報を書いて」「今週の週報をまとめて」."
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---
@@ -14,12 +14,12 @@ Write every message to the user in the user's own language (the language of thei
 
 ## How to read recordings
 
-Use the Treasure AI Voice connector. Tool names differ by app, so choose by role.
+Use the Treasure AI Voice connector in Treasure AI Studio. Choose the operation by role.
 
-| Purpose | Connector in AI Studio | Treasure Work |
-|---|---|---|
-| List recordings | The recording list operation (`ai_voice.list_recordings`; in some environments it is split into "my recordings" and "organization recordings") | `ai_voice_list_recordings` |
-| Full transcript | `ai_voice.get_recording` | `ai_voice_get_recording` |
+| Purpose | Connector in AI Studio |
+|---|---|
+| List recordings | The recording list operation (`ai_voice.list_recordings`; in some environments it is split into "my recordings" and "organization recordings") |
+| Full transcript | `ai_voice.get_recording` |
 
 - **Details**: finding recordings, paging, and reading long transcripts follow ai-voice-analysis, the connector basics.
 - **When not connected**: Tell the user (in their language), for example: 「設定 → コネクション から Treasure AI Voice を接続してください。一覧にない場合は、管理者に Treasure AI Voice コネクタの有効化を依頼してください」 Then stop.

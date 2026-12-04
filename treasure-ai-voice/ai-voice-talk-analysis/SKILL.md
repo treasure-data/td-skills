@@ -2,7 +2,7 @@
 name: ai-voice-talk-analysis
 description: "Visualize the shape of one conversation from a Treasure AI Voice recording as a single HTML page: talk share per speaker, silences, overlaps, and back-and-forth turns between own side and customer side. Reads recordings via the AI Voice connector. Use when asked about talk-to-listen ratio, silence and interruption counts, or whether a rep is talking too much (e.g. \"show the talk-to-listen ratio of my sales call\", \"count silences and interruptions\", \"is the rep talking too much\", \"visualize this call\"). Also triggers for Japanese requests such as「商談の話した量を見せて」「沈黙や被りを数えて」「営業が話しすぎていないか見たい」「さっきの通話を可視化して」. For meeting minutes, use ai-voice-meeting-minutes."
 compatibility: Requires running python3 (3.8 or later, standard library only) and writing files.
-owner: JP SA team
+owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
 ---
@@ -17,18 +17,16 @@ The numbers come from the bundled `scripts/talk_analysis.py`. **Do not count sil
 
 ## Reading the recording
 
-Use the Treasure AI Voice connector. Tool names differ by app, so choose by role.
+Use the Treasure AI Voice connector in Treasure AI Studio. Choose the operation by role.
 
-| Purpose | AI Studio connector | Treasure Work |
-|---|---|---|
-| List recordings | `ai_voice.list_my_recordings` (default) or `ai_voice.list_organization_recordings` (ENTERPRISE_ADMIN only) | `ai_voice_list_recordings` |
-| Who spoke when (speakers and times) | `ai_voice.get_transcript_segments` (set `maxSegments` high, for example 5000; the default is 500) | `ai_voice_get_recording` (`transcript_format: "json"`) |
+| Purpose | AI Studio connector |
+|---|---|
+| List recordings | `ai_voice.list_my_recordings` (default) or `ai_voice.list_organization_recordings` (ENTERPRISE_ADMIN only) |
+| Who spoke when (speakers and times) | `ai_voice.get_transcript_segments` (set `maxSegments` high, for example 5000; the default is 500) |
 
 For each segment, you get the speaker ID, the start and end times (in seconds), and the text.
 
 - **Details**: finding recordings, paging, and reading long transcripts follow ai-voice-analysis, the connector basics.
-- **In Treasure Work**, the `rows` in the `json` merge consecutive speech by the same person into one row (they are not the segments themselves). Use `speaker`, `start`, and `end` of `rows` as the segments. Silences in the middle of one person's speech cannot be counted, so write 「同じ人の発話の途中の沈黙は含みません。」 in the `note` of the input file. Do not use the `speakers` totals (such as `sharePercent`); get the numbers from the script.
-
 - **If the connector is not connected**: tell the user (in their language), for example: 「設定 → コネクション から Treasure AI Voice を接続してください。一覧にない場合は、管理者に Treasure AI Voice コネクタの有効化を依頼してください」 and stop.
 - **Use the user's own recordings.** Open a recording made by another person only after the user confirms it (name the recording and its owner when you ask).
 - **Connector basics**: if the ai-voice-analysis skill is available, follow its rules for finding recordings (paging, filtering) and for reading long transcripts. The rules in this skill take priority for this deliverable.
@@ -74,7 +72,7 @@ If the user has not specified one, ask just one question, for example: 「どの
    - The script stops with an error on mistakes (a bad `unit` value, duplicate IDs, a missing `side`, a speaker not in the list). If an error appears, fix the input file as the message says and run again.
    - The page supports only `ja` and `en`. Use `ja` when the user writes in Japanese and `en` for any other language, unless the user asks for one of the two.
    - Write `recorded_at` in the user's time zone (default `Asia/Tokyo`; if the user names another time zone, use it).
-   - Add `"note"` only when the numbers cover just part of the call (when the segments were truncated) and in the Treasure Work case above. Example: `"全体62分のうち最初の40分が対象です。"` Do not write it in any other case.
+   - Add `"note"` only when the numbers cover just part of the call (when the segments were truncated). Example: `"全体62分のうち最初の40分が対象です。"` Do not write it in any other case.
 2. Find the script with the Glob tool (pattern: `**/ai-voice-talk-analysis/scripts/talk_analysis.py`). Then run `python3 <found-path> <temp folder>/talk-input.json talk-analysis-<today's date>-<title>.html`. It writes the page and prints a JSON summary of the numbers.
 3. Do not edit the generated HTML, its colors, or its definitions. If something looks wrong, fix the input file and run again.
 
