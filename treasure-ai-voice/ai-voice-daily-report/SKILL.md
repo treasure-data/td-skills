@@ -10,7 +10,7 @@ classification: product
 
 Write a daily or weekly report from the conversations the user recorded. Ask in plain language, do not ask for the recording ID, and do the search yourself.
 
-Write every message to the user in the user's own language (the language of their request), starting with the very first line. Do not open with a lead-in in another language, such as an English "I'll start by..." for a Japanese request.
+Write every message to the user in the user's own language (the language of their request), starting with the very first line. Do not open with a lead-in in another language, such as an English "I'll start by..." for a Japanese request. The request language decides, even when the host, the UI, earlier chats, or the recordings use another language: an English request gets an English report and English messages, including after you switch here from another skill.
 
 ## How to read recordings
 
@@ -31,7 +31,7 @@ Use the Treasure AI Voice connector in Treasure AI Studio. Choose the operation 
 
 ## Step 1: Period and format
 
-Default: today means a daily report; 「今週」 (this week) means a weekly report (Monday through today). "Today" and "this week" are in the user's time zone (default `Asia/Tokyo`). Ask only when it is unclear. If the user has their own daily report template, have them paste it once and fill it in exactly. If not, use the format below.
+Default: today means a daily report; 「今週」 (this week) means a weekly report (Monday through today). "Today" and "this week" are in the user's time zone (default `Asia/Tokyo`). Before listing recordings, compute today, its weekday, and the Monday of this week with a command, not from memory (for example: `python3 -c "import datetime,zoneinfo;t=datetime.datetime.now(zoneinfo.ZoneInfo('Asia/Tokyo')).date();m=t-datetime.timedelta(days=t.weekday());print(t,t.strftime('%a'),m)"`). Recordings from that Monday belong to this week. Ask only when it is unclear. If the user has their own daily report template, have them paste it once and fill it in exactly. If not, use the format below.
 
 ## Step 2: Collect the recordings
 
