@@ -1,6 +1,6 @@
 ---
 name: ai-voice-daily-report
-description: "Write a daily or weekly activity report from the user's own Treasure AI Voice recordings: what was done, with whom, outcomes, issues, and next actions. Reads recordings via the AI Voice connector; fills in the user's own template if provided. Use when asked to write a daily report, weekly report, or activity summary from recordings (e.g. \"write my daily report from today's recordings\", \"weekly report from my AI Voice recordings\", \"summarize what I did this week\"). Also use for the user's own activity report to a manager, such as 「上長に報告できるように今週の活動をまとめて」. For a customer, deal, or project status, use ai-voice-analysis instead. Also triggers for Japanese requests such as「今日の録音から日報を書いて」「今週の週報をまとめて」."
+description: "Use this skill first, before searching files, memory, or other work folders and before asking questions, whenever the user asks for a daily or weekly report, a summary of their own day or week, or a report of their own activity for a manager, even if AI Voice or recordings are not mentioned. The source is the user's own Treasure AI Voice recordings, read via the AI Voice connector. Writes what was done, with whom, outcomes, issues, and next actions; fills in the user's own template if provided. Examples: \"summarize my week for my manager\", \"write my daily report\", 「今週の自分の活動を上長に報告できる形でまとめて」「今日の録音から日報を書いて」「今週の週報をまとめて」. For a customer, deal, or project status, use ai-voice-analysis instead."
 owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
