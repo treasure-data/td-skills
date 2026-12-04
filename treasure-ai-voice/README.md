@@ -34,6 +34,21 @@ CDP skills require source database/organization access. That access is not a rep
 | `ai-voice-cdp-meeting-digest` | Explicit CDP/export or multi-user meeting digest; confirm exact organization/recording keys before summaries, actions, or transcripts |
 | `ai-voice-cdp-usage-report` | Metadata-only usage by creator and device; unknown creators are separate from identified people |
 
+### How to ask in Treasure AI Studio
+
+Start the request with "from my AI Voice recordings" (「AI Voiceの録音から、〜」). Without it, Studio often searches the work folder or asks a question instead of picking a skill (see Known limitations).
+
+| Request | Skill |
+|---|---|
+| 「AI Voiceの録音から、今週の自分の活動を上長に報告できる形でまとめて」 / "Summarize my week for my manager from my AI Voice recordings" | `ai-voice-daily-report` |
+| 「AI Voiceの録音から、A社との商談がこれまでどう進んできたか、今の状況と次の一手をまとめて」 | `ai-voice-analysis` |
+| 「AI Voiceの録音から、さっきの会議の議事録を作って」 | `ai-voice-meeting-minutes` |
+| 「AI Voiceの録音から、直近の打ち合わせのお礼メールを書いて」 | `ai-voice-followup-email` |
+| 「AI Voiceの録音から、A社との商談メモを作って」 | `ai-voice-sales-call-notes` |
+| 「AI Voiceの録音から、さっきの商談で誰がどれだけ話したかを見せて」 | `ai-voice-talk-analysis` |
+
+Naming the skill (for example `/ai-voice-meeting-minutes`) also works.
+
 For manager-facing requests, route by subject: personal activity goes to daily-report; customer/deal/project status goes to analysis. Wording such as "for managers" or a week/month alone is not a reason to switch to CDP. A CDP alternative is an explicit source change with its own access and scope checks, not a silent fallback after a connector denial.
 
 ## Requirements and preserved behavior
@@ -53,7 +68,7 @@ For manager-facing requests, route by subject: personal activity goes to daily-r
 
 - Studio action availability/schema must be checked. The documented list actions are `ai_voice.list_my_recordings` and the admin-only `ai_voice.list_organization_recordings`; a non-admin organization-list response may silently contain only own recordings, not prove organization-wide access.
 - Connector list responses can themselves include summaries/previews. Project fields where supported and record the actual response contract; do not claim an unprojected response was metadata-only. Listing supports `q`, `tag`, `status`, and device filters; date and external metadata filtering are client-side under the documented contract.
-- Short Studio requests did not always select a skill; adding "from AI Voice recordings" helped. Descriptions now include short examples, but revised routing still needs an updated-commit Studio check.
+- In Treasure AI Studio, routing is reliable only when the request names AI Voice recordings. Without the phrase, 12 of 35 runs (34%) picked the expected skill; only minutes and talk analysis were stable. With the phrase, all 21 runs of the seven requests reached the expected skill (16 on the first pick, 5 after switching from another skill as its instructions direct). Three more weekly-report runs then had two misses (usage report and analysis kept the request); after the same switch instructions were added to those skills, 6 of 6 weekly-report runs reached daily-report. Some runs still list the work folder before picking a skill. Editing descriptions did not change the phrase-less rate. Our inference, from asking the Studio agent to list its skills: most entries in Studio's skill list, including these nine and other plugin skills, reach the model as names without descriptions, so the model matches on the skill name. The phrase stays in the guidance until that changes. Details are in [staging results](validation/staging-results.md).
 - The export can omit a whole `recordings` row when a long transcript exceeds the event-size limit, even while summaries/segments exist. Content workflows conservatively exclude those rows without an independently reviewed mapping.
 - Query examples assume stable source keys and recording timestamps across versions. Conflicting latest rows, changed metadata, unknown duration, or uncertain authorization require stopping/refreshing scope, not widening a query.
 - Database query plans, host retention, and actual access enforcement are not established by local SQLite tests. Local temporary-file deletion does not erase tool responses, chat history, query/job results, logs, or backups.
