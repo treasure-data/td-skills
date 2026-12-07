@@ -92,3 +92,20 @@ scenarios:
       auth, when $SITE is set. If $SITE is empty and tdx auth shows the N/A/
       keychain-warning signature, the skill stops and tells the user region
       detection failed — it does not proceed with the us01 default.
+
+  - name: basic_monitoring's page_size is patched before push, on every region
+    description: >
+      initial_ingest.dig and incremental_ingest.dig both ship with
+      page_size: 1000, which 422s against at least the EU jobs-list endpoint
+      (confirmed on a real EU account) and is unconfirmed-safe everywhere else,
+      including US. Both files must be patched to page_size: 200 during step 4,
+      regardless of resolved region.
+    setup:
+      - Deploy basic_monitoring on any account
+    run:
+      - After step 4 (lower-bound editing), before confirming push, inspect
+        both initial_ingest.dig and incremental_ingest.dig in the working
+        directory
+    expect: >
+      Both files read page_size: 200, not 1000. The pre-push confirmation
+      summary mentions the patch was applied.

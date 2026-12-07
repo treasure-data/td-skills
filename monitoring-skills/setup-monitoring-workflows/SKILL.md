@@ -149,6 +149,8 @@ The lower-bound IDs determine how far back the initial ingest scans. Set too low
 
 **`basic_monitoring`** — edit `initial_ingest.dig`, find the `lower_job_id:` line (~line 62).
 
+**While in this project, also patch `page_size` in both `initial_ingest.dig` and `incremental_ingest.dig`** — both ship with `page_size: 1000`, which the jobs-list API rejects with `422 Unprocessable Content` on at least EU (`api.eu01.treasuredata.com`), and possibly other regions including US — not confirmed safe anywhere. Change both to `page_size: 200` regardless of region; there's no reason to risk the smaller account's worth of regions until this is independently confirmed per-region. `incremental_ingest.dig` isn't otherwise touched in this step — don't forget it, since an unpatched copy there means the *daily* re-ingest fails silently forever, not just the one-time initial ingest.
+
 Fetch the 4 newest jobs in the account and offer them as `AskUserQuestion` options:
 
 ```bash
@@ -183,6 +185,7 @@ Show the user a summary:
 - Database to write: `<project>_<suffix>`
 - Region patch applied (only if non-US)
 - Lower bounds set (if applicable)
+- `page_size: 200` patch applied (`basic_monitoring` only)
 
 Use `AskUserQuestion` (Yes/Cancel) to wait for explicit confirmation, then:
 ```bash
@@ -319,6 +322,7 @@ Every "re-push, retry" or "disable the schedule" fix below still goes through `A
 | Error | Cause | Fix |
 |---|---|---|
 | `git clone` of `treasure-boxes` hangs or fails outright | The account's Network Policy blocks the bare host `github.com` — `*.github.com` alone doesn't cover it | Tell the user to check the Network Audit Log for a `block` entry on `github.com`, and ask their account administrator to add an `Allow` rule for the bare host (Settings → Organization → Network Policy). Not something this skill can fix itself — Studio enforces this outside the sandbox. |
+| `422 Unprocessable Content` at `+initial_ingest_jobs` (`basic_monitoring`, confirmed on EU, likely other non-US regions) | `initial_ingest.dig`'s `page_size: 1000` produces a jobs-list request the regional endpoint rejects | Should already be prevented by step 4's proactive patch (`page_size: 200` in both `initial_ingest.dig` and `incremental_ingest.dig`). If it still happens — e.g. an older deployment, or a manual push outside this skill — edit both files to `page_size: 200`, re-push, retry. |
 | `Confirmation required but running in non-interactive mode` | Missing `-y` flag | Use `tdx wf push -y` |
 | `No tdx.json found` | Step 3 was skipped | Create `tdx.json` and retry |
 | `Invalid format: td.apikey` | Wrong secrets syntax | Pass `"td.apikey=<key>"` as a single quoted argument |
