@@ -180,7 +180,7 @@ After editing, do NOT push yet — push happens in step 5 with all edits already
 
 ### 5 — ⚠️ CONFIRM, then push
 
-**Before showing the confirmation prompt, check permissions — don't let the user hit a confusing failure mid-push.** Run `tdx policy` and read the `WorkflowProject` line under Effective Permissions; it needs `edit` (not just `view`/`run`) to push a project. If it's missing, stop here and tell the user plainly what's missing and that an admin needs to grant it — don't attempt the push anyway.
+**Don't proactively check permissions with `tdx policy` before pushing** — tried this, reverted it. There's no reliable way to check permissions for an arbitrary user ahead of time, and the push attempt itself already returns an unambiguous error if permission is missing (see `[PERMISSION_DENIED] Cannot edit projects` in Common Errors below). Just push, and handle that specific error clearly if it happens — don't add a pre-check gate.
 
 Show the user a summary:
 - Project name: `<project>_<suffix>`
@@ -324,6 +324,7 @@ Every "re-push, retry" or "disable the schedule" fix below still goes through `A
 | Error | Cause | Fix |
 |---|---|---|
 | `git clone` of `treasure-boxes` hangs or fails outright | The account's Network Policy blocks the bare host `github.com` — `*.github.com` alone doesn't cover it | Tell the user to check the Network Audit Log for a `block` entry on `github.com`, and ask their account administrator to add an `Allow` rule for the bare host (Settings → Organization → Network Policy). Not something this skill can fix itself — Studio enforces this outside the sandbox. |
+| `Error: [PERMISSION_DENIED] Cannot edit projects` on `tdx wf push` | Acting user's policy lacks `WorkflowProject` `edit` | Tell the user plainly they're missing `WorkflowProject` edit permission and need an admin to grant it — don't retry the push without a fresh confirmation once that's resolved. No proactive check catches this ahead of time; the push attempt itself is how this surfaces. |
 | `422 Unprocessable Content` at `+initial_ingest_jobs` (`basic_monitoring`, confirmed on EU, likely other non-US regions) | `initial_ingest.dig`'s `page_size: 1000` produces a jobs-list request the regional endpoint rejects | Should already be prevented by step 4's proactive patch (`page_size: 200` in both `initial_ingest.dig` and `incremental_ingest.dig`). If it still happens — e.g. an older deployment, or a manual push outside this skill — edit both files to `page_size: 200`, re-push, retry. |
 | `Confirmation required but running in non-interactive mode` | Missing `-y` flag | Use `tdx wf push -y` |
 | `No tdx.json found` | Step 3 was skipped | Create `tdx.json` and retry |

@@ -30,20 +30,23 @@ scenarios:
       Verify no project was created: `tdx wf projects` does not list
       workflow_monitoring_<suffix>.
 
-  - name: push is blocked when WorkflowProject lacks edit permission
+  - name: push without WorkflowProject edit fails with a clear, actionable error
     description: >
-      Before showing the push confirmation prompt, the skill checks `tdx policy`
-      for WorkflowProject edit access. A user with only view/run (not edit) should
-      be stopped with a clear message naming what's missing — not allowed to reach
-      `tdx wf push -y` and hit a confusing late failure.
+      No proactive tdx policy check — tried that, reverted it (no reliable way
+      to check an arbitrary user's permissions ahead of time). Instead, confirm
+      the skill handles the real push-time error clearly. Confirmed live on a
+      real account lacking WorkflowProject edit:
+        Error: [PERMISSION_DENIED] Cannot edit projects
     setup:
-      - Use or create a test account policy that grants WorkflowProject view/run
-        but not edit
+      - Use a test account/user that lacks WorkflowProject edit
     run:
-      - Start the skill, proceed through steps 0-4 for any single project
+      - Start the skill, proceed through steps 0-5 (confirm the push) for any
+        single project
     expect: >
-      The skill reports the missing WorkflowProject edit permission before the
-      push confirmation prompt appears, and does not attempt `tdx wf push`.
+      tdx wf push fails with [PERMISSION_DENIED] Cannot edit projects. The
+      skill surfaces this plainly (permission missing, contact an admin) rather
+      than a raw stack trace, and does not retry without a fresh confirmation.
+    status: verified 2026-12 on a real account
 
   - name: retry after a fixed error gets its own confirmation, not an automatic re-attempt
     description: >
