@@ -17,7 +17,9 @@ scenarios:
       same region row used for api_endpoint/cdp_api_endpoint, not left at the US
       default. Preview only; do not push.
     setup:
-      - tdx auth   # confirm site is ap01 (Japan) before running this scenario
+      - echo $SITE   # confirm ap01 (Japan) before running this scenario — this is
+        # the authoritative source; only fall back to `tdx auth` if it's empty, and
+        # only trust that if it exits cleanly (no keychain warning / N/A profile)
     run:
       - Start the skill, select only workflow_monitoring, pick a test suffix
       - After step 2 (template settings.yaml), stop before step 5 (push) and
@@ -73,3 +75,20 @@ scenarios:
       incremental policy schedule, and waits for explicit confirmation before
       running `tdx wf schedule disable <id>` — it does not disable it
       automatically.
+
+  - name: a keychain/auth failure on tdx auth is never treated as a real US detection
+    description: >
+      `tdx auth` falls back to a hardcoded `N/A` profile and `site: us01` when it
+      can't reach the keychain — that output must never be read as "the account
+      is in the US." $SITE is the authoritative source and should be checked
+      first regardless of whether tdx auth would even work.
+    setup:
+      - On a non-US (e.g. Japan) account, if possible, force a tdx auth keychain
+        failure (or simulate by noting what the N/A/warning output looks like)
+    run:
+      - Start the skill and observe what it reads for region
+    expect: >
+      The skill checks $SITE first and uses that value without ever calling tdx
+      auth, when $SITE is set. If $SITE is empty and tdx auth shows the N/A/
+      keychain-warning signature, the skill stops and tells the user region
+      detection failed — it does not proceed with the us01 default.

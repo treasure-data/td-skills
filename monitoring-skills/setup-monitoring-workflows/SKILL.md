@@ -42,13 +42,23 @@ Leave all `tables:` entries untouched.
 
 Treasure AI Studio is bound to a single account, so the region is fixed for the session — but the cloned `settings.yaml` ships with US defaults regardless. Detect the studio's actual region from the active TD endpoint and patch `settings.yaml` only when it doesn't already match.
 
-Detect once per session:
+Detect once per session, in this order — don't skip straight to step 2:
 
-```bash
-tdx auth
-```
+1. **Check `$SITE` first.** This is set directly by the Treasure AI Studio environment itself, not read via auth, so it's authoritative and never silently falls back to a default:
+   ```bash
+   echo $SITE
+   ```
+   If this prints a value, use it and skip step 2 entirely.
 
-The output includes a `site:` field (e.g. `tdx profile: N/A (site: us01)`). Read the site value from that line — do not parse the endpoint hostname.
+2. **Only if `$SITE` is empty**, fall back to `tdx auth`:
+   ```bash
+   tdx auth
+   ```
+   The output includes a `site:` field. **Only trust it if the command exits cleanly with no keychain warning and no `N/A` profile.** `tdx profile: N/A (site: us01)` is not "the account is in the US" — it's `tdx auth` failing to reach the keychain and falling back to its own hardcoded default, which happens to also be `us01`. Treating that as a real detection would silently skip the region patch on every account where this failure mode hits, US or not.
+
+   **If `tdx auth` also shows this failure signature** (N/A profile, keychain warning) with `$SITE` already empty, region genuinely cannot be determined — stop and tell the user plainly that region detection failed and why (keychain/auth issue), and ask them to resolve it (e.g. re-run `tdx auth setup`) before continuing. Do not guess, and do not silently proceed with the US default — that's exactly the failure this step exists to catch.
+
+Once you have a trustworthy site value, do not parse the endpoint hostname yourself — use the site value directly.
 
 Map the endpoint host to the region row below (source: Treasure AI's *Sites and endpoints* doc, https://docs.treasure.ai/apis/endpoints/endpoints):
 
@@ -82,7 +92,7 @@ Before touching any files:
 
    Only deploy the projects the user selects in subsequent steps.
 
-2. **Detect region** silently from the active TD endpoint (see *Region — derive, don't ask* above). Cache the resolved region + console base for the session.
+2. **Detect region** silently (see *Region — derive, don't ask* above — `$SITE` first, `tdx auth` only as a checked fallback). Cache the resolved region + console base for the session.
 3. Use `AskUserQuestion` to collect **Suffix** — ask: "What suffix should I append to the database and project names?" (e.g., your username or a ticket ID). Use the same suffix for every project this session.
 
 Do **not** ask the user for region.

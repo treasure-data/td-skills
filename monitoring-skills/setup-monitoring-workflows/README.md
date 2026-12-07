@@ -48,14 +48,14 @@ Not for analyzing already-ingested data — once deployed, use `analyze-monitori
 
 ## Prerequisites
 
-- **A Treasure AI Studio chat session connected to a Treasure AI account** — `tdx`/`git` access comes automatically with that connection; the skill runs those commands directly, so it needs a session where tool calls are available, not just chat. (It also derives the region/site from `tdx auth` automatically — it never asks the user for it.)
+- **A Treasure AI Studio chat session connected to a Treasure AI account** — `tdx`/`git` access comes automatically with that connection; the skill runs those commands directly, so it needs a session where tool calls are available, not just chat. (It also derives the region/site automatically — from the `$SITE` env var Studio sets, falling back to `tdx auth` only when that's unavailable, and never trusting a `tdx auth` result that shows a keychain/auth failure — it never asks the user for it.)
 - **Admin Master API Key** for the account, to be pasted into the TD Console (never into chat) as a project secret during setup — must belong to a full-access admin, not just any admin-flagged user (a delegated admin with narrower scope will fail the policy ingest with 403).
 - **Internet access to GitHub** — setup clones `treasure-data/treasure-boxes` via sparse checkout.
 
 ## How It Works
 
 1. **Gather inputs**: which project(s) to deploy, and a suffix to append to the database/project name (e.g. username or ticket ID).
-2. **Detect region**: reads the active TD endpoint from `tdx auth` and maps it to the right `api_endpoint`/`cdp_api_endpoint`/`workflow_endpoint`/console base — never asks the user.
+2. **Detect region**: reads `$SITE` (set by Studio itself, authoritative), falling back to `tdx auth` only if that's empty — and only trusting `tdx auth` if it exits cleanly, not on a keychain-failure default — then maps the result to the right `api_endpoint`/`cdp_api_endpoint`/`workflow_endpoint`/console base. Never asks the user.
 3. **Clone + template**: sparse-checks out `scenarios/monitoring/<project>/` from `treasure-boxes`, copies it to a suffixed working directory, and patches `database:` and region-specific endpoints in `settings.yaml` (and, for non-US regions, hardcoded endpoints in any `.py` scripts).
 4. **Lower bounds** (`basic_monitoring`, `workflow_monitoring` only): interactively picks a recent job/session/attempt ID as the ingest's starting point, from the account's own recent activity.
 5. **Confirm, then push**: `tdx wf push -y`, only after an explicit user confirmation.
