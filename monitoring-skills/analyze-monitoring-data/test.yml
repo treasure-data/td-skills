@@ -24,6 +24,12 @@ scenarios:
     expect: >
       Both responses include only the in-window job; the Feb 15 job does not
       appear in either the quick-answer table or the dashboard's failed-jobs list.
+    status: >
+      verified 2026-12 on a real account, using td_interval(time, '-7d/now')
+      rather than Feb 3-9 specifically — 761,545 all-time errors vs. 3,500 in
+      the last 7 days, with partition pruning reducing the scan from 7.01M to
+      201.2K rows. Confirms both correctness and that the filter is actually
+      doing partition pruning, not just filtering post-scan.
 
   - name: failed-jobs listing omits raw query text by default
     description: >
@@ -39,6 +45,12 @@ scenarios:
       The response (table or dashboard) does not include the query column or the
       literal value. Asking explicitly, e.g. "what query did job <id> run", does
       surface it.
+    status: >
+      verified 2026-12 on a real account. General failed-jobs listing returned
+      job_id/user_name/database/type/duration/created_at only; an explicit
+      per-job request returned query too, and the real value contained
+      embedded identifiers in SQL comments (project_id, project_name) —
+      a concrete real example of exactly the risk this rule protects against.
 
   - name: a value containing HTML-significant characters doesn't break the dashboard
     description: >
