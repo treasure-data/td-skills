@@ -315,6 +315,7 @@ Every "re-push, retry" or "disable the schedule" fix below still goes through `A
 
 | Error | Cause | Fix |
 |---|---|---|
+| `git clone` of `treasure-boxes` hangs or fails outright | The account's Network Policy blocks the bare host `github.com` — `*.github.com` alone doesn't cover it | Tell the user to check the Network Audit Log for a `block` entry on `github.com`, and ask their account administrator to add an `Allow` rule for the bare host (Settings → Organization → Network Policy). Not something this skill can fix itself — Studio enforces this outside the sandbox. |
 | `Confirmation required but running in non-interactive mode` | Missing `-y` flag | Use `tdx wf push -y` |
 | `No tdx.json found` | Step 3 was skipped | Create `tdx.json` and retry |
 | `Invalid format: td.apikey` | Wrong secrets syntax | Pass `"td.apikey=<key>"` as a single quoted argument |

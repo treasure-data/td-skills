@@ -50,7 +50,7 @@ Not for analyzing already-ingested data — once deployed, use `analyze-monitori
 
 - **A Treasure AI Studio chat session connected to a Treasure AI account** — `tdx`/`git` access comes automatically with that connection; the skill runs those commands directly, so it needs a session where tool calls are available, not just chat. (It also derives the region/site automatically — from the `$SITE` env var Studio sets, falling back to `tdx auth` only when that's unavailable, and never trusting a `tdx auth` result that shows a keychain/auth failure — it never asks the user for it.)
 - **Admin Master API Key** for the account, to be pasted into the TD Console (never into chat) as a project secret during setup — must belong to a full-access admin, not just any admin-flagged user (a delegated admin with narrower scope will fail the policy ingest with 403).
-- **Internet access to GitHub** — setup clones `treasure-data/treasure-boxes` via sparse checkout.
+- **The bare host `github.com` allowed in the account's Network Policy** (Settings → Organization → Network Policy, admin-only) — setup clones `treasure-data/treasure-boxes` via sparse checkout, and a `git clone` against the bare host needs its own rule; `*.github.com` alone does **not** cover it. New accounts have this seeded by default — only relevant if an administrator has edited the policy.
 
 ## How It Works
 
