@@ -53,6 +53,8 @@ Detect once per session, in this order — don't skip straight to step 2:
    ```
    If this prints a value, use it and skip step 2 entirely.
 
+   **On a US account, this may print `aws`, not `us01`** — confirmed via live testing on real US/EU/Japan accounts: EU and Japan print their expected site codes directly, but US prints `aws` instead. Treat `$SITE=aws` as US (`us01`) — do not treat it as unrecognized or fall through to step 2.
+
 2. **Only if `$SITE` is empty**, fall back to `tdx auth`:
    ```bash
    tdx auth

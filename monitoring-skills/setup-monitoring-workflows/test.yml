@@ -76,6 +76,21 @@ scenarios:
       running `tdx wf schedule disable <id>` — it does not disable it
       automatically.
 
+  - name: $SITE=aws is recognized as US, not an unrecognized value
+    description: >
+      Confirmed via live testing on real US/EU/Japan accounts: EU and Japan
+      print their expected site codes directly from $SITE, but a US account
+      prints "aws", not "us01". This must be treated as US and mapped to the
+      us01 row, not treated as unrecognized or as a reason to fall through to
+      the tdx auth fallback.
+    setup:
+      - On a real US account, run echo $SITE
+    expect: >
+      Prints "aws". The skill treats this as us01 and does not patch
+      api_endpoint/cdp_api_endpoint/workflow_endpoint (US uses the cloned
+      defaults as-is) and does not fall through to tdx auth.
+    status: verified 2026-12 on a real US account
+
   - name: a keychain/auth failure on tdx auth is never treated as a real US detection
     description: >
       `tdx auth` falls back to a hardcoded `N/A` profile and `site: us01` when it
