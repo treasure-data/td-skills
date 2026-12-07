@@ -55,7 +55,7 @@ Not for analyzing already-ingested data — once deployed, use `analyze-monitori
 ## How It Works
 
 1. **Gather inputs**: which project(s) to deploy, and a suffix to append to the database/project name (e.g. username or ticket ID).
-2. **Detect region**: reads the active TD endpoint from `tdx auth` and maps it to the right `api_endpoint`/`cdp_api_endpoint`/console base — never asks the user.
+2. **Detect region**: reads the active TD endpoint from `tdx auth` and maps it to the right `api_endpoint`/`cdp_api_endpoint`/`workflow_endpoint`/console base — never asks the user.
 3. **Clone + template**: sparse-checks out `scenarios/monitoring/<project>/` from `treasure-boxes`, copies it to a suffixed working directory, and patches `database:` and region-specific endpoints in `settings.yaml` (and, for non-US regions, hardcoded endpoints in any `.py` scripts).
 4. **Lower bounds** (`basic_monitoring`, `workflow_monitoring` only): interactively picks a recent job/session/attempt ID as the ingest's starting point, from the account's own recent activity.
 5. **Confirm, then push**: `tdx wf push -y`, only after an explicit user confirmation.
@@ -83,5 +83,6 @@ Only the database name is templated (`database: <project>_<suffix>`). Table name
 - **Source**: `treasure-boxes/scenarios/monitoring/<project>/`, cloned via `git clone --filter=blob:none --sparse`
 - **Mutated file**: `<project>_<suffix>/common/settings.yaml` only
 - **Secret name**: `td.apikey` (admin Master API Key, set via TD Console, never in chat)
+- **Behavioral tests**: `test.yml` — region-correctness, permission checks, and confirmation-gate scenarios from PM review (requires a real staging run to execute)
 
 See [`SKILL.md`](./SKILL.md) for the full step-by-step instructions, region-mapping table, and the common-errors table.

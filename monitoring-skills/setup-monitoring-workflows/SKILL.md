@@ -52,12 +52,14 @@ The output includes a `site:` field (e.g. `tdx profile: N/A (site: us01)`). Read
 
 Map the endpoint host to the region row below (source: Treasure AI's *Sites and endpoints* doc, https://docs.treasure.ai/apis/endpoints/endpoints):
 
-| Studio endpoint contains | Site | `api_endpoint` | `cdp_api_endpoint` (cdp_monitoring only) | Console base |
-|---|---|---|---|---|
-| `api.treasuredata.com` (no region prefix) | US (`us01`) | `api.treasuredata.com` | `api-cdp.treasuredata.com` | `https://console.us01.treasuredata.com` |
-| `eu01.treasuredata.com` | EU (`eu01`) | `api.eu01.treasuredata.com` | `api-cdp.eu01.treasuredata.com` | `https://console.eu01.treasuredata.com` |
-| `treasuredata.co.jp` | Japan (`ap01`) | `api.treasuredata.co.jp` | `api-cdp.treasuredata.co.jp` | `https://console.treasuredata.co.jp` |
-| `ap02.treasuredata.com` | Korea (`ap02`) | `api.ap02.treasuredata.com` | `api-cdp.ap02.treasuredata.com` | `https://console.ap02.treasuredata.com` |
+| Studio endpoint contains | Site | `api_endpoint` | `cdp_api_endpoint` (cdp_monitoring only) | `workflow_endpoint` (workflow_monitoring only) | Console base |
+|---|---|---|---|---|---|
+| `api.treasuredata.com` (no region prefix) | US (`us01`) | `api.treasuredata.com` | `api-cdp.treasuredata.com` | `api-workflow.treasuredata.com` | `https://console.us01.treasuredata.com` |
+| `eu01.treasuredata.com` | EU (`eu01`) | `api.eu01.treasuredata.com` | `api-cdp.eu01.treasuredata.com` | `api-workflow.eu01.treasuredata.com` | `https://console.eu01.treasuredata.com` |
+| `treasuredata.co.jp` | Japan (`ap01`) | `api.treasuredata.co.jp` | `api-cdp.treasuredata.co.jp` | `api-workflow.treasuredata.co.jp` | `https://console.treasuredata.co.jp` |
+| `ap02.treasuredata.com` | Korea (`ap02`) | `api.ap02.treasuredata.com` | `api-cdp.ap02.treasuredata.com` | `api-workflow.ap02.treasuredata.com` | `https://console.ap02.treasuredata.com` |
+
+**`workflow_monitoring`'s `common/settings.yaml` has its own `workflow_endpoint` field, separate from `api_endpoint`** — it ships with the US default (`api-workflow.treasuredata.com`) regardless of region, same as the others. Patch it alongside `database:` when templating that project; missing this means `workflow_monitoring` silently calls the wrong region's Workflow API for every non-US account.
 
 Apply the resolved values to every project deployed this session. **Never ask the user** which region — derive it.
 
@@ -106,7 +108,7 @@ cp -r treasure-boxes/scenarios/monitoring/<project> ./<project>_<suffix>
 
 In `<project>_<suffix>/common/settings.yaml`:
 - Change `database:` to `<project>_<suffix>`
-- Patch `api_endpoint` (and `cdp_api_endpoint` for `cdp_monitoring`) to the values from the region row resolved in step 0. The cloned defaults are US — only skip the patch if the resolved region is also US.
+- Patch `api_endpoint` (and `cdp_api_endpoint` for `cdp_monitoring`, `workflow_endpoint` for `workflow_monitoring`) to the values from the region row resolved in step 0. The cloned defaults are US — only skip the patch if the resolved region is also US.
 
 **For non-US deployments only:** also patch hardcoded US endpoints in any Python scripts under the project directory. Find and replace these three hostnames in all `.py` files:
 
@@ -161,6 +163,8 @@ After editing, do NOT push yet — push happens in step 5 with all edits already
 
 ### 5 — ⚠️ CONFIRM, then push
 
+**Before showing the confirmation prompt, check permissions — don't let the user hit a confusing failure mid-push.** Run `tdx policy` and read the `WorkflowProject` line under Effective Permissions; it needs `edit` (not just `view`/`run`) to push a project. If it's missing, stop here and tell the user plainly what's missing and that an admin needs to grant it — don't attempt the push anyway.
+
 Show the user a summary:
 - Project name: `<project>_<suffix>`
 - Database to write: `<project>_<suffix>`
@@ -206,7 +210,7 @@ Do not call `tdx wf secrets set` from this skill, and do not echo or store the k
 
 ### 7 — ⚠️ CONFIRM, then run initial ingests
 
-**For `basic_monitoring` only:** run both `initial_ingest` and `initial_ingest_policy`. Policy-Based Permission is enabled by default — only skip `initial_ingest_policy` if it explicitly fails with a permissions error, in which case disable the incremental policy schedule too: `tdx wf schedule disable <id>`.
+**For `basic_monitoring` only:** run both `initial_ingest` and `initial_ingest_policy`. Policy-Based Permission is enabled by default — only skip `initial_ingest_policy` if it explicitly fails with a permissions error, in which case disable the incremental policy schedule too — with confirmation first, per Confirmation pattern below: `tdx wf schedule disable <id>`.
 
 Use `AskUserQuestion` (Run / Skip) for each initial workflow before triggering it:
 
@@ -279,8 +283,9 @@ If the count is way off or expected tables are missing, flag it — the ingest m
 ## Confirmation pattern
 
 Always pause and use `AskUserQuestion` to confirm before:
-- Pushing a project (step 5)
-- Running any workflow attempt (step 7)
+- Pushing a project (step 5) — after the permission check above passes
+- Running any workflow attempt (step 7), including a retry after fixing an error — a retry is a new run, not a continuation, and gets its own confirmation, not an automatic re-attempt
+- Changing a schedule (`tdx wf schedule disable/enable <id>`) — this changes what runs going forward, not just this session
 
 Never auto-proceed past these gates, even if the user said "do everything" earlier.
 
@@ -295,6 +300,8 @@ Never auto-proceed past these gates, even if the user said "do everything" earli
 ---
 
 ## Common errors
+
+Every "re-push, retry" or "disable the schedule" fix below still goes through `AskUserQuestion` first, per *Confirmation pattern* — none of this table is a license to auto-proceed.
 
 | Error | Cause | Fix |
 |---|---|---|

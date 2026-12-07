@@ -81,6 +81,7 @@ Any stage already answered by the user's original request is skipped — e.g. "s
 
 - **Query engine**: Trino SQL via `tdx`
 - **Reference files**: `references/schema.md` (table/column reference), `references/query-patterns.md` (query options per category), `references/console-links.md` (how to build TD Console deep links)
+- **Behavioral tests**: `test.yml` — date-filter, sensitive-field, escaping, and self-containment scenarios from PM review (requires a real staging run to execute)
 - **Template**: `templates/dashboard-template.html` — copied verbatim and filled in per dashboard
 - **Common gotchas**: JSON columns (`attributes`, `project`, `workflow`) need `JSON_EXTRACT_SCALAR`; `time` means ingestion snapshot on CDP/Insights base tables but a real event timestamp on `basic_monitoring`/`workflow_monitoring`
 

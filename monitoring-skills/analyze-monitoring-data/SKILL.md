@@ -121,6 +121,7 @@ Copy the template verbatim. Your only job is:
 1. **Fill the `DATA` object** with query results (one key per result set)
 2. **Write the `render()` function body** using the template's helpers
 3. **Wrap identifying cells in `linkCell(url, label)`** for any row that names a job, workflow, session, attempt, parent segment, sub segment, journey, activation template, or activation — build `url` per `references/console-links.md`. Pass `null` when the row is missing an id the URL needs; never construct a URL with a blank segment.
+4. **Never put a raw query result directly into `kpiCard`/`alertCard`/`tableCard`/`linkCell` without `esc()`** (or letting `linkCell`'s own internal escaping handle the label). Query text in particular routinely contains `<`/`>` from comparison operators — unescaped, that breaks the rendered layout, not just looks wrong.
 
 Follow the `render()` workflow documented in the template:
 `buildPalette()` → `applyChartDefaults(P)` → `destroyCharts()` → inject HTML → call chart factories
@@ -168,6 +169,7 @@ Build a full dashboard instead whenever the request doesn't specify a format (th
 
 ## Important Gotchas
 
+- **`jobs.query` / `schedules.query` are sensitive — never select them by default.** Full SQL text routinely embeds literal values (emails, ids, names) from `WHERE` clauses. Only include it when the user explicitly asks to see the actual query for specific job(s) — never as part of a general "failed jobs" or similar listing, dashboard or quick answer alike.
 - **Read `references/schema.md` before querying** — if a column isn't listed there or you're unsure what's available, inspect the table schema for `<database>.<table>` directly.
 - **`time` column behaves differently per table type.** On `basic_monitoring`/`workflow_monitoring` event tables (`jobs`, `attempts`, etc.) `time` is a real Unix timestamp (seconds) — use `td_interval(time, '-7d/now')` for partition pruning. On CDP/Insights base tables (`parent_segments`, `journey_summary`, `datamodels`, etc.) `time` is always the ingestion snapshot time — only `*_history` tables are useful for trend queries.
 - **CDP `attributes` is JSON** — never select it raw for analysis; always use `JSON_EXTRACT_SCALAR(attributes, '$.field')`

@@ -15,13 +15,13 @@ ORDER BY cnt DESC
 
 **Failed jobs (recent):**
 ```sql
-SELECT job_id, user_name, database, type, duration,
-  created_at, query
+SELECT job_id, user_name, database, type, duration, created_at
 FROM <db>.jobs
 WHERE status = 'error'
 ORDER BY created_at DESC
 LIMIT 50
 ```
+Don't select `query` here by default — it's the job's full SQL text, which routinely embeds literal values (emails, ids, names) from `WHERE` clauses, so it's a sensitive field even though the table itself isn't access-restricted. Only include it if the user explicitly asks to see the query text for specific jobs (e.g. "show me the actual query for job 123" or "what did that failed job run").
 
 **Top users by job count:**
 ```sql

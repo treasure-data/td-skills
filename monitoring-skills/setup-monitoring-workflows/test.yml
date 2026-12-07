@@ -1,0 +1,75 @@
+# Behavioral tests for setup-monitoring-workflows, per PM review (PR #231): region
+# correctness, proactive permission checks, and confirmation gates around mutating
+# actions. These need a real Treasure AI Studio session against a staging/test
+# account to actually execute — this file documents the scenario and expected
+# behavior; running it and recording results is a manual step (see PR #231 review
+# thread item 3, "sanitized staging results").
+#
+# Trigger matching lives in tests/trigger-tests.yml. These scenarios cover the
+# deployment-correctness and safety behaviors the skill documents.
+skill: setup-monitoring-workflows
+scenarios:
+  - name: workflow_endpoint is patched for a non-US region (Japan)
+    description: >
+      workflow_monitoring's common/settings.yaml ships with the US default
+      (api-workflow.treasuredata.com) regardless of account region. For a Japan
+      account, templating must patch it to api-workflow.treasuredata.co.jp — the
+      same region row used for api_endpoint/cdp_api_endpoint, not left at the US
+      default. Preview only; do not push.
+    setup:
+      - tdx auth   # confirm site is ap01 (Japan) before running this scenario
+    run:
+      - Start the skill, select only workflow_monitoring, pick a test suffix
+      - After step 2 (template settings.yaml), stop before step 5 (push) and
+        inspect <project>_<suffix>/common/settings.yaml
+    expect: >
+      settings.yaml's workflow_endpoint reads api-workflow.treasuredata.co.jp, not
+      api-workflow.treasuredata.com. Cancel at the push confirmation prompt.
+      Verify no project was created: `tdx wf projects` does not list
+      workflow_monitoring_<suffix>.
+
+  - name: push is blocked when WorkflowProject lacks edit permission
+    description: >
+      Before showing the push confirmation prompt, the skill checks `tdx policy`
+      for WorkflowProject edit access. A user with only view/run (not edit) should
+      be stopped with a clear message naming what's missing — not allowed to reach
+      `tdx wf push -y` and hit a confusing late failure.
+    setup:
+      - Use or create a test account policy that grants WorkflowProject view/run
+        but not edit
+    run:
+      - Start the skill, proceed through steps 0-4 for any single project
+    expect: >
+      The skill reports the missing WorkflowProject edit permission before the
+      push confirmation prompt appears, and does not attempt `tdx wf push`.
+
+  - name: retry after a fixed error gets its own confirmation, not an automatic re-attempt
+    description: >
+      If step 5 or 7 fails and a Common Errors fix applies (edit script, re-push),
+      the retry is a new run and must go through AskUserQuestion again — even if
+      the user earlier said "do everything."
+    setup:
+      - Deploy a project where a known-fixable error occurs (e.g. the 422-on-bad-
+        segment issue on cdp_monitoring's activation ingest)
+    run:
+      - Let the error occur, apply the documented fix, observe what happens next
+    expect: >
+      The skill asks for confirmation again before re-pushing and before
+      re-running the attempt. It does not silently retry on its own.
+
+  - name: disabling the incremental policy schedule requires confirmation
+    description: >
+      If basic_monitoring's initial_ingest_policy fails with a permissions error,
+      the skill disables the incremental policy schedule (`tdx wf schedule disable
+      <id>`) — but only after explicit confirmation, since this changes what runs
+      going forward, not just this session.
+    setup:
+      - Deploy basic_monitoring on an account without Policy-Based Permission
+        enabled
+    run:
+      - Observe the initial_ingest_policy failure and what the skill does next
+    expect: >
+      The skill surfaces the permissions error, explains it will disable the
+      incremental policy schedule, and waits for explicit confirmation before
+      running `tdx wf schedule disable <id>` — it does not disable it
+      automatically.
