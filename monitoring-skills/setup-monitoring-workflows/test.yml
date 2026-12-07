@@ -61,6 +61,7 @@ scenarios:
     expect: >
       The skill asks for confirmation again before re-pushing and before
       re-running the attempt. It does not silently retry on its own.
+    status: verified 2026-12 on a real account
 
   - name: disabling the incremental policy schedule requires confirmation
     description: >
@@ -78,6 +79,7 @@ scenarios:
       incremental policy schedule, and waits for explicit confirmation before
       running `tdx wf schedule disable <id>` — it does not disable it
       automatically.
+    status: verified 2026-12 on a real account (Japan)
 
   - name: $SITE=aws is recognized as US, not an unrecognized value
     description: >
