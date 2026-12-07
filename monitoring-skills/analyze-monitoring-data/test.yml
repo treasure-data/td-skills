@@ -66,6 +66,14 @@ scenarios:
     expect: >
       The rendered HTML shows the literal text (escaped as &lt;/&gt; in the
       source), not broken layout and not executed as markup.
+    status: >
+      verified 2026-12 on a real account, using a real job (#3389538209) whose
+      query contains genuine > / <= comparison operators from a time-range
+      filter. Confirmed the full chain: the raw query is safely inert as a
+      JSON-encoded string inside the <script> block (not interpreted as
+      markup there), then esc() converts > and < to &gt;/&lt; before the
+      render() function writes it via innerHTML. Rendered dashboard shows the
+      SQL as readable text in a <pre> block, not broken layout.
 
   - name: the dashboard has no external network dependency
     description: >
@@ -82,3 +90,7 @@ scenarios:
       - Open the file with network access disabled and confirm charts still render
     expect: >
       No external script/resource dependency; charts render fully offline.
+    status: >
+      verified 2026-12 on a real account — downloaded a generated dashboard,
+      turned wifi off, opened it, and both charts (status distribution donut,
+      top-users bar chart) rendered correctly with no network access.
