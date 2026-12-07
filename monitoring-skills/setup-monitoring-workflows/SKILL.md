@@ -1,6 +1,9 @@
 ---
 name: setup-monitoring-workflows
 description: Deploys the monitoring workflow projects (basic_monitoring, cdp_monitoring, insights_monitoring, workflow_monitoring) via tdx CLI — cloning, config, secrets, and initial ingest. Use whenever the user wants to deploy, set up, or install monitoring workflows, wants to check whether an already-triggered deployment's initial ingest has finished (e.g. "is my monitoring ingest done yet?", "check on basic_monitoring_<suffix>"), or explicitly names this skill (e.g. "setup-monitoring-workflows", "set up monitoring workflows", or close variants). Not for analyzing already-ingested data — once ingest is confirmed done, use analyze-monitoring-data instead.
+owner: talha.ahmad@treasure.ai
+tier: 1
+classification: product
 ---
 
 # Monitoring Workflows — Deploy & Test

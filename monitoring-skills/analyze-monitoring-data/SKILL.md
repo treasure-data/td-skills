@@ -1,6 +1,9 @@
 ---
 name: analyze-monitoring-data
 description: Queries and builds dashboards from the monitoring workflow databases (basic_monitoring, cdp_monitoring, insights_monitoring, workflow_monitoring). Use whenever the user asks a question about or wants a dashboard from this ingested monitoring data, or explicitly names this skill (e.g. "analyze-monitoring-data", "analyse monitoring data", or close variants). Requires the workflows to already be deployed — if none are found, direct the user to the setup-monitoring-workflows skill.
+owner: talha.ahmad@treasure.ai
+tier: 1
+classification: product
 ---
 
 # Monitoring Workflows — Analysis & Dashboards
