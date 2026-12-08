@@ -30,7 +30,7 @@ Two distinct list actions exist:
 - **`list_my_recordings`** — Returns only the caller's own recordings, regardless of their role. Use this by default.
 - **`list_organization_recordings`** — Intended for ENTERPRISE_ADMIN callers. For anyone else the API silently returns their own recordings instead of failing, so the response alone does not confirm which happened.
 
-Both support pagination via `nextToken`. Both accept server-side filters: `q` (free-text substring over owner email, owner name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. Neither accepts a date filter; apply date filtering client-side on returned records. Return results in newest-first order.
+Both support pagination via `nextToken`. Both accept server-side filters: `q` (free-text substring over owner email, owner name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. Neither accepts a date filter; apply date filtering client-side on returned records. Return results in newest-first order. When `tag` is set, the API ignores `q` and `status`, and results are not sorted by date; filter and sort client-side in that case.
 
 ### Getting a recording
 

@@ -181,7 +181,12 @@ Return rows rather than aggregating an entire transcript into one field. Group t
          row_number() over (
            partition by t.organization_id, t.unique_id
            order by t.updated_at desc
-         ) as rn
+         ) as rn,
+         t.updated_at,
+         -- latest transcript version of the recording; drops leftover rows from a longer earlier transcript
+         max(t.updated_at) over (
+           partition by t.organization_id, t.recording_id
+         ) as latest_updated_at
   from {database}.transcript_segments t
   join selected a
     on a.organization_id = t.organization_id and a.recording_id = t.recording_id
@@ -198,7 +203,7 @@ Return rows rather than aggregating an entire transcript into one field. Group t
 select organization_id, recording_id, segment_index,
        start_ms, end_ms, speaker_id, speaker_label, text
 from segment_ranked
-where rn = 1
+where rn = 1 and updated_at = latest_updated_at
 order by organization_id, recording_id, segment_index
 ```
 

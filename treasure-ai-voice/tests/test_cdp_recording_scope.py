@@ -361,6 +361,16 @@ class DocumentedSQLiteAnalogueTests(unittest.TestCase):
         self.assertEqual(talk[0]["segments"], 2)
         self.assertEqual(talk[0]["talk_seconds"], 20)
 
+    def test_leftover_segments_from_longer_earlier_transcript_are_dropped(self):
+        # Re-transcription made the transcript shorter: index 3 exists only in the v1 export.
+        self.segment("chosen", index=3, offset=100, version=1, text="price-leftover-v1")
+        selected = self.chosen_scope()
+        for name in ("q4", "q6"):
+            with self.subTest(query=name):
+                texts = [row["text"] for row in self.run_query(name, selected)]
+                self.assertNotIn("price-leftover-v1", texts)
+        self.assertEqual(self.run_query("q5", selected)[0]["segments"], 2)
+
     def test_metadata_aggregate_population_is_separate_from_content_selection(self):
         status = self.run_query("q10")
         self.assertEqual(sum(row["recordings"] for row in status), 6)

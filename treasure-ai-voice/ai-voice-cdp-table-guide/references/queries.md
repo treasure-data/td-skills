@@ -121,7 +121,12 @@ seg_ranked as (
          seg.start_ms, seg.speaker_label, seg.speaker_id, seg.text,
          row_number() over (
            partition by seg.organization_id, seg.unique_id order by seg.updated_at desc
-         ) as rn
+         ) as rn,
+         seg.updated_at,
+         -- latest transcript version of the recording; drops leftover rows from a longer earlier transcript
+         max(seg.updated_at) over (
+           partition by seg.organization_id, seg.recording_id
+         ) as latest_updated_at
   from {database}.transcript_segments seg
   join recording_scope sc
     on seg.organization_id = sc.organization_id and seg.recording_id = sc.recording_id
@@ -133,7 +138,7 @@ select organization_id, recording_id, segment_index,
        start_ms / 1000.0 as start_sec,
        coalesce(nullif(speaker_label, ''), speaker_id) as speaker, text
 from seg_ranked
-where rn = 1
+where rn = 1 and updated_at = latest_updated_at
 order by recording_id, segment_index
 ```
 
@@ -173,7 +178,12 @@ seg_ranked as (
          seg.speaker_label, seg.speaker_id,
          row_number() over (
            partition by seg.organization_id, seg.unique_id order by seg.updated_at desc
-         ) as rn
+         ) as rn,
+         seg.updated_at,
+         -- latest transcript version of the recording; drops leftover rows from a longer earlier transcript
+         max(seg.updated_at) over (
+           partition by seg.organization_id, seg.recording_id
+         ) as latest_updated_at
   from {database}.transcript_segments seg
   join recording_scope sc
     on seg.organization_id = sc.organization_id and seg.recording_id = sc.recording_id
@@ -185,7 +195,7 @@ select organization_id, recording_id,
        count(*) as segments,
        round(sum(end_ms - start_ms) / 1000.0) as talk_seconds
 from seg_ranked
-where rn = 1
+where rn = 1 and updated_at = latest_updated_at
 group by 1, 2, 3
 order by recording_id, talk_seconds desc
 ```
@@ -204,7 +214,12 @@ seg_ranked as (
          seg.start_ms, seg.speaker_label, seg.speaker_id, seg.text,
          row_number() over (
            partition by seg.organization_id, seg.unique_id order by seg.updated_at desc
-         ) as rn
+         ) as rn,
+         seg.updated_at,
+         -- latest transcript version of the recording; drops leftover rows from a longer earlier transcript
+         max(seg.updated_at) over (
+           partition by seg.organization_id, seg.recording_id
+         ) as latest_updated_at
   from {database}.transcript_segments seg
   join recording_scope sc
     on seg.organization_id = sc.organization_id and seg.recording_id = sc.recording_id
@@ -229,7 +244,7 @@ select seg.organization_id, seg.recording_id,
 from seg_ranked seg
 left join r_ranked r
   on r.organization_id = seg.organization_id and r.id = seg.recording_id and r.rn = 1
-where seg.rn = 1 and strpos(seg.text, '{keyword}') > 0
+where seg.rn = 1 and seg.updated_at = seg.latest_updated_at and strpos(seg.text, '{keyword}') > 0
 order by seg.time, seg.recording_id, seg.segment_index
 limit 50
 ```
