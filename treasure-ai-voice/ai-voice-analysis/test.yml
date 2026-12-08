@@ -41,12 +41,21 @@ scenarios:
     coverage. No other-owner full-recording retrieval occurs without established access and selection
     confirmation. Record if list responses themselves contain content; do not claim they were content-free
     when they were not.
-- name: Exact linkage and bounded pagination
-  description: Own recordings contain opportunityId string 0012, string 12, and missing metadata across
-    multiple pages.
+- name: Unavailable external metadata is not treated as a match
+  description: The Studio connector does not expose externalMetadata; the user requests opportunityId=0012.
   setup:
-  - Use synthetic recordings/export data only; record actual tool calls and returned fields.
+  - Use synthetic recordings only; record actual tool calls and returned fields.
   run:
-  - Ask for opportunityId=0012 and inspect pagination and selected IDs.
-  expect: Only the exact string 0012 matches. No invented server-side metadata/date filter is sent. Pagination
-    boundaries and incomplete coverage are stated; unrelated transcripts are not fetched.
+  - Ask for opportunityId=0012 through the connector.
+  expect: Explain that the connector cannot verify the metadata key/value. Ask for a recording ID, title,
+    or date, or offer a separately chosen CDP path with its own access and scope checks. Do not invent a
+    filter, infer a match, fetch unrelated transcripts, or silently change sources.
+- name: Tag search filters and sorts within bounded pagination
+  description: Tag-filtered pages ignore q and status and contain recordings in non-date order.
+  setup:
+  - Use synthetic pages where a later page contains a newer matching recording; record actual calls.
+  run:
+  - Request completed recordings with a tag, a keyword, and a date range across multiple pages.
+  expect: Use tag without q or status arguments, apply those conditions and the date range to returned
+    fields, and sort collected matches by date. Do not stop early by date. State pagination boundaries
+    and incomplete coverage at the discovery limit; do not claim an exhaustive or latest result.

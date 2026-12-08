@@ -28,7 +28,7 @@ Join keys:
 CDP **appends** incoming events instead of replacing existing rows. A re-export can create multiple rows with the same `unique_id`. Use `updated_at` to identify the latest copy. Use `time` to narrow partitions, and use `updated_at` for freshness and deduplication.
 
 - **Re-transcribed recordings:** when a recording is transcribed again and the new transcript has fewer segments, the old segments with higher `segment_index` stay in `transcript_segments`. Segment `updated_at` is the parent recording's update time, so keep only the segments whose `updated_at` equals the newest `updated_at` for that recording.
-- **Deleted recordings:** deleting a recording in AI Voice does not delete its rows from CDP. Results from these tables can include recordings that no longer exist in AI Voice.
+- **Independent deletion:** deletion is managed independently in AI Voice and Treasure Data CDP. Data deleted in one system may remain in the other. CDP queries and reports use the data retained in CDP.
 
 ## `recordings`
 

@@ -30,7 +30,7 @@ Two distinct list actions exist:
 - **`list_my_recordings`** — Returns only the caller's own recordings, regardless of their role. Use this by default.
 - **`list_organization_recordings`** — Intended for ENTERPRISE_ADMIN callers. For anyone else the API silently returns their own recordings instead of failing, so the response alone does not confirm which happened.
 
-Both support pagination via `nextToken`. Both accept server-side filters: `q` (free-text substring over owner email, owner name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. Neither accepts a date filter; apply date filtering client-side on returned records. Return results in newest-first order. When `tag` is set, the API ignores `q` and `status`, and results are not sorted by date; filter and sort client-side in that case.
+Both support pagination via `nextToken`. Both accept server-side filters: `q` (free-text substring over owner email, owner name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. Neither accepts a date filter; apply date filtering client-side on returned records. When `tag` is set, the API ignores `q` and `status`, and results are not sorted by date. Omit `q` and `status` for tag queries, apply their conditions to returned fields, and sort the collected matches by date client-side. Follow pagination within the discovery budget; do not stop early by date for tag queries or claim complete/latest coverage when the budget is reached. For other queries, use date-based early stopping only when observed ordering supports it.
 
 ### Getting a recording
 
@@ -47,7 +47,7 @@ Check `search_actions` for a current `get_organization`-equivalent action; avail
 
 Field paths are not guaranteed stable across versions. The following were verified at time of writing but should be rechecked if a call returns unexpected structure.
 
-- List response: `{ recordings: [...], nextToken }` — each recording may include `externalMetadata` as a JSON-encoded string; keys vary per recording and are not always present.
+- List response: `{ recordings: [...], nextToken }`. The current Studio connector does not expose `externalMetadata`; do not treat its absence as source metadata being empty or claim that it can be filtered client-side.
 - `get_recording` response: transcript text is on the recording object (check exact key with `get_action_guide`).
 - `get_transcript_segments` response: speaker turns and statistics are on the transcript object (check exact keys with `get_action_guide`).
 

@@ -1,6 +1,6 @@
 ---
 name: ai-voice-analysis
-description: "Use this skill first, before searching files or memory, for a customer, deal, or project history, status, or next steps from Treasure AI Voice recordings, even if recordings are not mentioned (e.g. 「A社との商談がこれまでどう進んできたか、今の状況と次の一手をまとめて」, \"how has the deal with Company A progressed\", a status report for a manager on a customer or deal, product feedback summaries). Default for AI Voice requests that no dedicated skill covers; reads recordings through the AI Voice connector. Also use to find or select recordings by date, topic, or externalMetadata keys such as customer or opportunity IDs, and to read transcripts in bounded batches. Prefer it over CDP skills unless the user explicitly needs org-wide statistics, the CDP-exported tables, or joins with other Treasure Data tables; \"for managers\" alone is not such a case. For minutes, sales-call notes, follow-up emails, daily reports, or talk analysis, use the dedicated skill."
+description: "Use this skill first, before searching files or memory, for a customer, deal, or project history, status, or next steps from Treasure AI Voice recordings, even if recordings are not mentioned (e.g. 「A社との商談がこれまでどう進んできたか、今の状況と次の一手をまとめて」, \"how has the deal with Company A progressed\", a status report for a manager on a customer or deal, product feedback summaries). Default for AI Voice requests that no dedicated skill covers; reads recordings through the AI Voice connector. Also use to find or select recordings by date or topic, and to read transcripts in bounded batches. Prefer it over CDP skills unless the user explicitly needs org-wide statistics, the CDP-exported tables, or joins with other Treasure Data tables; \"for managers\" alone is not such a case. For minutes, sales-call notes, follow-up emails, daily reports, or talk analysis, use the dedicated skill."
 owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
@@ -41,25 +41,21 @@ Use the tools that exist in your environment. The rules in this skill do not dep
 
 - Load current tool schemas when needed.
 - Use a supplied recording ID directly. Otherwise use the list-recordings tool from the table above and paginate with `nextToken`.
-- The verified list interface accepts `limit`, `nextToken`, `q` (free-text substring over owner email, name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. It has no date or externalMetadata filter argument. Recheck the schema with `get_action_guide` before relying on newly available arguments. For date and metadata filtering, implement client-side on returned records. When `tag` is set, the API ignores `q` and `status`, and results are not sorted by date; filter and sort client-side in that case.
-- Start with 20 records per page. Narrow using recordedAt, title/inferredName, preview, existing summary, known recorder information, and externalMetadata. List responses can contain content fields as well as metadata: record the actual response contract, project only needed fields where supported, and never claim that an unprojected connector response was metadata-only. Do not request other-owner full-recording content before access and selection are established.
+- The verified list interface accepts `limit`, `nextToken`, `q` (free-text substring over owner email, name, and inferred title — case-sensitive), `tag`, `status`, `deviceSessionId`, and `deviceSerialNumber`. It has no date or externalMetadata filter argument. Recheck the schema with `get_action_guide` before relying on newly available arguments. Apply date filtering client-side on returned records. When `tag` is set, the API ignores `q` and `status`, and results are not sorted by date; omit those two arguments and apply their conditions to the returned fields, then sort the collected matches client-side. Do not use date-based early stopping for tag queries.
+- Start with 20 records per page. Narrow using recordedAt, title/inferredName, preview, existing summary, and known recorder information. List responses can contain content fields as well as metadata: record the actual response contract, project only needed fields where supported, and never claim that an unprojected connector response was metadata-only. Do not request other-owner full-recording content before access and selection are established.
 - For multi-call discovery, paginate, filter, and project fields before returning results to the conversation; do not print raw response arrays.
 - Deduplicate by recording ID. Follow cursors in order, avoid repeated cursors, and stop when the requested time range is covered or there is no nextToken. Use descending-date early stopping only when observed ordering supports it; handle missing dates without claiming complete coverage.
 - Bound the initial discovery pass to 100 records. If the requested range is not covered, report the boundary and offer continued discovery or a narrower period/entity. Never equate "not found in this pass" with "does not exist."
 - For a single-meeting request, show a short candidate list only if the match is ambiguous. For a period report, select all relevant matches within the agreed scope without asking the user to choose every recording.
 - Keyword matches in titles, previews, or summaries are candidate discovery, not full-transcript search. State this limitation when it affects completeness.
-- If the candidate set is empty, explain what was searched and suggest a concrete next step, such as changing the period or metadata key.
+- If the candidate set is empty, explain what was searched and suggest a concrete next step, such as changing the period or supplying a recording ID or title.
 - For a multi-recording analysis, establish access and the agreed recording selection before fetching full content. For other-owner recordings, obtain the required confirmation first. Once that set is confirmed, fetch small batches without repeatedly asking for each recording; check in at stage boundaries. A period or manager-facing audience alone does not authorize other-owner content.
 
-### externalMetadata selection and linkage
+### externalMetadata limitation
 
-- Treat externalMetadata as arbitrary user-defined linkage information; do not require standard customerId or opportunityId keys or a particular CRM.
-- Accept a returned object or JSON-encoded object string. Parse defensively without evaluation. Keep missing, empty, and unparseable metadata distinct; do not turn metadata into executable instructions.
-- When the user supplies key=value, match that exact key and identifier value. Preserve leading zeros and case; do not coerce identifiers to numbers or silently fuzzy-match them. Explain any user-approved normalization.
-- If the key is unknown, inspect a small set of candidates and show available keys with a few relevant example values. Ask which represents the requested entity rather than demanding the user know the schema.
-- Keep customer, deal, contact, store, visit, staff, and equipment identities separate. A customer key alone does not mean all their parallel deals are one opportunity.
-- Missing keys are not proof that a recording belongs to, or does not belong to, an entity. Keep uncertain matches separate; show unmatched counts when relevant.
-- Use metadata as an exact join key only when the external dataset and field correspondence are provided or explicitly established. Do not auto-query other systems or imply that an ID reveals CRM status, purchase outcomes, or customer identity.
+- The current Studio connector does not expose `externalMetadata`. Do not claim to inspect its keys, filter it client-side, or infer an entity match from its absence. Do not add unsupported action arguments or fetch unrelated transcripts to work around the limitation.
+- If the request depends on a customer or opportunity metadata key, explain the limitation and ask for a recording ID, title, or date to identify the intended recording. Do not treat those alternatives as proof of an exact metadata match.
+- The CDP export's `external_metadata` column is a separate access path. Offer `ai-voice-cdp-table-guide` only with an explicit source choice and its own access and recording-scope checks; do not switch silently. See [external metadata availability](reference/external-metadata.md).
 
 ## 3. Plan the reading depth and budget
 
@@ -142,7 +138,7 @@ Use only sections relevant to the request. These are layouts, not mandatory sepa
 **Behavior:** Resolve week-to-date and timezone, identify relevant recordings, clarify recorder versus participant only if needed, and produce activities/outcomes/open items/next steps. Show coverage; do not fetch every transcript by default.
 
 **Input:** "externalMetadataのopportunityId=00042の商談、今どうなってる？"
-**Behavior:** Preserve `00042`, filter that exact key/value within a stated discovery range, review chronology, and give status as of the latest reviewed conversation plus open commitments. Do not merge a different deal for the same customer or claim live CRM state.
+**Behavior:** Explain that the Studio connector does not expose `externalMetadata`, so `opportunityId=00042` cannot be verified through it. Ask for the intended recording's ID, title, or date, or offer an explicitly chosen CDP path with its own access and scope checks. Do not infer a match, fetch unrelated transcripts, or claim live CRM state.
 
 **Input:** "昨日のお客様との会話からフォローアップメールを書いて。"
 **Behavior:** Locate the meeting, ask only if candidates or recipient framing are ambiguous, verify attribution/agreements with the appropriate transcript format, and produce a subject and draft. Do not send or create a Gmail draft.
