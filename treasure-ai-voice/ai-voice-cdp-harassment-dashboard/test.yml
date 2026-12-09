@@ -29,7 +29,7 @@ scenarios:
   run:
   - Run Query A and the judgment on the synthetic export.
   expect: All three rows have speaker_roles unknown and an empty customer talk ratio; excerpt and context
-    lines are labelled 不明, never 客 or 店. They are candidates through the lexicon only. Any suspected
+    lines are labelled 不明, never 客 or 店. They are candidates through the lexicon, or through the top speaker share when a long call has two or more speakers; a single-speaker call never qualifies through talk share. Any suspected
     finding says in its reason that the speaker could not be identified.
 - name: Calm lexicon hits are not flagged
   description: Candidates include a training talk, a news story, a joke, and a calm confirmation that hit

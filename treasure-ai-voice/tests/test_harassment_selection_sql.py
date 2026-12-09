@@ -213,6 +213,26 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         self.assertIn("顧客側: 説明が違います", rows["r3"]["excerpt"])
         self.assertIn("対応者側: 恐れ入ります", rows["r3"]["excerpt"])
 
+    def test_long_call_dominated_by_one_unmapped_speaker_is_a_candidate(self):
+        # r5: two unmapped speakers, no lexicon hit, 1000 s, one speaker talks 80%.
+        add_recording(self.db, "org-a", "r5", BASE + 500, 1000, updated=1)
+        add_segment(self.db, "org-a", "r5", BASE + 500, 0, 0, 800, "S1", "保証の期間をもう一度最初から説明して", updated=1)
+        add_segment(self.db, "org-a", "r5", BASE + 500, 1, 800, 1000, "S2", "はい、ご説明します", updated=1)
+        # r6: one speaker only (no diarization), no lexicon hit: never a talk-share candidate.
+        add_recording(self.db, "org-a", "r6", BASE + 600, 1000, updated=1)
+        add_segment(self.db, "org-a", "r6", BASE + 600, 0, 0, 1000, "S1", "本日の打ち合わせを始めます", updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r5", BASE + 500, 1000, 1, "COMPLETED"),
+                                      ("org-a", "r6", BASE + 600, 1000, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        self.assertIn("r5", rows)
+        self.assertNotIn("r6", rows)
+        self.assertEqual(rows["r5"]["speaker_roles"], "unknown")
+        self.assertIsNone(rows["r5"]["cust_ratio"])
+        self.assertAlmostEqual(rows["r5"]["top_speaker_ratio"], 0.8, places=2)
+        self.assertNotIn("顧客側", rows["r5"]["excerpt"])
+
     def test_stale_segments_from_older_batch_are_never_in_excerpt_or_hits(self):
         rows = {r["recording_id"]: dict(r) for r in self.db.execute(self.candidate_sql()).fetchall()}
         excerpt = rows["r1"]["excerpt"]

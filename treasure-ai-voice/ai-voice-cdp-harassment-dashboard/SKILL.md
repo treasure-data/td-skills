@@ -49,7 +49,7 @@ Run `tdx describe {database}.recordings` and `tdx describe {database}.transcript
 - **One confirmed population.** Filter every source by organization and time, and join both metadata and segment content to the frozen organization/recording keys. Query 0 must reconcile with the confirmed count before Query A.
 - **Filter by time.** Use the fixed half-open epoch bounds for recordings. For segments, derive `{segment_end_epoch}` as the latest completed selected call's start plus duration plus one second; also enforce each call's own bounds. `transcript_segments.time` already includes the utterance offset.
 - **Only `COMPLETED` recordings are judged.** Count `FAILED` and in-progress recordings separately (Query 0) and report them as excluded.
-- **Speaker roles require a verified mapping.** Greeting phrases, speaking order, and politeness do not establish who is the customer in a store, call center, or B2B call. `{verified_role_values}` contains `(recording_id, speaker_id, side)` only from user-confirmed speaker information or an established mapping for the selected recordings: `C` for 顧客側, `S` for 対応者側. With no mapping, use `(cast(null as varchar), cast(null as varchar), cast(null as varchar))`. Do not query more content merely to invent a mapping. Unmapped or conflicting roles remain 不明. The customer talk ratio is used only when all speakers are mapped and both sides are present; otherwise it is null and only lexicon hits can make a candidate.
+- **Speaker roles require a verified mapping.** Greeting phrases, speaking order, and politeness do not establish who is the customer in a store, call center, or B2B call. `{verified_role_values}` contains `(recording_id, speaker_id, side)` only from user-confirmed speaker information or an established mapping for the selected recordings: `C` for 顧客側, `S` for 対応者側. With no mapping, use `(cast(null as varchar), cast(null as varchar), cast(null as varchar))`. Do not query more content merely to invent a mapping. Unmapped or conflicting roles remain 不明. The customer talk ratio is used only when all speakers are mapped and both sides are present; otherwise it is null. Without it, a long call where one of two or more speakers does most of the talking (`top_speaker_ratio`) is still a candidate, with the roles left 不明: this keeps long holding and repeated questions in scope without deciding who the customer is.
 - **Identify the recorder by the recording's creator** (`recordings.user_name`). Do not use the device's current assignment: a device can be handed to another person, and its old recordings would then be shown under the new holder. If the creator is null or blank, show 「(不明)」.
 - Write each query to a file and save its result as JSON Lines: `tdx query -f query-a.sql --jsonl --output query-a.jsonl`. Do not use `-o` or redirect the screen output: the screen shows a table that cuts long values such as the excerpt. Long SQL passed as an argument can fail, which is another reason to use `-f`.
 - Read the Query A result with `python3`, one candidate at a time, printing the header fields and then the excerpt split into lines (for example `json.loads` each line and `print(r["excerpt"])`). The Read tool cuts long lines, so do not read the raw JSONL with it.
@@ -72,7 +72,7 @@ group by 1
 
 ### Query A: candidate recordings with a short excerpt
 
-Prepend the same shared selection SQL, then a comma, then `references/lexicon.sql` (`lexicon as (...)`, 162 patterns), then a comma, then this block. A recording is a candidate when **either** a verified customer talks most of the time in a long recording (ratio 0.72 or more and 15 minutes or longer), **or** at least one lexicon pattern is found. Skip Query A if no completed recordings remain. Use an empty role mapping when speaker roles are unverified.
+Prepend the same shared selection SQL, then a comma, then `references/lexicon.sql` (`lexicon as (...)`, 162 patterns), then a comma, then this block. A recording is a candidate when a verified customer talks most of the time in a long recording (ratio 0.72 or more and 15 minutes or longer), **or**, when roles are not verified, one of two or more speakers talks most of the time in a long recording (`top_speaker_ratio` 0.72 or more and 15 minutes or longer), **or** at least one lexicon pattern is found. A single-speaker recording (no diarization) does not qualify through talk share. Skip Query A if no completed recordings remain. Use an empty role mapping when speaker roles are unverified.
 
 <!-- sql:candidates -->
 ```sql
@@ -135,7 +135,10 @@ agg as (
          case when max(case when side = 'U' then 1 else 0 end) = 1
                    or sum(case when side = 'C' then 1 else 0 end) = 0
                    or sum(case when side = 'S' then 1 else 0 end) = 0 then null
-              else sum(case when side = 'C' then ms else 0 end) * 1.0 / nullif(sum(ms), 0) end as cust_ratio
+              else sum(case when side = 'C' then ms else 0 end) * 1.0 / nullif(sum(ms), 0) end as cust_ratio,
+         -- share of the most talkative speaker, needs no roles
+         max(ms) * 1.0 / nullif(sum(ms), 0) as top_speaker_ratio,
+         count(*) as n_speakers
   from side group by 1
 ),
 hitc as (
@@ -188,6 +191,7 @@ select r.id as recording_id,
        r.inferred_name as title,
        round(r.duration_seconds / 60.0, 0) as minutes,
        round(a.cust_ratio, 2) as cust_ratio,
+       round(a.top_speaker_ratio, 2) as top_speaker_ratio,
        case when a.cust_ratio is null then 'unknown' else 'known' end as speaker_roles,
        coalesce(h.hit_segments, 0) as hit_segments,
        h.hit_categories,
@@ -196,13 +200,15 @@ from r
 join agg a on a.recording_id = r.id
 join excerpt e on e.recording_id = r.id
 left join hitrec h on h.recording_id = r.id
-where (a.cust_ratio >= 0.72 and r.duration_seconds >= 900) or coalesce(h.hit_segments, 0) >= 1
-order by coalesce(h.hit_segments, 0) desc, a.cust_ratio desc
+where (a.cust_ratio >= 0.72 and r.duration_seconds >= 900)
+   or (a.cust_ratio is null and a.n_speakers >= 2 and a.top_speaker_ratio >= 0.72 and r.duration_seconds >= 900)
+   or coalesce(h.hit_segments, 0) >= 1
+order by coalesce(h.hit_segments, 0) desc, a.cust_ratio desc, a.top_speaker_ratio desc
 ```
 
 Notes:
 
-- The dictionary has 162 patterns taken from the MHLW manual (see Reference above). It can miss phrasings, especially outside its Japanese service-interaction examples. The customer talk ratio is a second net only when both sides are verified. State this coverage limit; do not guess roles or claim complete multilingual detection.
+- The dictionary has 162 patterns taken from the MHLW manual (see Reference above). It can miss phrasings, especially outside its Japanese service-interaction examples. The talk share is the second net: the customer talk ratio when both sides are verified, otherwise the top speaker's share, which says nothing about who that speaker is. State this coverage limit; do not guess roles or claim complete multilingual detection.
 - Recordings longer than about 3 hours may be missing from `recordings`. They are not covered. Do not guess.
 
 ## Step 3: Judge the candidates

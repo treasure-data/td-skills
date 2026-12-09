@@ -45,11 +45,11 @@ Do not decide by politeness of tone. A polite customer can hold a staff member f
 | Demands for 土下座, 慰謝料, 謝罪文, 全額返金 plus insults | A normal refund or exchange request within the company's rules |
 | Personal questions, contact details, touching, photos, following the staff member | Words from the lexicon that are only part of a story: a training (「ハラスメント研修を受けた」), news or a drama (「ニュースでカスハラの話をしていた」), a joke (「殺す気かってくらい混んでる」), a confirmation (「訴えるとかではなく確認です」) |
 
-A lexicon hit alone is not a reason to flag a recording. Many hits are harmless. The header line of each candidate (length, customer talk ratio) is part of the evidence: a long recording with a high customer talk ratio is a reason to read carefully, not a verdict.
+A lexicon hit alone is not a reason to flag a recording. Many hits are harmless. The header line of each candidate (length, customer talk ratio or top speaker share) is part of the evidence: a long recording where one speaker talks most of the time is a reason to read carefully, not a verdict. When the roles are 不明, a high top speaker share does not tell you that the customer is that speaker; decide from what is said, and if you cannot tell who is holding whom, say so in `reason`.
 
 ## What you receive for each candidate
 
-- The header: when, recorder, length in minutes, customer talk ratio, speaker roles (`known` or `unknown`), number of lexicon hits, lexicon categories.
+- The header: when, recorder, length in minutes, customer talk ratio, top speaker share, speaker roles (`known` or `unknown`), number of lexicon hits, lexicon categories.
 - The excerpt: lines like `[mm:ss] 顧客側: ...`, `[mm:ss] 対応者側: ...`, and `[mm:ss] 不明: ...`. Roles come only from a verified mapping, not greeting phrases or speaking order. With no mapping, all lines stay 不明 and the customer talk ratio is empty. A partially mapped call can include known and unknown lines, but its ratio is still empty. Lines with lexicon hits and customer/unknown lines are kept first, so some responder lines may be skipped. A recording longer than the excerpt is shown in part. Say so in `reason` if it affected your judgment.
 
 ## When the speaker roles are unknown
