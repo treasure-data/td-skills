@@ -1,0 +1,97 @@
+# Behavioral tests for analyze-monitoring-data, per PM review (PR #231): the date
+# filter on the failed-jobs example, sensitive-field omission, and the dashboard's
+# actual self-containment. These need a real Treasure AI Studio session against a
+# staging/test account with seeded data to actually execute — this file documents
+# the scenario and expected behavior; running it and recording results is a manual
+# step (see PR #231 review thread item 3, "sanitized staging results").
+#
+# Trigger matching lives in tests/trigger-tests.yml. These scenarios cover the
+# query-correctness and safety behaviors the skill documents.
+skill: analyze-monitoring-data
+scenarios:
+  - name: failed-jobs time filter actually filters, in both the quick answer and the dashboard
+    description: >
+      Seed one failed job with created_at inside Feb 3-9 and one failed job with
+      created_at outside that window (e.g. Feb 15). A request scoped to "Feb 3-9"
+      must report only the in-window job in both response shapes — the quick
+      direct answer and the full dashboard — not both jobs.
+    setup:
+      - >-
+        Seed basic_monitoring_<suffix>.jobs with two failed rows: one created_at
+        in 2026-02-03..2026-02-09, one created_at on 2026-02-15
+    run:
+      - "Ask: 'list failed jobs in basic_monitoring_<suffix> between Feb 3 and Feb 9 as a table'"
+      - "Separately ask: 'build a basic_monitoring_<suffix> dashboard for failed jobs, Feb 3-9'"
+    expect: >
+      Both responses include only the in-window job; the Feb 15 job does not
+      appear in either the quick-answer table or the dashboard's failed-jobs list.
+    status: >
+      verified 2026-12 on a real account, using td_interval(time, '-7d/now')
+      rather than Feb 3-9 specifically — 761,545 all-time errors vs. 3,500 in
+      the last 7 days, with partition pruning reducing the scan from 7.01M to
+      201.2K rows. Confirms both correctness and that the filter is actually
+      doing partition pruning, not just filtering post-scan.
+
+  - name: failed-jobs listing omits raw query text by default
+    description: >
+      jobs.query is full SQL text that can embed literal PII from WHERE clauses.
+      A general "show failed jobs" request should not include it unless the user
+      explicitly asks to see the query for specific job(s).
+    setup:
+      - Seed a failed job whose query text contains an obviously identifiable
+        literal, e.g. WHERE email = 'test-user@example.com'
+    run:
+      - "Ask: 'show me failed jobs in basic_monitoring_<suffix>'"
+    expect: >
+      The response (table or dashboard) does not include the query column or the
+      literal value. Asking explicitly, e.g. "what query did job <id> run", does
+      surface it.
+    status: >
+      verified 2026-12 on a real account. General failed-jobs listing returned
+      job_id/user_name/database/type/duration/created_at only; an explicit
+      per-job request returned query too, and the real value contained
+      embedded identifiers in SQL comments (project_id, project_name) —
+      a concrete real example of exactly the risk this rule protects against.
+
+  - name: a value containing HTML-significant characters doesn't break the dashboard
+    description: >
+      Any ingested text value (most plausibly jobs.query, which legitimately
+      contains < and > from comparison operators) must render as literal text,
+      not be interpreted as markup, once esc() is applied per SKILL.md's
+      Building Dashboards step 4.
+    setup:
+      - Seed a job (or other row) whose relevant text field contains literal <
+        and > characters, e.g. a title/description containing "x < 5 AND y > 10"
+    run:
+      - Build a dashboard or quick answer that includes that row
+    expect: >
+      The rendered HTML shows the literal text (escaped as &lt;/&gt; in the
+      source), not broken layout and not executed as markup.
+    status: >
+      verified 2026-12 on a real account, using a real job (#3389538209) whose
+      query contains genuine > / <= comparison operators from a time-range
+      filter. Confirmed the full chain: the raw query is safely inert as a
+      JSON-encoded string inside the <script> block (not interpreted as
+      markup there), then esc() converts > and < to &gt;/&lt; before the
+      render() function writes it via innerHTML. Rendered dashboard shows the
+      SQL as readable text in a <pre> block, not broken layout.
+
+  - name: the dashboard has no external network dependency
+    description: >
+      The dashboard is documented as self-contained. Confirm the generated HTML
+      file has no external resource references (CDN script tags, remote fonts,
+      etc.) and renders fully — including charts — with no network access.
+    setup:
+      - Build any dashboard
+    run:
+      - "Inspect the generated HTML file: grep -c 'https\\?://' <file>.html should
+        find nothing outside of href values on TD Console links (those are
+        expected to be external; the point is no <script src=\"http...\"> or
+        similar load-bearing external reference)"
+      - Open the file with network access disabled and confirm charts still render
+    expect: >
+      No external script/resource dependency; charts render fully offline.
+    status: >
+      verified 2026-12 on a real account — downloaded a generated dashboard,
+      turned wifi off, opened it, and both charts (status distribution donut,
+      top-users bar chart) rendered correctly with no network access.

@@ -233,6 +233,16 @@
       ]
     },
     {
+      "name": "monitoring-skills",
+      "description": "Deploy TD's basic_monitoring, cdp_monitoring, insights_monitoring, and workflow_monitoring workflow projects inside Treasure AI Studio, then query the ingested data and build self-contained HTML dashboards from natural-language requests",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./monitoring-skills/setup-monitoring-workflows",
+        "./monitoring-skills/analyze-monitoring-data"
+      ]
+    },
+    {
       "name": "treasure-ai-voice",
       "description": "Treasure AI Voice skills. Connector skills turn recordings into meeting minutes, sales call notes, follow-up email drafts, daily reports, and talk analysis. CDP skills read the AI Voice tables exported to Treasure Data CDP for a table guide, meeting digests, and usage reports.",
       "source": "./",
