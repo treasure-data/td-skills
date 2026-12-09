@@ -168,11 +168,11 @@ class MainTest(HarassmentTestCase):
         self.assertNotIn("Old recording title", page)
 
     def test_invalid_quote_fails_without_writing_or_echoing_evidence(self):
-        secret = "private@example.test"
-        proc, out = self.run_script(self.finding(0, quote=secret + "あ" * 61))
+        pii_sample = "private@example.test"
+        proc, out = self.run_script(self.finding(0, quote=pii_sample + "あ" * 61))
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("60 characters at most after masking", proc.stderr)
-        self.assertNotIn(secret, proc.stderr)
+        self.assertNotIn(pii_sample, proc.stderr)
         self.assertFalse(out.exists())
 
     def test_zero_findings_still_writes_the_page(self):
@@ -222,10 +222,10 @@ class RenderTest(HarassmentTestCase):
 
     def test_phone_email_and_known_terms_are_masked_in_all_evidence_fields(self):
         terms = ["山田 太郎", "東京都千代田区1-2-3"]
-        for secret in ["090-1234-5678", "03 (1234) 5678", "+81 90 1234 5678",
+        for pii_sample in ["090-1234-5678", "03 (1234) 5678", "+81 90 1234 5678",
                        "09012345678", "contact+tag@example.test"] + terms:
-            with self.subTest(secret=secret):
-                text = "before " + secret + " after"
+            with self.subTest(pii_sample=pii_sample):
+                text = "before " + pii_sample + " after"
                 data = self.finding(0, quote=text, title=text, reason=text,
                                     context=[{"t": "00:01", "who": "顧客側", "text": text}])
                 data["redact_terms"] = terms
@@ -233,7 +233,7 @@ class RenderTest(HarassmentTestCase):
                 for field in ("quote", "title", "reason"):
                     self.assertEqual(rows[0][field], "before *** after")
                 self.assertEqual(rows[0]["context"][0][2], "before *** after")
-                self.assertNotIn(secret, self.mod.render(start, end, totals, rows))
+                self.assertNotIn(pii_sample, self.mod.render(start, end, totals, rows))
 
     def test_regex_masking_applies_without_redact_terms(self):
         html = self.render(self.finding(0, quote="電話090-1234-5678", reason="private@example.test"))
@@ -366,22 +366,22 @@ class InputErrorTest(HarassmentTestCase):
                 self.assert_rejected(self.data(redact_terms=terms), "redact_terms.*nonempty string")
 
     def test_validation_errors_do_not_echo_input_values(self):
-        secret = "private@example.test"
-        cases = [self.data(lang=secret), self.data(period_start=secret),
-                 self.data(totals={"recordings": secret}), self.data(redact_terms={secret: True}),
-                 self.finding(0, type=secret), self.finding(0, severity=secret),
-                 self.finding(0, context=[{"who": secret, "text": secret}]),
-                 self.finding(0, quote=secret + "あ" * 61)]
+        pii_sample = "private@example.test"
+        cases = [self.data(lang=pii_sample), self.data(period_start=pii_sample),
+                 self.data(totals={"recordings": pii_sample}), self.data(redact_terms={pii_sample: True}),
+                 self.finding(0, type=pii_sample), self.finding(0, severity=pii_sample),
+                 self.finding(0, context=[{"who": pii_sample, "text": pii_sample}]),
+                 self.finding(0, quote=pii_sample + "あ" * 61)]
         duplicate = self.data()
-        duplicate["findings"][0]["recording_id"] = secret
-        duplicate["findings"][1]["recording_id"] = secret
+        duplicate["findings"][0]["recording_id"] = pii_sample
+        duplicate["findings"][1]["recording_id"] = pii_sample
         cases.append(duplicate)
         for data in cases:
             with self.subTest(data=data):
                 with self.assertRaises(SystemExit) as error:
                     self.mod.load(self.write_input(data))
                 self.assertIn("ERROR:", str(error.exception))
-                self.assertNotIn(secret, str(error.exception))
+                self.assertNotIn(pii_sample, str(error.exception))
 
     def test_negative_counts_are_rejected(self):
         data = self.data(totals={"recordings": -1, "candidates": 0, "judged": 0,
