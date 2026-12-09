@@ -19,7 +19,7 @@ SCRIPT = (
 
 # Made-up results: 4 of 5 candidates were judged, and 3 of them were marked suspected.
 # The 1 candidate not judged is 5 - 4 = 1. 1 failed + 2 in progress = 3 excluded.
-# The type values and the "客" (customer) / "店" (staff) values are fixed Japanese values that the script requires.
+# Type values and neutral context roles are fixed Japanese values in either output language.
 BASE = {
     "lang": "ja",
     "period_start": "2026-11-01",
@@ -32,8 +32,8 @@ BASE = {
             "type": "暴言・侮辱", "severity": 3,
             "quote": "Are you serious?", "reason": "Repeated insults toward the staff member",
             "context": [
-                {"t": "03:12", "who": "客", "text": "Are you serious? Get me the manager."},
-                {"t": "03:14", "who": "店", "text": "I am sorry for the trouble."},
+                {"t": "03:12", "who": "顧客側", "text": "Are you serious? Get me the manager."},
+                {"t": "03:14", "who": "対応者側", "text": "I am sorry for the trouble."},
             ],
         },
         {
@@ -109,14 +109,39 @@ class CountTest(HarassmentTestCase):
         self.assertEqual(self.rows[0]["minutes"], 4)
 
     def test_context_lines_are_kept_in_order(self):
-        self.assertEqual([c[1] for c in self.rows[0]["context"]], ["客", "店"])
+        self.assertEqual([c[1] for c in self.rows[0]["context"]], ["顧客側", "対応者側"])
+
+    def test_quote_of_exactly_60_characters_is_kept(self):
+        quote = "あ" * 60
+        _, _, _, rows = self.mod.load(self.write_input(self.finding(0, quote=quote)))
+        self.assertEqual(rows[0]["quote"], quote)
+
+    def test_quote_length_is_checked_after_masking(self):
+        data = self.finding(0, quote="a" * 61 + "@example.test")
+        _, _, _, rows = self.mod.load(self.write_input(data))
+        self.assertEqual(rows[0]["quote"], "***")
+
+    def test_context_of_exactly_7_lines_is_kept(self):
+        lines = [{"t": "00:%02d" % i, "who": "顧客側", "text": "line %d" % i} for i in range(7)]
+        _, _, _, rows = self.mod.load(self.write_input(self.finding(0, context=lines)))
+        self.assertEqual(rows[0]["context"], [(c["t"], c["who"], c["text"]) for c in lines])
+
+    def test_explicit_empty_redact_terms_is_accepted(self):
+        _, _, _, rows = self.mod.load(self.write_input(self.data(redact_terms=[])))
+        self.assertEqual(rows, self.rows)
+
+    def test_redaction_does_not_change_the_technical_type_enum(self):
+        _, _, _, rows = self.mod.load(self.write_input(self.data(redact_terms=["暴言", "侮辱"])))
+        self.assertEqual(rows[0]["type"], "暴言・侮辱")
+        by_type, _, _ = self.mod.count(self.start, self.end, self.totals, rows)
+        self.assertEqual(by_type["暴言・侮辱"], 2)
 
 
 class MainTest(HarassmentTestCase):
     def run_script(self, data):
         out = Path(self.tmp.name) / "harassment-report.html"
         proc = subprocess.run(
-            [sys.executable, str(SCRIPT), str(self.write_input(data)), str(out)],
+            [sys.executable, "-I", "-B", str(SCRIPT), str(self.write_input(data)), str(out)],
             capture_output=True, text=True, encoding="utf-8",
         )
         return proc, out
@@ -132,6 +157,23 @@ class MainTest(HarassmentTestCase):
         self.assertEqual(summary["unjudged"], 1)
         self.assertEqual(summary["excluded"], 3)
         self.assertTrue(out.exists())
+
+    def test_existing_output_is_overwritten(self):
+        proc, out = self.run_script(self.finding(0, title="Old recording title"))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        proc, out = self.run_script(self.finding(0, title="New recording title"))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("New recording title", page)
+        self.assertNotIn("Old recording title", page)
+
+    def test_invalid_quote_fails_without_writing_or_echoing_evidence(self):
+        secret = "private@example.test"
+        proc, out = self.run_script(self.finding(0, quote=secret + "あ" * 61))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("60 characters at most after masking", proc.stderr)
+        self.assertNotIn(secret, proc.stderr)
+        self.assertFalse(out.exists())
 
     def test_zero_findings_still_writes_the_page(self):
         data = self.data(findings=[], totals={"recordings": 0, "candidates": 0, "judged": 0,
@@ -161,9 +203,88 @@ class RenderTest(HarassmentTestCase):
         return self.mod.render(start, end, totals, rows)
 
     def test_quote_and_context_are_html_escaped(self):
-        html = self.render(self.finding(0, quote="<script>alert(1)</script>"))
-        self.assertNotIn("<script>alert(1)", html)
-        self.assertIn("&lt;script&gt;", html)
+        payload = '<script>alert("x")</script> & \'text\''
+        data = self.finding(0, quote=payload, title=payload, reason=payload,
+                            context=[{"t": "00:01", "who": "顧客側", "text": payload}])
+        html = self.render(data)
+        self.assertNotIn(payload, html)
+        self.assertNotIn("<script>", html)
+        self.assertEqual(html.count("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#x27;text&#x27;"), 4)
+
+    def test_recorder_is_retained_even_when_it_matches_redaction_rules(self):
+        recorder = "山田 太郎 <lead> private@example.test 090-1234-5678"
+        data = self.finding(0, recorder=recorder, quote="山田 太郎")
+        data["redact_terms"] = ["山田 太郎"]
+        html = self.render(data)
+        self.assertIn("山田 太郎 &lt;lead&gt; private@example.test 090-1234-5678", html)
+        self.assertNotIn("<lead>", html)
+        self.assertIn('<span class="q">「***」</span>', html)
+
+    def test_phone_email_and_known_terms_are_masked_in_all_evidence_fields(self):
+        terms = ["山田 太郎", "東京都千代田区1-2-3"]
+        for secret in ["090-1234-5678", "03 (1234) 5678", "+81 90 1234 5678",
+                       "09012345678", "contact+tag@example.test"] + terms:
+            with self.subTest(secret=secret):
+                text = "before " + secret + " after"
+                data = self.finding(0, quote=text, title=text, reason=text,
+                                    context=[{"t": "00:01", "who": "顧客側", "text": text}])
+                data["redact_terms"] = terms
+                start, end, totals, rows = self.mod.load(self.write_input(data))
+                for field in ("quote", "title", "reason"):
+                    self.assertEqual(rows[0][field], "before *** after")
+                self.assertEqual(rows[0]["context"][0][2], "before *** after")
+                self.assertNotIn(secret, self.mod.render(start, end, totals, rows))
+
+    def test_regex_masking_applies_without_redact_terms(self):
+        html = self.render(self.finding(0, quote="電話090-1234-5678", reason="private@example.test"))
+        self.assertNotIn("090-1234-5678", html)
+        self.assertNotIn("private@example.test", html)
+        self.assertIn("電話***", html)
+
+    def test_known_terms_are_literal_and_longest_first(self):
+        short = "A.B"
+        long = "A.B+[C](D)\\home"
+        not_a_match = "AxB+[C](D)\\home"
+        data = self.finding(0, quote=long, title=long + " / " + short, reason=not_a_match,
+                            context=[{"t": "00:01", "who": "顧客側", "text": long}])
+        data["redact_terms"] = [short, long]
+        _, _, _, rows = self.mod.load(self.write_input(data))
+        self.assertEqual(rows[0]["quote"], "***")
+        self.assertEqual(rows[0]["title"], "*** / ***")
+        self.assertEqual(rows[0]["context"][0][2], "***")
+        self.assertEqual(rows[0]["reason"], not_a_match)
+
+    def test_overlapping_regex_and_literal_matches_do_not_leave_fragments(self):
+        for term in ("private", "private@example.test (known contact)"):
+            with self.subTest(term=term):
+                data = self.finding(0, quote="private@example.test (known contact)")
+                data["redact_terms"] = [term]
+                _, _, _, rows = self.mod.load(self.write_input(data))
+                self.assertEqual(rows[0]["quote"], "*** (known contact)" if term == "private" else "***")
+
+    def test_new_and_legacy_roles_are_displayed_as_neutral_roles(self):
+        roles = ["顧客側", "対応者側", "不明", "客", "店"]
+        lines = [{"t": "00:%02d" % i, "who": role, "text": "context"} for i, role in enumerate(roles)]
+        data = self.finding(0, context=lines)
+        start, end, totals, rows = self.mod.load(self.write_input(data))
+        self.assertEqual([c[1] for c in rows[0]["context"]], ["顧客側", "対応者側", "不明", "顧客側", "対応者側"])
+        html = self.mod.render(start, end, totals, rows)
+        self.assertEqual(html.count('<span class="w">顧客側</span>'), 2)
+        self.assertEqual(html.count('<span class="w">対応者側</span>'), 2)
+        self.assertEqual(html.count('<span class="w">不明</span>'), 1)
+        self.assertNotIn('<span class="w">客</span>', html)
+        self.assertNotIn('<span class="w">店</span>', html)
+        self.assertEqual(html.count('<div class="cl k">'), 2)
+
+    def test_english_context_roles_are_neutral_for_new_and_legacy_inputs(self):
+        data = self.finding(0, context=[{"t": "00:01", "who": who, "text": "context"}
+                                        for who in ("顧客側", "対応者側", "不明", "客", "店")])
+        data["lang"] = "en"
+        html = self.render(data)
+        self.assertEqual(html.count('<span class="w">Customer side</span>'), 2)
+        self.assertEqual(html.count('<span class="w">Responding side</span>'), 2)
+        self.assertEqual(html.count('<span class="w">Unknown speaker</span>'), 1)
+        self.assertNotIn('<span class="w">Staff</span>', html)
 
     def test_untitled_recording_is_labelled(self):
         html = self.render(BASE)
@@ -221,13 +342,46 @@ class InputErrorTest(HarassmentTestCase):
                                  "failed": 0, "in_progress": 0})
         self.assert_rejected(data, "larger than judged")
 
-    def test_context_speaker_must_be_customer_staff_or_unknown(self):
-        data = self.finding(0, context=[{"t": "00:01", "who": "customer", "text": "..."}])
-        self.assert_rejected(data, "who must be 客, 店 or 不明")
+    def test_context_speaker_must_be_a_neutral_role_or_legacy_alias(self):
+        for who in ("customer", "private@example.test", [], {}):
+            with self.subTest(who=who):
+                data = self.finding(0, context=[{"t": "00:01", "who": who, "text": "..."}])
+                self.assert_rejected(data, "who must be 顧客側, 対応者側 or 不明")
 
-    def test_context_is_at_most_12_lines(self):
-        lines = [{"t": "00:01", "who": "客", "text": "..."}] * 13
-        self.assert_rejected(self.finding(0, context=lines), "12 lines at most")
+    def test_context_is_at_most_7_lines(self):
+        lines = [{"t": "00:01", "who": "顧客側", "text": "..."}] * 8
+        self.assert_rejected(self.finding(0, context=lines), "7 lines at most")
+
+    def test_context_must_be_a_list(self):
+        for context in ({}, "", None, False):
+            with self.subTest(context=context):
+                self.assert_rejected(self.finding(0, context=context), "context must be a list")
+
+    def test_quote_of_61_characters_is_rejected(self):
+        self.assert_rejected(self.finding(0, quote="あ" * 61), "60 characters at most after masking")
+
+    def test_redact_terms_must_be_a_list_of_nonempty_strings(self):
+        for terms in (None, "private@example.test", {}, False, [""], [" \t"], [None], [123], [[]], [{}]):
+            with self.subTest(terms=terms):
+                self.assert_rejected(self.data(redact_terms=terms), "redact_terms.*nonempty string")
+
+    def test_validation_errors_do_not_echo_input_values(self):
+        secret = "private@example.test"
+        cases = [self.data(lang=secret), self.data(period_start=secret),
+                 self.data(totals={"recordings": secret}), self.data(redact_terms={secret: True}),
+                 self.finding(0, type=secret), self.finding(0, severity=secret),
+                 self.finding(0, context=[{"who": secret, "text": secret}]),
+                 self.finding(0, quote=secret + "あ" * 61)]
+        duplicate = self.data()
+        duplicate["findings"][0]["recording_id"] = secret
+        duplicate["findings"][1]["recording_id"] = secret
+        cases.append(duplicate)
+        for data in cases:
+            with self.subTest(data=data):
+                with self.assertRaises(SystemExit) as error:
+                    self.mod.load(self.write_input(data))
+                self.assertIn("ERROR:", str(error.exception))
+                self.assertNotIn(secret, str(error.exception))
 
     def test_negative_counts_are_rejected(self):
         data = self.data(totals={"recordings": -1, "candidates": 0, "judged": 0,

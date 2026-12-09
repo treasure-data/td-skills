@@ -1,6 +1,6 @@
 ---
 name: ai-voice-cdp-harassment-dashboard
-description: "Find suspected customer harassment (カスハラ) in store-service recordings from AI Voice tables exported to Treasure Data CDP, and build a one-page HTML report: a list of suspected recordings with severity, a short quote and the lines around it, counts by type, and a daily trend. Narrows candidates by conversation shape and a harassment lexicon, then the AI judges only the candidates. Read-only; results are not saved. Use when a store or site manager wants to check harassment across many recordings (e.g. \"find recordings with suspected customer harassment\", \"customer harassment report for last month\", \"were there any aggressive customers at the store\"). Also triggers for Japanese requests such as「カスハラの疑いがある録音を探して」「カスハラの検知レポートを出して」「先月のカスハラの状況は」「店舗で威圧的なお客様がいなかったか見たい」. Reads many people's recordings through the CDP export, so it is for managers; for one person's own recordings use the connector skills."
+description: "Review suspected customer harassment (カスハラ) in AI Voice recordings exported to Treasure Data CDP across stores, service desks, call centers, and B2B sales. Use for a reported interaction or screening a requested collection, such as customer harassment last month, カスハラの疑いがある録音を探して, コールセンターの問い合わせを確認して, or 法人商談で威圧的な発言がなかったか確認して. Preview recording metadata and confirm all or part of the list before reading content. The agent judges bounded candidate excerpts and creates an HTML report with recorder names, minimized evidence, severity, counts, and a daily trend. Results are suspicions, not legal findings or employee-performance scores. Requires CDP read access; does not change permissions or write to CDP."
 owner: kentaro.omi@treasure.ai (JP CSE team)
 tier: 1
 classification: product
@@ -8,7 +8,7 @@ classification: product
 
 # AI Voice CDP Harassment Dashboard
 
-Find suspected customer harassment (カスハラ) in store-service recordings that AI Voice exports to Treasure Data CDP, and show the result as a one-page report. The readers are store or site managers, and they are not necessarily technical. Run the queries yourself, and show numbers and plain conclusions, not SQL. For what each table means, see ai-voice-cdp-table-guide.
+Review suspected customer harassment (カスハラ) in customer-facing work across stores, service desks, call centers, and B2B sales, using AI Voice data exported to Treasure Data CDP. Readers are people responsible for reviewing the selected interactions, not necessarily store managers or technical users. Run the queries yourself, and show numbers and plain conclusions, not SQL. For what each table means, see ai-voice-cdp-table-guide.
 
 Reference: the definition and the examples of behavior follow the MHLW manual 「カスタマーハラスメント対策企業マニュアル」(厚生労働省, 令和8年度改訂版, September 2026; the 2022 edition for the older wording). The law that makes countermeasures an employer's duty (改正労働施策総合推進法) takes effect on 2026-10-01.
 
@@ -18,13 +18,13 @@ The result is a **suspicion**, never a verdict. It can miss cases (some phrasing
 
 - AI Voice's CDP export must be enabled (an AI Voice admin turns it on under Export in the AI Voice Console). If the tables cannot be found, tell the user exactly that and stop.
 - Permission: this skill reads the export database, so the user needs read permission on that database. The scope follows that database permission, not the AI Voice permission on each recording. If the user cannot read it, tell them to ask an AI Voice administrator, and stop.
-- Whose recordings: this skill reads the recordings of many people (the store staff), because that is its purpose. Before the first query, confirm once, in one plain sentence, that the user is the manager who wants to check them (for example: 「店舗の録音全体を読んで、カスハラの疑いを探します。管理者として確認する、でよいですか」). Ask it as a question (with AskUserQuestion when available) and wait for the answer: do not read files or run commands until the user says yes. If the user is not that person, stop.
-- Read only. Do not create tables, write results to CDP, or schedule workflows. The report is a file in the working folder, nothing else.
+- Whose recordings: establish the requested database, organization, period, and any site, inquiry, account, deal, or recording selection. Preview metadata only, then ask once whether to analyze all previewed recordings or a selected subset; wait before reading content. Follow [recording selection](references/recording-selection.md). This confirms the request's population, not a manager role or new access permission. Do not broaden an unresolved store or deal selection to the organization.
+- Read only toward CDP. Do not create tables, write results to CDP, or schedule workflows. Query JSONL, the renderer input, and the report are local files; they persist until removed under the host's retention policy. Tool responses and chat/query history follow host retention too. Do not claim that only the final report is saved or that raw data is automatically erased.
 - Language: write the reply in the language the user writes in, or in the language the user asks for. The report page supports only Japanese and English: set `lang` to `ja` when the reply is in Japanese and to `en` otherwise.
 - Time zone: `{tz}` in the queries defaults to Asia/Tokyo. If the user names another time zone, use its IANA name (for example UTC, America/Los_Angeles) everywhere `{tz}` appears and keep it for the rest of the conversation.
 - You need to write files and run `python3` (the report numbers come from `scripts/harassment_report.py`). If you cannot, tell the user that this skill needs it and stop.
-- Do not show the SQL unless asked. When you need to ask permission to run commands, explain it in one plain sentence (for example: 「`aiv_export` から直近30日の録音を読んで、カスハラの疑いを探します(読み取りのみ)」) and ask for permission once for both queries together.
-- Use the queries below as they are, replacing only `{database}`, `{organization_id}`, `{tz}`, and the period. Verify the export organization from the approved source; database access alone is not proof of organization membership. Escape literal values and validate identifiers. Never switch TD profiles. The default period is the last 30 days. Do not ask about it unless the user's wording is ambiguous.
+- Do not show the SQL unless asked. Request command approval for a bounded batch when needed, explaining whether it is metadata preview or selected content. Command approval does not replace recording selection.
+- Use the queries below with the fixed period and confirmed recording keys from [recording selection](references/recording-selection.md). Verify the export organization from the approved source; database access alone is not proof of organization membership. Escape literal values and validate identifiers. Never switch TD profiles. Default to the last 30 days and resolve it to fixed epoch bounds once, rather than moving `now` between queries.
 - Never run `select *` or print rows of the tables. Read recordings only through the queries below.
 
 ## Step 1: Find the AI Voice tables (do not ask the user first)
@@ -45,89 +45,96 @@ Run `tdx describe {database}.recordings` and `tdx describe {database}.transcript
 
 ## Rules for every query
 
-- **Remove duplicates.** Repeated exports append the same record again with the same `unique_id`. For each `organization_id` and `unique_id`, keep only the latest row (the one with the largest `updated_at`).
-- **One organization.** Filter every table by `organization_id = '{organization_id}'`, and join segments to recordings on both `organization_id` and the recording id.
-- **Filter by time.** Use `td_interval(time, '-30d/now', '{tz}')` (adjust the range; for a calendar month use `td_time_range(time, '2026-10-01', '2026-11-01', '{tz}')`).
+- **Remove duplicates.** Repeated exports append the same record again with the same `unique_id`. Keep the latest row per `(organization_id, unique_id)`. For segments, also keep only the newest `updated_at` batch per recording before matching the lexicon or computing speaker time. This drops old-only segments after a shorter re-transcription.
+- **One confirmed population.** Filter every source by organization and time, and join both metadata and segment content to the frozen organization/recording keys. Query 0 must reconcile with the confirmed count before Query A.
+- **Filter by time.** Use the fixed half-open epoch bounds for recordings. For segments, derive `{segment_end_epoch}` as the latest completed selected call's start plus duration plus one second; also enforce each call's own bounds. `transcript_segments.time` already includes the utterance offset.
 - **Only `COMPLETED` recordings are judged.** Count `FAILED` and in-progress recordings separately (Query 0) and report them as excluded.
-- **Who is the staff member and who is the customer is not in the data** (`speaker_label` is usually empty). The queries infer it per recording: the speaker who most often uses staff phrases (いらっしゃいませ, ございます, 恐れ入ります, かしこまりました, 申し訳, …) is the staff member, and everyone else is a customer. **When the evidence is not enough, the roles stay unknown**: the recording has only one speaker, no speaker uses a staff phrase, or two speakers tie at the top. Then every line is labelled 不明, `cust_ratio` is empty, and `speaker_roles` is `unknown`. Such a recording can still be a candidate through the lexicon, but not through the customer talk ratio. Never guess the roles from the order of speaking or from the content.
+- **Speaker roles require a verified mapping.** Greeting phrases, speaking order, and politeness do not establish who is the customer in a store, call center, or B2B call. `{verified_role_values}` contains `(recording_id, speaker_id, side)` only from user-confirmed speaker information or an established mapping for the selected recordings: `C` for 顧客側, `S` for 対応者側. With no mapping, use `(cast(null as varchar), cast(null as varchar), cast(null as varchar))`. Do not query more content merely to invent a mapping. Unmapped or conflicting roles remain 不明. The customer talk ratio is used only when all speakers are mapped and both sides are present; otherwise it is null and only lexicon hits can make a candidate.
 - **Identify the recorder by the recording's creator** (`recordings.user_name`). Do not use the device's current assignment: a device can be handed to another person, and its old recordings would then be shown under the new holder. If the creator is null or blank, show 「(不明)」.
 - Write each query to a file and save its result as JSON Lines: `tdx query -f query-a.sql --jsonl --output query-a.jsonl`. Do not use `-o` or redirect the screen output: the screen shows a table that cuts long values such as the excerpt. Long SQL passed as an argument can fail, which is another reason to use `-f`.
 - Read the Query A result with `python3`, one candidate at a time, printing the header fields and then the excerpt split into lines (for example `json.loads` each line and `print(r["excerpt"])`). The Read tool cuts long lines, so do not read the raw JSONL with it.
 - Judge only from the excerpt. Do not write extra queries to read whole transcripts.
 
-## Step 2: Narrow down the candidates
+## Step 2: Preview, confirm, then narrow candidates
 
-### Query 0: counts per status
+Run the metadata-only preview in [recording selection](references/recording-selection.md). Stop for the user's confirmation of all or part of the list, then freeze the selected keys. Do not read transcript, summary, or inferred-title fields beforehand.
 
+### Query 0: counts for the confirmed selection
+
+Prepend the shared selection SQL from that reference. Compare the total with the confirmed key count; on any mismatch refresh the preview before reading content.
+
+<!-- sql:counts -->
 ```sql
 select status, count(*) as n
-from (
-  select *, row_number() over (partition by organization_id, unique_id order by updated_at desc) as rn
-  from {database}.recordings
-  where td_interval(time, '-30d/now', '{tz}')
-    and organization_id = '{organization_id}'
-)
-where rn = 1
+from selected
 group by 1
 ```
 
 ### Query A: candidate recordings with a short excerpt
 
-Put the contents of `references/lexicon.sql` (the `lexicon as (...)` block, 162 patterns) right after `with`, followed by a comma. A recording is a candidate when **either** the customer talks most of the time in a long recording (customer talk ratio 0.72 or more and 15 minutes or longer), **or** at least one lexicon pattern is found.
+Prepend the same shared selection SQL, then a comma, then `references/lexicon.sql` (`lexicon as (...)`, 162 patterns), then a comma, then this block. A recording is a candidate when **either** a verified customer talks most of the time in a long recording (ratio 0.72 or more and 15 minutes or longer), **or** at least one lexicon pattern is found. Skip Query A if no completed recordings remain. Use an empty role mapping when speaker roles are unverified.
 
+<!-- sql:candidates -->
 ```sql
-with
--- paste references/lexicon.sql here (lexicon as (...)), then a comma
 r as (
-  select * from (
-    select *, row_number() over (partition by organization_id, unique_id order by updated_at desc) as rn
-    from {database}.recordings
-    where td_interval(time, '-30d/now', '{tz}')
-      and organization_id = '{organization_id}'
-  ) where rn = 1 and status = 'COMPLETED'
+  select distinct a.organization_id, a.id, a.time, a.duration_seconds,
+         a.user_name, p.inferred_name
+  from {database}.recordings p
+  join selected a
+    on a.organization_id = p.organization_id and a.id = p.id
+   and a.updated_at = p.updated_at and a.time = p.time
+  where a.status = 'COMPLETED'
+    and p.organization_id = '{organization_id}'
+    and td_time_range(p.time, {period_start_epoch}, {period_end_epoch})
+),
+segment_ranked as (
+  select t.organization_id, t.recording_id, t.speaker_id,
+         t.start_ms, t.end_ms, t.text, t.updated_at,
+         row_number() over (
+           partition by t.organization_id, t.unique_id order by t.updated_at desc
+         ) as rn,
+         max(t.updated_at) over (
+           partition by t.organization_id, t.recording_id
+         ) as latest_updated_at
+  from {database}.transcript_segments t
+  join r on r.organization_id = t.organization_id and r.id = t.recording_id
+  where t.organization_id = '{organization_id}'
+    and td_time_range(t.time, {period_start_epoch}, {segment_end_epoch})
+    and t.time >= r.time and t.time < r.time + r.duration_seconds + 1
 ),
 s as (
-  select t.recording_id, t.speaker_id, t.start_ms, t.end_ms, t.text
-  from (
-    select *, row_number() over (partition by organization_id, unique_id order by updated_at desc) as rn
-    from {database}.transcript_segments
-    where td_interval(time, '-30d/now', '{tz}')
-      and organization_id = '{organization_id}'
-  ) t
-  join r on r.organization_id = t.organization_id and r.id = t.recording_id
-  where t.rn = 1
+  select recording_id, speaker_id, start_ms, end_ms, text
+  from segment_ranked
+  where rn = 1 and updated_at = latest_updated_at
+    and text is not null and start_ms >= 0 and end_ms >= start_ms
 ),
 marked as (
-  select *,
-    case when regexp_like(text, 'いらっしゃいませ|ございます|いたします|恐れ入り|かしこまり|申し訳|承知|少々お待ち|お待たせ|お伺い|お気をつけて|ありがとうございました')
-         then 1 else 0 end as staff_marker
-  from s
+  select recording_id, speaker_id, start_ms, end_ms, text from s
 ),
 spk as (
-  select recording_id, speaker_id, sum(end_ms - start_ms) as ms,
-         avg(cast(staff_marker as double)) as rate, min(start_ms) as first_ms
+  select recording_id, speaker_id, sum(end_ms - start_ms) as ms
   from marked group by 1, 2
 ),
-spk_ranked as (
-  select *,
-         row_number() over (partition by recording_id order by rate desc, first_ms asc) as rk,
-         count(*) over (partition by recording_id) as n_spk,
-         max(rate) over (partition by recording_id) as top_rate,
-         nth_value(rate, 2) over (partition by recording_id order by rate desc
-                                  rows between unbounded preceding and unbounded following) as second_rate
-  from spk
+verified_role_values(recording_id, speaker_id, side) as (
+  values {verified_role_values}
+),
+role_map as (
+  select recording_id, speaker_id, max(side) as side
+  from verified_role_values
+  group by recording_id, speaker_id
+  having count(distinct side) = 1 and min(side) in ('S', 'C')
 ),
 side as (
-  -- roles are known only with 2+ speakers and one clear top user of staff phrases
-  select recording_id, speaker_id, ms,
-         case when n_spk >= 2 and top_rate > 0 and top_rate > second_rate
-              then case when rk = 1 then 'S' else 'C' end
-              else 'U' end as side
-  from spk_ranked
+  select p.recording_id, p.speaker_id, p.ms, coalesce(v.side, 'U') as side
+  from spk p
+  left join role_map v
+    on v.recording_id = p.recording_id and v.speaker_id = p.speaker_id
 ),
 agg as (
   select recording_id,
-         case when max(case when side = 'U' then 1 else 0 end) = 1 then null
+         case when max(case when side = 'U' then 1 else 0 end) = 1
+                   or sum(case when side = 'C' then 1 else 0 end) = 0
+                   or sum(case when side = 'S' then 1 else 0 end) = 0 then null
               else sum(case when side = 'C' then ms else 0 end) * 1.0 / nullif(sum(ms), 0) end as cust_ratio
   from side group by 1
 ),
@@ -168,9 +175,9 @@ excerpt as (
          array_join(array_agg(
            '[' || lpad(cast(start_ms / 60000 as varchar), 2, '0') || ':'
                || lpad(cast((start_ms / 1000) % 60 as varchar), 2, '0') || '] '
-               || case when side = 'C' then '客: ' || substr(text, 1, 140)
+               || case when side = 'C' then '顧客側: ' || substr(text, 1, 140)
                        when side = 'U' then '不明: ' || substr(text, 1, 140)
-                       else '店: ' || substr(text, 1, 80) end
+                       else '対応者側: ' || substr(text, 1, 80) end
            order by start_ms), chr(10)) as excerpt
   from ranked where pr <= 100 group by 1
 )
@@ -195,7 +202,7 @@ order by coalesce(h.hit_segments, 0) desc, a.cust_ratio desc
 
 Notes:
 
-- The dictionary has 162 patterns taken from the MHLW manual (see Reference above). It finds phrasings someone thought of and misses the rest, so the customer talk ratio is the second net. Tell the user once, in the chat, that unusual phrasings can be missed.
+- The dictionary has 162 patterns taken from the MHLW manual (see Reference above). It can miss phrasings, especially outside its Japanese service-interaction examples. The customer talk ratio is a second net only when both sides are verified. State this coverage limit; do not guess roles or claim complete multilingual detection.
 - Recordings longer than about 3 hours may be missing from `recordings`. They are not covered. Do not guess.
 
 ## Step 3: Judge the candidates
@@ -209,7 +216,7 @@ Read `references/judge-criteria.md` and follow it. In short:
 
 ## Step 4: Build the report
 
-1. Write `harassment-input.json` (see the top of `scripts/harassment_report.py` for the exact fields). `lang` is `ja` or `en`, as decided under Language above. `period_start` and `period_end` are the first and last day of the period you read. `totals.recordings` is the number of `COMPLETED` recordings from Query 0, `totals.candidates` is the number of rows Query A returned, `totals.judged` is the number you judged, and `failed` / `in_progress` come from Query 0. `findings` has only the recordings you judged `suspected`; `date`, `time`, `recorder`, `title`, and `minutes` come from the Query A row, and `context` comes from your judgment.
+1. Write `harassment-input.json` (see the top of `scripts/harassment_report.py` for the exact fields). `lang` is `ja` or `en`, as decided under Language above. `period_start` and `period_end` are the first and last day of the period you read. `totals.recordings` is the number of `COMPLETED` selected recordings from Query 0, `totals.candidates` is the number of rows Query A returned, `totals.judged` is the number you judged, and `failed` / `in_progress` come from Query 0. `findings` has only the recordings you judged `suspected`; `date`, `time`, `recorder`, and `minutes` come from the Query A row. Keep `recorder` visible as the recording's creator. Mask personal names, phone numbers, email addresses, and addresses in `title`, `quote`, `reason`, and `context` before writing this input. Set optional top-level `redact_terms` to known literal names or addresses needing masking; it never masks the separate `recorder` field. The script additionally masks phone/email patterns and these terms as defense in depth, not guaranteed anonymization. It rejects quotes over 60 characters after masking or context over 7 lines; correct the input without silently cutting away meaning.
 2. Run `python3 scripts/harassment_report.py harassment-input.json harassment-report-<today's date>.html` (use the real path of the `scripts` folder). It writes the page and prints the counts as JSON. If it prints an error, fix the input file as the message says and run it again.
 3. Do not edit the generated HTML, its colors, or its numbers. Never count the findings by hand.
 
@@ -229,7 +236,7 @@ If no recording was suspected, say so in one line and still give the file. Do no
 
 ## Do not
 
-- Do not call anyone guilty. The customer is not named, and the recorder's name is shown only because the report is for the manager. Do not rank staff members.
-- Show only a short quote and the few lines around it (`context`, up to 7 lines) for each suspected recording, and only in the report. Do not put the full transcript in the chat. Mask names, phone numbers, and addresses everywhere.
+- Do not call anyone guilty. Keep the recorder's name in its dedicated field so reviewers can identify the recording; it is not proof of who said a line. Do not rank staff members.
+- Show only a short quote and the few lines around it (`context`, up to 7 lines) for each suspected recording, and only in the report. Do not put the full transcript in the chat. Mask personal identifiers in evidence fields as described above; the dedicated recorder field is the explicit exception. Do not promise that arbitrary names or addresses are detected automatically.
 - Do not write to CDP, create tables, or run workflows.
 - Do not use these results to evaluate employees. If the user asks whether they can, say that it needs a separate agreement inside the company, and do not decide for them.

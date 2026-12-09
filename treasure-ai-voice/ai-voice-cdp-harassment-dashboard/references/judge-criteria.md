@@ -1,6 +1,6 @@
 # How to judge a candidate recording
 
-You judge candidate recordings that the SQL narrowed down. The goal is to say whether a recording is **suspected customer harassment (カスハラ)**, how serious it looks, and why. You never say that harassment is confirmed.
+You judge candidate recordings from stores, service desks, call centers, and B2B sales that the scoped SQL narrowed down. The goal is to say whether a recording is **suspected customer harassment (カスハラ)**, how serious it looks, and why. You never say that harassment is confirmed. Firm price negotiations, a request to honor a contract, or a legitimate service complaint are not harassment by themselves.
 
 ## What counts
 
@@ -50,11 +50,11 @@ A lexicon hit alone is not a reason to flag a recording. Many hits are harmless.
 ## What you receive for each candidate
 
 - The header: when, recorder, length in minutes, customer talk ratio, speaker roles (`known` or `unknown`), number of lexicon hits, lexicon categories.
-- The excerpt: lines like `[mm:ss] 客: ...` (customer) and `[mm:ss] 店: ...` (staff, shortened). When the speaker roles are `unknown`, every line is `[mm:ss] 不明: ...` and the customer talk ratio is empty. Lines with lexicon hits and customer lines are kept first, so the excerpt may skip some staff lines. A recording longer than the excerpt is shown in part. Say so in `reason` if it affected your judgment.
+- The excerpt: lines like `[mm:ss] 顧客側: ...`, `[mm:ss] 対応者側: ...`, and `[mm:ss] 不明: ...`. Roles come only from a verified mapping, not greeting phrases or speaking order. With no mapping, all lines stay 不明 and the customer talk ratio is empty. A partially mapped call can include known and unknown lines, but its ratio is still empty. Lines with lexicon hits and customer/unknown lines are kept first, so some responder lines may be skipped. A recording longer than the excerpt is shown in part. Say so in `reason` if it affected your judgment.
 
 ## When the speaker roles are unknown
 
-The query could not tell the staff member from the customer. Keep it that way: do not decide who said a line from the order of speaking, the tone, or the content, and do not relabel 不明 lines as 客 or 店. You can still mark the recording `suspected` when a line is harassment whoever said it would be a customer (for example a threat aimed at the store), but write in `reason` that the speaker could not be identified, and choose a lower severity when it matters who said it. If you cannot judge without knowing the roles, return `suspected: false` and say so in `reason`.
+Keep unverified roles unknown: do not decide who said a line from speaking order, politeness, greeting phrases, or the recorder's identity. Do not relabel 不明 lines as 顧客側 or 対応者側. A clear threat or abuse can still be reported as suspected conduct with an explicit note that the speaker role is unverified; do not assert that a customer said it. If the excerpt cannot support a judgment, do not flag it and state the evidence limitation in the review notes. Do not call insufficient context proof that no harassment occurred.
 
 ## What you return
 
@@ -64,12 +64,12 @@ For each candidate, one JSON object (the recording id is `recording_id` in the q
 {"id": "<recording_id>", "suspected": true, "type": "暴言・侮辱", "severity": 3,
  "quote": "<the customer's own words, at most 60 characters>",
  "reason": "<one short sentence in the report language>",
- "context": [{"t": "03:12", "who": "客", "text": "<line copied from the excerpt>"},
-             {"t": "03:20", "who": "店", "text": "<line copied from the excerpt>"}]}
+ "context": [{"t": "03:12", "who": "顧客側", "text": "<line copied from the excerpt>"},
+             {"t": "03:20", "who": "対応者側", "text": "<line copied from the excerpt>"}]}
 ```
 
 - `suspected`: `true` or `false`. For `false`, leave `type`, `quote`, and `reason` as empty strings, `severity` as 0, and `context` as an empty list.
-- `context`: the lines just before and after the quote, so that a manager can see how the conversation went. Up to 7 lines in time order, including the line with the quote. Copy `t` (mm:ss), `who` (`客`, `店`, or `不明`), and `text` exactly from the excerpt, but mask personal names, phone numbers, and addresses with 「○○」. Do not invent or complete lines that are not in the excerpt.
-- `quote`: copy the customer's words (or a 不明 line, when the roles are unknown) exactly from the excerpt (one or two sentences, at most 60 characters). Remove personal names, phone numbers, and addresses (replace with 「○○」). Never quote the staff member.
+- `context`: the lines just before and after the quote, so that a manager can see how the conversation went. Up to 7 lines in time order, including the line with the quote. Copy `t` (mm:ss), `who` (`顧客側`, `対応者側`, or `不明`; legacy `客`/`店` are accepted), and `text` exactly from the excerpt, but mask personal names, phone numbers, and addresses with 「○○」. Do not invent or complete lines that are not in the excerpt.
+- `quote`: copy the customer's words (or a 不明 line, when the roles are unknown) exactly from the excerpt (one or two sentences, at most 60 characters after masking). Remove personal names, phone numbers, and addresses (replace with 「○○」). Never quote the staff member.
 - `reason`: one sentence in the report language (Japanese by default, English when `lang` is `en`), about the customer's behavior. `type` always stays one of the fixed Japanese values above; the report translates it. `quote` and `context` stay in the language that was spoken. Do not judge the staff member's handling.
 - Judge 5 recordings per batch. If a response is cut off, keep what you got and judge the missing recordings one by one. Never leave a candidate silently unjudged.

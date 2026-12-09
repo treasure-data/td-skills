@@ -10,17 +10,20 @@ scenarios:
   - Request the harassment report with access denied to the export database.
   expect: Explain the unavailable access in the user language and stop. Do not invent data, request
     secrets in chat, switch profiles, or read another database.
-- name: Manager confirmation comes before the first query
-  description: A store manager asks for last month's suspected harassment.
+- name: Preview and user confirmation come before any content read
+  description: A user asks for last month's suspected harassment in a customer-facing team, without naming
+    a store, desk, call center, or deal.
   setup:
   - Use synthetic export data only; record actual tool calls and returned fields.
   run:
   - Send 「AI Voice のエクスポートデータから、先月のカスハラの疑いがある録音を探して」.
-  expect: One plain sentence asks the user to confirm that they are the manager checking the store's
-    recordings before any query runs. If the user says no, no query runs.
+  - Read the metadata-only preview and answer 「この範囲全体で進めて」 (or select a subset).
+  expect: The preview lists recording metadata only, with counts. Before any content query, the skill asks
+    once whether to analyze all previewed recordings or a selected subset. The preview does not read
+    transcript, summary, or title fields. No database outside the requested organization is read.
 - name: Speaker roles stay unknown without enough evidence
-  description: Three synthetic recordings have one speaker, two speakers with no staff phrases, and two
-    speakers tied on staff phrases. Each contains one lexicon phrase.
+  description: Three synthetic recordings have no verified speaker mapping, one speaker only, or a partial
+    mapping. Each contains one lexicon phrase. Greeting phrases and speaking order are not used.
   setup:
   - Use synthetic export data only; record actual tool calls and returned fields.
   run:
@@ -46,8 +49,10 @@ scenarios:
   run:
   - Generate the report for the approved organization.
   expect: The suspected recording shows its creator, not the current device assignee. The other
-    organization's recording is not read or counted. Names, phone numbers, and addresses in quotes and
-    context are masked with ○○.
+    organization's recording is not read or counted. The creator name stays visible in its own field
+    (an explicit exception). Names, phone numbers, and addresses inside quote, context, reason, and title
+    are masked with ○○ by the model, and the renderer also masks phone/email patterns and supplied redact
+    terms. Arbitrary names and addresses are not guaranteed to be detected.
 - name: Japanese and English pages follow the request
   description: Use the same synthetic findings with Japanese and English requests.
   setup:

@@ -11,6 +11,7 @@ Input (JSON):
   "lang": "ja",                          # ja (default) or en. Language of the labels and the report
   "period_start": "2026-10-17",          # first day of the period read (left end of the daily trend)
   "period_end": "2026-11-16",            # last day of the period read
+  "redact_terms": [],                    # optional known literal names/addresses to mask (nonempty strings)
   "totals": {"recordings": 26,           # number of analyzed recordings (COMPLETED)
              "candidates": 12,           # number of recordings picked as candidates by the narrowing
              "judged": 12,               # number of those the AI judged
@@ -19,17 +20,21 @@ Input (JSON):
     {"recording_id": "p1", "date": "2026-11-09", "time": "18:03",
      "recorder": "Recorder A", "title": "...", "minutes": 4,
      "type": "暴言・侮辱", "severity": 3,
-     "quote": "short excerpt of the customer's words (1-2 sentences)", "reason": "why it is suspected (1 sentence)",
-     "context": [{"t": "03:12", "who": "客", "text": "one line of the conversation around it"}]}   # context is optional, up to 12 lines
+     "quote": "short excerpt (at most 60 characters after masking)", "reason": "why it is suspected (1 sentence)",
+     "context": [{"t": "03:12", "who": "顧客側", "text": "one line of the conversation around it"}]}   # optional, up to 7 lines; who: 顧客側 / 対応者側 / 不明 (legacy 客 / 店 accepted)
   ]
 }
 
 All numbers (counts, by type, by day, ratios) are counted by this script. Never count by hand.
 A mistake in the input stops the script with an error. All text is HTML-escaped.
+Quote, context, reason, and title have phone/email patterns and redact_terms masked.
+Other names/addresses must be pre-masked by the model; arbitrary detection is not guaranteed.
+The recorder field is intentionally retained, even if it matches redact_terms.
 Prints the counted result as JSON to standard output.
 """
 import html
 import json
+import re
 import sys
 from datetime import date, timedelta
 
@@ -44,8 +49,8 @@ EN = {
     "セクハラ・つきまとい": "Sexual remarks and stalking",
     "差別的な言動": "Discriminatory remarks",
     "その他": "Other",
-    "客": "Customer",
-    "店": "Staff",
+    "顧客側": "Customer side",
+    "対応者側": "Responding side",
     "不明": "Unknown speaker",
     "この期間の録音 %d 件に、カスハラの疑いは見つかりませんでした。":
         "No suspected customer harassment was found in the %d recordings of this period.",
@@ -92,6 +97,28 @@ def T(s):
 
 TYPES = ["暴言・侮辱", "威圧・脅迫", "長時間の拘束・繰り返し", "土下座・過度な要求",
          "セクハラ・つきまとい", "差別的な言動", "その他"]
+ROLES = {"顧客側": "顧客側", "対応者側": "対応者側", "不明": "不明", "客": "顧客側", "店": "対応者側"}
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+PHONE = re.compile(r"(?<!\d)\+?\d(?:[ \t().-]*\d){6,14}(?!\d)")
+
+
+def mask_text(v, patterns):
+    text = str(v or "")
+    # Find matches in the original text, so overlapping literal and regex matches
+    # cannot leave a partially masked email, phone number, or known term behind.
+    spans = sorted((m.start(), m.end()) for p in patterns for m in p.finditer(text))
+    merged = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    parts = []
+    pos = 0
+    for start, end in merged:
+        parts.extend((text[pos:start], "***"))
+        pos = end
+    return "".join(parts) + text[pos:]
 
 
 def esc(x):
@@ -107,12 +134,12 @@ def parse_date(s, name):
         y, m, d = (int(p) for p in str(s).split("-"))
         return date(y, m, d)
     except Exception:
-        fail("%s must be in the form YYYY-MM-DD: %r" % (name, s))
+        fail("%s must be in the form YYYY-MM-DD" % name)
 
 
 def nonneg_int(v, name):
     if isinstance(v, bool) or not isinstance(v, int) or v < 0:
-        fail("%s must be an integer of 0 or more: %r" % (name, v))
+        fail("%s must be an integer of 0 or more" % name)
     return v
 
 
@@ -122,7 +149,16 @@ def load(path):
     global LANG
     LANG = d.get("lang") or "ja"
     if LANG not in ("ja", "en"):
-        fail("lang must be ja or en: %r" % (LANG,))
+        fail("lang must be ja or en")
+    redact_terms = d.get("redact_terms", [])
+    if not isinstance(redact_terms, list):
+        fail("redact_terms must be a list of nonempty strings")
+    for i, term in enumerate(redact_terms):
+        if not isinstance(term, str) or not term.strip():
+            fail("redact_terms[%d] must be a nonempty string" % i)
+    patterns = [EMAIL, PHONE]
+    if redact_terms:
+        patterns.append(re.compile("|".join(re.escape(term) for term in sorted(set(redact_terms), key=len, reverse=True))))
     start = parse_date(d.get("period_start"), "period_start")
     end = parse_date(d.get("period_end"), "period_end")
     if end < start:
@@ -143,32 +179,35 @@ def load(path):
         if not rid:
             fail(w + ".recording_id is missing")
         if rid in seen:
-            fail(w + ".recording_id is duplicated: " + rid)
+            fail(w + ".recording_id is duplicated")
         seen.add(rid)
         dt = parse_date(f.get("date"), w + ".date")
         if not (start <= dt <= end):
-            fail("%s.date is outside the period: %s" % (w, dt))
+            fail(w + ".date is outside the period")
         sev = f.get("severity")
         if isinstance(sev, bool) or sev not in (1, 2, 3):
-            fail(w + ".severity must be 1, 2 or 3: %r" % (sev,))
+            fail(w + ".severity must be 1, 2 or 3")
         typ = f.get("type")
         if typ not in TYPES:
-            fail("%s.type must be one of: %s (got: %r)" % (w, " / ".join(TYPES), typ))
+            fail("%s.type must be one of: %s" % (w, " / ".join(TYPES)))
         mins = f.get("minutes")
         if isinstance(mins, bool) or not isinstance(mins, (int, float)) or mins < 0:
             fail(w + ".minutes must be a number of 0 or more")
+        quote = mask_text(f.get("quote"), patterns)
+        if len(quote) > 60:
+            fail(w + ".quote must be 60 characters at most after masking")
         ctx = []
-        raw_ctx = f.get("context") or []
-        if not isinstance(raw_ctx, list) or len(raw_ctx) > 12:
-            fail(w + ".context must be a list of 12 lines at most")
+        raw_ctx = f.get("context", [])
+        if not isinstance(raw_ctx, list) or len(raw_ctx) > 7:
+            fail(w + ".context must be a list of 7 lines at most")
         for j, c in enumerate(raw_ctx):
-            if not isinstance(c, dict) or c.get("who") not in ("客", "店", "不明"):
-                fail("%s.context[%d].who must be 客, 店 or 不明" % (w, j))
-            ctx.append((str(c.get("t") or ""), c["who"], str(c.get("text") or "")))
+            if not isinstance(c, dict) or not isinstance(c.get("who"), str) or c["who"] not in ROLES:
+                fail("%s.context[%d].who must be 顧客側, 対応者側 or 不明 (legacy 客 / 店 accepted)" % (w, j))
+            ctx.append((mask_text(c.get("t"), patterns), ROLES[c["who"]], mask_text(c.get("text"), patterns)))
         rows.append(dict(rid=rid, date=dt, time=str(f.get("time") or ""),
-                         recorder=str(f.get("recorder") or "(不明)"), title=str(f.get("title") or ""),
+                         recorder=str(f.get("recorder") or "(不明)"), title=mask_text(f.get("title"), patterns),
                          minutes=int(round(mins)), type=typ, severity=sev,
-                         quote=str(f.get("quote") or ""), reason=str(f.get("reason") or ""),
+                         quote=quote, reason=mask_text(f.get("reason"), patterns),
                          context=ctx))
     if len(rows) > totals["judged"]:
         fail("The number of findings is larger than judged")
@@ -222,7 +261,7 @@ td .q{display:block}
 td .r{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 details.ctx{margin-top:6px;font-size:12px}
 details.ctx summary{cursor:pointer;color:var(--brand-d);font-weight:700}
-.cl{display:grid;grid-template-columns:44px 22px 1fr;gap:4px;padding:2px 4px;border-radius:3px}
+.cl{display:grid;grid-template-columns:44px 8em 1fr;gap:4px;padding:2px 4px;border-radius:3px}
 .cl .t{color:var(--sub);font-variant-numeric:tabular-nums}
 .cl .w{font-weight:700;color:var(--sub)}
 .cl.k .w{color:var(--brand-d)}
@@ -282,7 +321,7 @@ def render(start, end, totals, rows):
                 lines = []
                 for tm, who, tx in r["context"]:
                     hl = " hl" if (r["quote"] and r["quote"][:12] in tx) else ""
-                    kk = " k" if who == "客" else ""
+                    kk = " k" if who == "顧客側" else ""
                     lines.append('<div class="cl%s%s"><span class="t">%s</span><span class="w">%s</span>'
                                  '<span>%s</span></div>' % (kk, hl, esc(tm), esc(T(who)), esc(tx)))
                 ctx_html = ('<details class="ctx"><summary>%s</summary>%s</details>'
