@@ -171,6 +171,15 @@ tests:
   - prompt: "Copy the Engage email template from the Marketing Team workspace to the EMEA workspace"
     expected: engage
 
+  - prompt: "Pull my Engage in-app message, edit its modal content, validate it, and push the changes"
+    expected: engage
+
+  - prompt: "Create an in-app banner in Engage from my exported HTML and Beefree JSON"
+    expected: engage
+
+  - prompt: "Update a live Engage in-app message without automatically relaunching it"
+    expected: engage
+
   # === Document Skills ===
 
   - prompt: "Create a PowerPoint presentation about our Q4 results"

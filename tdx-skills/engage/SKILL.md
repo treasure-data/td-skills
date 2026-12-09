@@ -1,6 +1,6 @@
 ---
 name: engage
-description: Manage Treasure Engage email templates, campaigns, workspaces, and DAM media using `tdx engage` commands with YAML+HTML configs. Use when creating, editing, previewing, validating, or deploying email templates, email/push campaigns, managing workspaces, or locating Engage media assets — even if the user only mentions "create an email" or "build an HTML email". Always write YAML definition files alongside HTML — never push raw HTML without a YAML wrapper.
+description: Manage Treasure Engage email templates, campaigns, in-app messages, workspaces, and DAM media using `tdx engage` commands. Use when creating, editing, previewing, validating, or deploying email templates, email/push campaigns, or in-app messages (modal, banner, landing page), managing workspaces, or locating Engage media assets — even for "create an email", "build an HTML email", or "edit an in-app message". Use YAML with companion HTML; preserve synchronized Beefree JSON for in-app content.
 ---
 
 # tdx Engage
@@ -11,13 +11,16 @@ description: Manage Treasure Engage email templates, campaigns, workspaces, and 
 |---|---|---|
 | "create an email template", "build an email" | `type: template` YAML + HTML | `references/template-yaml.md` |
 | "create a campaign", "set up an email send" | `type: campaign` YAML + HTML | `references/campaign-yaml.md` |
+| "edit an in-app message", "create an in-app modal/banner/landing-page message" | `type: in_app_message` YAML + synchronized HTML and Beefree JSON when using designed content | `references/in-app-message-yaml.md` |
 | "copy", "duplicate", or "clone" an existing template or campaign | Nothing new. Read **Copying Existing Content** first | — |
 
-Always produce **YAML + HTML together**. The YAML is what `tdx engage template push` or `tdx engage campaign push` consumes — HTML alone can't be pushed. This is the most common mistake: generating beautiful HTML, then realizing there's no YAML to push it with.
+Use a **YAML definition**, not raw HTML, as the push target. For email templates/campaigns, write YAML + HTML together. For in-app messages, preserve the pulled YAML and companion HTML + Beefree JSON; an external landing page can use `lp_url` instead. Read the in-app reference before editing — the email `grapesjs` workflow does not apply.
 
-## After writing YAML+HTML, execute the full pipeline yourself
+## Validation and Push Scope
 
-Do not stop after writing files and tell the user what to run. Immediately proceed: validate → fix errors → push `--dry-run` → push `--yes`. If workspace is missing from the YAML, add it yourself before validating.
+For email templates/campaigns, execute validate → fix errors → push `--dry-run` → push `--yes` within the user's approved scope. Resolve the intended workspace before pushing; ask if it is ambiguous.
+
+For in-app messages, follow **In-App Message Workflow** below instead of automatically pushing. Approval to edit or push content is not approval to launch or pause. Before either lifecycle action, run its `--dry-run`, explain the exact workspace/message and delivery impact, and obtain explicit user approval. `--yes` only skips the CLI prompt; it is not user approval.
 
 ## Commands
 
@@ -40,6 +43,15 @@ tdx engage campaign push path/to.yaml --dry-run
 tdx engage campaign push path/to.yaml --yes
 tdx engage campaign launch "Name"
 tdx engage campaign pause "Name"
+
+# In-app messages — content workflow; push never changes delivery state
+tdx engage in-app-message list --workspace "Workspace"
+tdx engage in-app-message show "Name" --workspace "Workspace" --json
+tdx engage in-app-message pull "Workspace" --name "Name" --dir ./in-app-messages --dry-run
+tdx engage in-app-message pull "Workspace" --name "Name" --dir ./in-app-messages -y
+tdx engage in-app-message validate path/to/in-app-message.yaml  # Offline; file or directory
+tdx engage in-app-message push path/to/in-app-message.yaml --workspace "Workspace" --dry-run
+# After content-push approval, repeat the push with -y instead of --dry-run.
 
 # Discovery
 tdx engage templates                            # List templates
@@ -193,6 +205,18 @@ Rules for YAML copies:
 - `email_sender_id` is workspace-specific, so a copy may not point at a valid sender in the destination. Check `connector.email_sender_id` for the destination workspace (`tdx delivery senders --workspace "Name"`) before launch.
 - Check the copy in the content editor, not only the preview.
 
+## In-App Message Workflow
+
+Read [In-App Message YAML Reference](references/in-app-message-yaml.md) before creating or editing an in-app message. Use `pull → edit → validate → push --dry-run → approved push` for content changes; `create`/`update` remain available for explicit field-level operations.
+
+1. Discover the exact workspace/message with `list` and `show`, then pull it to YAML and companion files. Keep the pulled message `id`, pinned workspace UUID, and exact `parent_segment` / `personalization` ID-name pairs; these are not `ref:` lookups.
+2. Keep HTML and Beefree JSON synchronized from the same valid design. Do not invent a Beefree design from HTML or push an HTML-only edit with stale JSON. If a matching design/export is unavailable, stop and request it or use the Engage editor.
+3. Run offline `validate` on the YAML file or directory, then `push --dry-run` with an explicit workspace. Draft validation does not prove launch readiness, design fidelity, or server support.
+4. Review the create/update target and diff with the user. Push only within the approved content scope. Push creates a **DRAFT** or updates a **DRAFT/PAUSED** message; it never implicitly launches, pauses, or deletes.
+5. Read back with `show --full --json` or pull to a separate review directory. Verify content, associations, and appearance before reporting success. Appearance may be accepted but ignored by the server; report any round-trip mismatch. Confirm banner/landing-page availability for the workspace instead of assuming support.
+
+**LIVE content is locked.** Do not work around a rejected push. Explain that pausing removes the message's personalization from CDP and stops live delivery, run `pause --dry-run`, and obtain explicit approval before pausing. Then update/push while PAUSED. Resuming delivery requires a separate `launch --dry-run`, scope/impact explanation, and explicit launch approval — never automatically relaunch after editing.
+
 ## Personalization
 
 Liquid merge tags reference parent segment output columns:
@@ -215,7 +239,7 @@ Check available attributes: `tdx ps desc <parent_segment> -o`
 
 | Symptom | Fix |
 |---------|-----|
-| HTML created but can't push | Write a YAML file (`type: template` or `type: campaign`) — push consumes YAML, not raw HTML |
+| HTML created but can't push | Write a YAML definition — `type: template`, `type: campaign`, or `type: in_app_message`; in-app designed content also needs synchronized Beefree JSON |
 | Blank merge tag in sent email | Attribute has nulls — add `default_value` to the variable |
 | `ref:` template not found | Template must exist on server first. `tdx engage templates` to check |
 | Segment not found | Try full path: `ref:[1] Segments/Behavioral/Name` |
@@ -233,3 +257,4 @@ Check available attributes: `tdx ps desc <parent_segment> -o`
 
 - [Template YAML reference](references/template-yaml.md)
 - [Campaign YAML reference](references/campaign-yaml.md)
+- [In-app message YAML reference](references/in-app-message-yaml.md)
