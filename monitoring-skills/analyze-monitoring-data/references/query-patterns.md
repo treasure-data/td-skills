@@ -18,9 +18,11 @@ ORDER BY cnt DESC
 SELECT job_id, user_name, database, type, duration, created_at
 FROM <db>.jobs
 WHERE status = 'error'
+  AND td_interval(time, '-7d/now')
 ORDER BY created_at DESC
 LIMIT 50
 ```
+The `-7d/now` window is just an example — use whatever period the user asked for (explicit calendar bounds for a specific range, `-30d/now` for "last 30 days", no `td_interval` clause at all for "all time").
 Don't select `query` here by default — it's the job's full SQL text, which routinely embeds literal values (emails, ids, names) from `WHERE` clauses, so it's a sensitive field even though the table itself isn't access-restricted. Only include it if the user explicitly asks to see the query text for specific jobs (e.g. "show me the actual query for job 123" or "what did that failed job run").
 
 **Top users by job count:**

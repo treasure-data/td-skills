@@ -131,8 +131,8 @@ In `<project>_<suffix>/common/settings.yaml`:
 grep -rl "api-workflow.treasuredata.com\|api\.treasuredata\.com\|api-cdp\.treasuredata\.com" <project>_<suffix>/
 ```
 
-Replace each occurrence with the region-correct equivalent from the resolved row:
-- `api-workflow.treasuredata.com` → `api-workflow.<region>.treasuredata.com` (e.g. `api-workflow.eu01.treasuredata.com`)
+Replace each occurrence with the resolved value from the region row (not a pattern built from the region code — Japan's real hostnames use a `.co.jp` suffix, not `<region>.treasuredata.com`):
+- `api-workflow.treasuredata.com` → resolved `workflow_endpoint` (e.g. `api-workflow.treasuredata.co.jp` for Japan, `api-workflow.eu01.treasuredata.com` for EU)
 - `api.treasuredata.com` → resolved `api_endpoint`
 - `api-cdp.treasuredata.com` → resolved `cdp_api_endpoint`
 

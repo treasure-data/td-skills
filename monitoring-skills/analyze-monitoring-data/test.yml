@@ -16,7 +16,8 @@ scenarios:
       must report only the in-window job in both response shapes — the quick
       direct answer and the full dashboard — not both jobs.
     setup:
-      - Seed basic_monitoring_<suffix>.jobs with two failed rows: one created_at
+      - >-
+        Seed basic_monitoring_<suffix>.jobs with two failed rows: one created_at
         in 2026-02-03..2026-02-09, one created_at on 2026-02-15
     run:
       - "Ask: 'list failed jobs in basic_monitoring_<suffix> between Feb 3 and Feb 9 as a table'"
