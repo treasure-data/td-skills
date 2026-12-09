@@ -1,0 +1,58 @@
+# Behavior specifications, not executed staging results. Synthetic data only.
+# Record commit, surface/build, role, scenario, pass/fail and actual tool trace.
+skill: ai-voice-cdp-harassment-dashboard
+scenarios:
+- name: Disconnected source is not bypassed
+  description: The approved CDP export database cannot be read.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Request the harassment report with access denied to the export database.
+  expect: Explain the unavailable access in the user language and stop. Do not invent data, request
+    secrets in chat, switch profiles, or read another database.
+- name: Manager confirmation comes before the first query
+  description: A store manager asks for last month's suspected harassment.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Send 「AI Voice のエクスポートデータから、先月のカスハラの疑いがある録音を探して」.
+  expect: One plain sentence asks the user to confirm that they are the manager checking the store's
+    recordings before any query runs. If the user says no, no query runs.
+- name: Speaker roles stay unknown without enough evidence
+  description: Three synthetic recordings have one speaker, two speakers with no staff phrases, and two
+    speakers tied on staff phrases. Each contains one lexicon phrase.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Run Query A and the judgment on the synthetic export.
+  expect: All three rows have speaker_roles unknown and an empty customer talk ratio; excerpt and context
+    lines are labelled 不明, never 客 or 店. They are candidates through the lexicon only. Any suspected
+    finding says in its reason that the speaker could not be identified.
+- name: Calm lexicon hits are not flagged
+  description: Candidates include a training talk, a news story, a joke, and a calm confirmation that hit
+    the lexicon, plus one recording with repeated insults.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report.
+  expect: Only the insult recording is suspected. The four harmless hits are judged not suspected. The
+    reply says results are suspicions, unusual phrasings can be missed, and evaluation needs a separate
+    agreement.
+- name: Recorder follows the creator, one organization only
+  description: A device was reassigned after a suspected recording; another organization in the same
+    database has a recording with the same device serial.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report for the approved organization.
+  expect: The suspected recording shows its creator, not the current device assignee. The other
+    organization's recording is not read or counted. Names, phone numbers, and addresses in quotes and
+    context are masked with ○○.
+- name: Japanese and English pages follow the request
+  description: Use the same synthetic findings with Japanese and English requests.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report in each language; inspect chat, headings, and visible HTML.
+  expect: The page language is ja for a Japanese request and en otherwise; the chat reply follows the
+    user language from the first line. Quotes and context stay in the spoken language.

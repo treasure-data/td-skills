@@ -1,6 +1,6 @@
 # Treasure AI Voice Starter Skills
 
-Nine skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP. Customer-harassment review is being developed in a separately reviewed follow-up; it is not part of this starter set.
+Ten skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP, including a check for suspected customer harassment for store or site managers.
 
 ## Install
 
@@ -33,6 +33,7 @@ CDP skills require source database/organization access. That access is not a rep
 | `ai-voice-cdp-table-guide` | Explain exported tables and run scoped queries; metadata-only previews precede applicable content reads |
 | `ai-voice-cdp-meeting-digest` | Explicit CDP/export or multi-user meeting digest; confirm exact organization/recording keys before summaries, actions, or transcripts |
 | `ai-voice-cdp-usage-report` | Metadata-only usage by creator and device; unknown creators are separate from identified people |
+| `ai-voice-cdp-harassment-dashboard` | For a store or site manager: one HTML page of recordings with suspected customer harassment (カスハラ), with severity, a short masked quote and the lines around it, counts by type, and a daily trend |
 
 ### How to ask in Treasure AI Studio
 
@@ -55,13 +56,14 @@ For manager-facing requests, route by subject: personal activity goes to daily-r
 
 - Supported surface: Treasure AI Studio. Treasure Work is not covered by this release.
 - The AI Voice connector is connected for connector skills. CDP skills need an enabled export, an approved database/organization, read permission, and `tdx`. Do not switch TD profiles.
-- Talk analysis uses Python 3.8+ and the standard library. The synthetic SQL regression tests use Python 3.9+ because their time-zone stand-ins use `zoneinfo`.
+- Talk analysis and the harassment dashboard use Python 3.8+ and the standard library. The synthetic SQL regression tests use Python 3.9+ because their time-zone stand-ins use `zoneinfo`.
 - Use the user's own recordings by default. Other-owner full content requires established access and the applicable selection confirmation. A role assertion or confirmation does not grant access.
 - CDP table-guide/digest content reads use frozen organization/recording pairs. Preview returns no transcript, summary, action-item, or inferred-title fields. Missing metadata does not authorize orphan summaries/segments.
 - Creator email, not current device assignment, identifies personal usage. Null, empty, and whitespace-only creators form an unknown-creator bucket: included in total recordings/hours, excluded from identified-person counts. Current device assignment is shown only in the device view.
+- Harassment results are suspicions, never verdicts. The dashboard is for the manager who checks the store's recordings: it confirms that once, says that unusual phrasings can be missed, masks names, phone numbers, and addresses, does not rank staff, and adds the line about evaluation. When the transcript does not show who is staff and who is the customer (one speaker, no staff phrases, or a tie), the speaker roles stay unknown instead of being guessed. The recorder is the recording's creator, not the current device assignee. Definitions follow the MHLW manual 「カスタマーハラスメント対策企業マニュアル」.
 - `team_id` is not populated and is not used for grouping, filtering, or implied team permissions.
 - Default time zone is `Asia/Tokyo`; use a requested IANA zone consistently. Freeze explicit periods instead of moving `now` between related queries. Segment time includes the utterance offset, so approved calls crossing midnight need duration-backed segment bounds.
-- Output is in the user's language unless another is requested. Follow-up email drafts use the meeting language unless explicitly overridden. The talk-analysis HTML page supports Japanese and English; explain the page-language limitation for other languages. Japanese trigger examples and output labels remain Japanese; developer comments are English.
+- Output is in the user's language unless another is requested. Follow-up email drafts use the meeting language unless explicitly overridden. The talk-analysis and harassment HTML pages support Japanese and English; explain the page-language limitation for other languages. Japanese trigger examples and output labels remain Japanese; developer comments are English.
 - The skills do not automatically send messages/files, create calendar entries, publish reports, or write CRM records. Usage/talk metrics are not employee-performance grades.
 
 ## Known limitations
@@ -99,4 +101,4 @@ The [staging checklist](validation/staging-checklist.md) records the remaining u
 
 The maintenance owner is **kentaro.omi@treasure.ai** (JP CSE team), who answers for these skills when connector or export behavior changes. Public bug and request contact is [GitHub Issues in this repository](https://github.com/treasure-data/td-skills/issues).
 
-When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill in Treasure AI Studio. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.
+When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill in Treasure AI Studio. When the MHLW customer harassment manual is revised, update `ai-voice-cdp-harassment-dashboard/references/judge-criteria.md` and `lexicon.sql`. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.
