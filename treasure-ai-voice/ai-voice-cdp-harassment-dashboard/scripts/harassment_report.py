@@ -80,7 +80,7 @@ EN = {
     "期間 %s / 除外: 失敗 %d 件・処理中 %d 件": "Period %s / excluded: %d failed, %d in progress",
     "期間 %s": "Period %s",
     "カスハラ検知レポート": "Customer Harassment Detection Report",
-    "店舗の接客の録音から / 生成 %s": "From store-service recordings / generated %s",
+    "顧客対応の録音から / 生成 %s": "From customer-facing recordings / generated %s",
     "疑いの一覧": "Suspected recordings",
     "深刻度の高い順。AI が録音の内容から付けた「疑い」です。録音を確認して判断してください。":
         "Highest severity first. These are suspicions the AI raised from the content of the recordings. Please check the recordings and decide.",
@@ -384,7 +384,7 @@ def render(start, end, totals, rows):
         '<section class="panel"><h2>%s</h2><p class="cap">%s</p><div class="cols">%s</div></section>\n'
         "<footer><p>%s</p></footer>\n</div></body></html>\n"
     ) % (LANG, title, CSS, title,
-         esc(T("店舗の接客の録音から / 生成 %s") % date.today().isoformat()), esc(badge), esc(lead), kpi_html,
+         esc(T("顧客対応の録音から / 生成 %s") % date.today().isoformat()), esc(badge), esc(lead), kpi_html,
          esc(T("疑いの一覧")),
          esc(T("深刻度の高い順。AI が録音の内容から付けた「疑い」です。録音を確認して判断してください。")), table,
          esc(T("類型別の件数")), esc(T("疑いのあった %d 件の内訳") % n), "".join(type_rows),

@@ -42,7 +42,7 @@ Do not decide by politeness of tone. A polite customer can hold a staff member f
 | Insults or threats aimed at the person, not the problem | A firm but reasonable demand about a real defect or mistake (「保証書もあります。交換をお願いします」「ここは譲れません」) |
 | 「責任者を出せ」「客だぞ」 used as pressure, 「SNSに書くぞ」「覚えとけ」 | Asking to talk to a manager once, calmly |
 | Repeating the same demand or question over a long time (「前にも言いましたけど」「もう一回最初から」) with the customer talking most of the time | A friendly long talk: hobbies, travel, praise (「話をよく聞いてくれる」), the customer chatting while shopping |
-| Demands for 土下座, 慰謝料, 謝罪文, 全額返金 plus insults | A normal refund or exchange request within the store's rules |
+| Demands for 土下座, 慰謝料, 謝罪文, 全額返金 plus insults | A normal refund or exchange request within the company's rules |
 | Personal questions, contact details, touching, photos, following the staff member | Words from the lexicon that are only part of a story: a training (「ハラスメント研修を受けた」), news or a drama (「ニュースでカスハラの話をしていた」), a joke (「殺す気かってくらい混んでる」), a confirmation (「訴えるとかではなく確認です」) |
 
 A lexicon hit alone is not a reason to flag a recording. Many hits are harmless. The header line of each candidate (length, customer talk ratio) is part of the evidence: a long recording with a high customer talk ratio is a reason to read carefully, not a verdict.

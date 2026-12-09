@@ -1,6 +1,6 @@
 # Treasure AI Voice Starter Skills
 
-Ten skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP, including a check for suspected customer harassment for store or site managers.
+Ten skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP, including a review of suspected customer harassment across stores, service desks, call centers, and B2B sales, for authorized CDP exports.
 
 ## Install
 
@@ -33,7 +33,7 @@ CDP skills require source database/organization access. That access is not a rep
 | `ai-voice-cdp-table-guide` | Explain exported tables and run scoped queries; metadata-only previews precede applicable content reads |
 | `ai-voice-cdp-meeting-digest` | Explicit CDP/export or multi-user meeting digest; confirm exact organization/recording keys before summaries, actions, or transcripts |
 | `ai-voice-cdp-usage-report` | Metadata-only usage by creator and device; unknown creators are separate from identified people |
-| `ai-voice-cdp-harassment-dashboard` | For a store or site manager: one HTML page of recordings with suspected customer harassment (カスハラ), with severity, a short masked quote and the lines around it, counts by type, and a daily trend |
+| `ai-voice-cdp-harassment-dashboard` | Review suspected customer harassment (カスハラ) in an authorized, scoped set of CDP-exported recordings: confirm the set, then one HTML page with severity, a short quote with the lines around it, counts by type, and a daily trend |
 
 ### How to ask in Treasure AI Studio
 
@@ -60,7 +60,7 @@ For manager-facing requests, route by subject: personal activity goes to daily-r
 - Use the user's own recordings by default. Other-owner full content requires established access and the applicable selection confirmation. A role assertion or confirmation does not grant access.
 - CDP table-guide/digest content reads use frozen organization/recording pairs. Preview returns no transcript, summary, action-item, or inferred-title fields. Missing metadata does not authorize orphan summaries/segments.
 - Creator email, not current device assignment, identifies personal usage. Null, empty, and whitespace-only creators form an unknown-creator bucket: included in total recordings/hours, excluded from identified-person counts. Current device assignment is shown only in the device view.
-- Harassment results are suspicions, never verdicts. The dashboard is for the manager who checks the store's recordings: it confirms that once, says that unusual phrasings can be missed, masks names, phone numbers, and addresses, does not rank staff, and adds the line about evaluation. When the transcript does not show who is staff and who is the customer (one speaker, no staff phrases, or a tie), the speaker roles stay unknown instead of being guessed. The recorder is the recording's creator, not the current device assignee. Definitions follow the MHLW manual 「カスタマーハラスメント対策企業マニュアル」.
+- Harassment results are suspicions, never verdicts. The dashboard previews recording metadata, asks the user to confirm all or part of the set, and reads content only for the confirmed recordings. Confirming the set is a request-scope step, not a permission grant. Names, phone numbers, and addresses are masked in evidence fields; the recorder's name is shown in its own field. The dashboard says that unusual phrasings can be missed, does not rank staff, and adds the line about evaluation. When the transcript does not show who is staff and who is the customer (one speaker, no staff phrases, or a tie), the speaker roles stay unknown instead of being guessed. The recorder is the recording's creator, not the current device assignee. Definitions follow the MHLW manual 「カスタマーハラスメント対策企業マニュアル」.
 - `team_id` is not populated and is not used for grouping, filtering, or implied team permissions.
 - Default time zone is `Asia/Tokyo`; use a requested IANA zone consistently. Freeze explicit periods instead of moving `now` between related queries. Segment time includes the utterance offset, so approved calls crossing midnight need duration-backed segment bounds.
 - Output is in the user's language unless another is requested. Follow-up email drafts use the meeting language unless explicitly overridden. The talk-analysis and harassment HTML pages support Japanese and English; explain the page-language limitation for other languages. Japanese trigger examples and output labels remain Japanese; developer comments are English.
