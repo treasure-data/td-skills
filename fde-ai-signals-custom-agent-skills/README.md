@@ -7,7 +7,8 @@ Setup skills for Treasure AI Studio, maintained by the Treasure AI (TAI) FDE Tea
 | `ai-signals-skills/` | `fde-rfm` | RFM segmentation — ten customer segments from recency, frequency and monetary value | `rfm-agent` |
 | | `fde-nbp` | Next Best Product — top product and category recommendations per customer | `nbp-agent` |
 | | `fde-mta` | Multi-Touch Attribution — channel contribution with Markov, Shapley and standard models | `mta-agent` |
-| | `fde-nba-scores` | Next Best Action — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
+| | `fde-nba-scores` | Rule-based Next Best Action engagement scores — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
+| | `fde-nba-ai-signal` | Next Best Action AI Signal — learned contextual-bandit policy picking the best channel, time, campaign or offer per customer | `nba-ai-signal-agent` |
 | | `fde-classifier` | Propensity scoring — any yes/no outcome (lead scoring, churn, conversion, response) | `classifier-agent` |
 | | `fde-prob-idu` | Probabilistic ID unification — fuzzy matching of duplicate profiles after deterministic IDU | `prob-idu-agent` |
 | `custom-agent-skills/` | `fde-custom-audience-agent` | An audience and segment-analysis agent on any parent segment, evaluated with ten test prompts | `audience-agent` |
