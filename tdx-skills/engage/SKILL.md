@@ -22,7 +22,7 @@ For email templates/campaigns, execute validate → fix errors → push `--dry-r
 
 For in-app messages, follow **In-App Message Workflow** below instead of automatically pushing. Approval to edit or push content is not approval to launch or pause. Before either lifecycle action, run its `--dry-run`, explain the exact workspace/message and delivery impact, and obtain explicit user approval. `--yes` only skips the CLI prompt; it is not user approval.
 
-For popups that an AI created or updated, follow **AI-Managed Popups** in the in-app reference. Those popups are updated through HTML only and must not be edited or saved in the visual editor; the rule overrides the synchronized-JSON rule for them.
+For popups that an AI created or updated, follow **AI-Managed Popups** in the in-app reference. Those popups are updated through HTML, with the stored Beefree JSON kept as the base, and must not be edited or saved in the visual editor. This rule overrides the synchronized-JSON rule for them.
 
 ## Commands
 
