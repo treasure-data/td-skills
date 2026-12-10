@@ -1,18 +1,19 @@
 # FDE AI Signals & Custom Agent Skills
 
-Setup skills for Treasure AI Studio, maintained by the Treasure AI (TAI) FDE Team. One plugin, `fde-ai-signals-custom-agent-skills`, with eight setup skills in two folders:
+Setup skills for Treasure AI Studio, maintained by the Treasure AI (TAI) FDE Team. One plugin, `fde-ai-signals-custom-agent-skills`, with ten setup skills in two folders:
 
 | Folder | Skill | Sets up | Project agent |
 |---|---|---|---|
 | `ai-signals-skills/` | `fde-rfm` | RFM segmentation — ten customer segments from recency, frequency and monetary value | `rfm-agent` |
 | | `fde-nbp` | Next Best Product — top product and category recommendations per customer | `nbp-agent` |
 | | `fde-mta` | Multi-Touch Attribution — channel contribution with Markov, Shapley and standard models | `mta-agent` |
-| | `fde-nba-scores` | Rule-based Next Best Action engagement scores — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
 | | `fde-nba-ai-signal` | Next Best Action AI Signal — learned contextual-bandit policy picking the best channel, time, campaign or offer per customer | `nba-ai-signal-agent` |
 | | `fde-classifier` | Propensity scoring — any yes/no outcome (lead scoring, churn, conversion, response) | `classifier-agent` |
 | | `fde-prob-idu` | Probabilistic ID unification — fuzzy matching of duplicate profiles after deterministic IDU | `prob-idu-agent` |
+| | `fde-cltv` | Customer lifetime value — predicted spend of each repeat customer over the next months, value percentiles and churn probability | `cltv-agent` |
 | `custom-agent-skills/` | `fde-custom-audience-agent` | An audience and segment-analysis agent on any parent segment, evaluated with ten test prompts | `audience-agent` |
 | | `fde-custom-dashboard-builder` | A custom HTML dashboard (new, or from a `.dash` export, HTML file or screenshot) | `<project>-dashboard` |
+| | `fde-nba-scores` | Rule-based Next Best Action engagement scores — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
 
 ```
 /plugin install fde-ai-signals-custom-agent-skills@td-skills

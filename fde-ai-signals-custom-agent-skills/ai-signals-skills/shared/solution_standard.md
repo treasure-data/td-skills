@@ -1,7 +1,7 @@
 # ML Solution Standard
 
 **Audience: skill authors and maintainers — not read during a customer engagement.**
-Read this when creating a new ai-signals-skills solution or changing an existing one. During an engagement, Claude follows `playbook.md` in this folder (the runtime playbook); this file defines the shape every solution must have so it plugs into that playbook the same way. `nba-scores/` is the reference implementation.
+Read this when creating a new ai-signals-skills solution or changing an existing one. During an engagement, Claude follows `playbook.md` in this folder (the runtime playbook); this file defines the shape every solution must have so it plugs into that playbook the same way. `nba-scores` (now in `custom-agent-skills/nba-scores/`) follows this standard and remains the reference implementation.
 
 The plugin is an **orchestrator of templates**: each solution ships a workflow template and an agent template, plus instructions for copying them into the user's working directory and customizing the copies. Templates are the single source of truth — instructions never restate what a template already defines.
 
@@ -99,6 +99,8 @@ Every deviation from §4 must be listed here and stated in the solution's `SKILL
 | `classifier` | Phase 3 writes the project's feature SQL (`workflow_template/sql/input_features.sql`) in the working copy, besides the config | A classifier's input is project-specific (population, features, label); the template ships an example structure and the output contract (`sql/README.md`) |
 | `nba-ai-signal` | Phase 1 Step 1 asks the decision type (channel, time, campaign, custom) and the success measure before exploring | The decision type decides which sources form the touchpoint union, which touches are decisions and how the training rows are built |
 | `nba-ai-signal` | Phase 3 writes the project's touchpoint union (`workflow_template/sql/touchpoints_union.sql`) and adapts `sql/input_features.sql` in the working copy, besides the config | The sources and their channel extraction are project-specific; the template ships an example structure, the fixed channel / sequencing logic and the contracts (`sql/README.md`) |
+| `cltv` | Phase 3 writes the project's transaction SQL (`workflow_template/sql/transactions.sql`) in the working copy, besides the config | The purchase definition (sources, purchase rule, refunds, grain) is project-specific; the model reads one transaction-level table, and the template ships the example and the output column aliases |
+| `cltv` | Dashboard tools live in `project_templates/dashboard_template/`, separately from the agent blueprint; a read-only Python collector and offline HTML renderer replace `generate-data.js` | The configuration-driven aggregate bundle supports both BGGG and FLAML, configurable horizons, data-quality/freshness warnings and account-neutral reuse; the project agent can also chart results in chat |
 
 ## 6. Conformance checklist
 

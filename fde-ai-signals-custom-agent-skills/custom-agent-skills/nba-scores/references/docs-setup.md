@@ -1,6 +1,6 @@
 # NBA Engagement Scores — Documentation Set Content
 
-NBA content for the Phase 5 docs. File names, audience headers, create order and update rules are in `../../shared/customer_docs_pattern.md`. Docs go to `agent_outputs/<project_slug>/docs/`. Doc titles: `# <Project Name> <Doc Name>` (e.g. `# Loyalty NBA Scores Runbook`).
+NBA content for the Phase 5 docs. File names, audience headers, create order and update rules are in `../../../ai-signals-skills/shared/customer_docs_pattern.md`. Docs go to `agent_outputs/<project_slug>/docs/`. Doc titles: `# <Project Name> <Doc Name>` (e.g. `# Loyalty NBA Scores Runbook`).
 
 Sources for every value: `project_state.md`, `requirements.md`, the deployed config `workflow/config/input_params.yml`, `workflow/nba_eng_launch.dig` (schedule, alert email), and the latest validation results. Describe what is deployed, not template defaults. Parameter meanings come from `workflow/README.md` — reword them for the audience instead of copying config syntax.
 
@@ -38,8 +38,8 @@ Plain English, no YAML. For this customer:
 - Secrets: none
 - The troubleshooting table from `workflow-setup.md`, filtered to what applies to this customer
 - Customizations made beyond the config (from the README Customization Points), with file paths
-- Rebuilding the customer agent after config changes (`../../shared/customer_agent_pattern.md`)
+- Rebuilding the customer agent after config changes (`../../../ai-signals-skills/shared/customer_agent_pattern.md`)
 
 ## 5. `docs/access_ownership.md` (internal)
 
-Standard content per `../../shared/customer_docs_pattern.md`, plus: TD project name, sink database, Parent Segment name, customer agent name and path (`.claude/skills/<agent-name>/`).
+Standard content per `../../../ai-signals-skills/shared/customer_docs_pattern.md`, plus: TD project name, sink database, Parent Segment name, customer agent name and path (`.claude/skills/<agent-name>/`).

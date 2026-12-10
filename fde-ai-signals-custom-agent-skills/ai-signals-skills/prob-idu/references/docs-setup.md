@@ -18,7 +18,7 @@ Plain English, no YAML. For this customer:
 - **Identifiers** — which columns are compared, their type and weight, and why
 - **Matching** — blocking in plain words (only likely matches are compared), how the weighted similarity is combined, the thresholds chosen and the precision / recall preference behind them
 - **Results** — what a cluster ID means, what `avg_cluster_similarity` says about a match, that only IDs in a cluster of two or more appear in the final table
-- **Exclusions and caveats** — excluded records, high-NULL columns, shared identifiers, the `experimental` solution version if still in use
+- **Exclusions and caveats** — excluded records, high-NULL columns, shared identifiers
 - **Using the cluster IDs** — the Parent Segment and the example audiences created in Phase 5 Step 1
 
 ## 3. `docs/eval_results.md` (customer)

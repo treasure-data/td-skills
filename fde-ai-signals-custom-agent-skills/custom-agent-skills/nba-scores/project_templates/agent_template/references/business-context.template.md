@@ -9,7 +9,7 @@ Definitions) and the workflow guide.
 HOW TO USE
 Skeleton — never filled in place, never installed. Copied in Phase 1 to
   agent_outputs/<project_slug>/business-context.md
-(shared/playbook.md, Phase 1 business context). Open questions go to the customer through the
+(ai-signals-skills/shared/playbook.md, Phase 1 business context). Open questions go to the customer through the
 requirements doc; answers are merged in Phase 4 Part B; the file is confirmed in Phase 5. Every
 agent build copies the engagement file into the agent's references/.
 

@@ -120,12 +120,13 @@ Setup skills for Treasure AI Studio, maintained by the Treasure AI FDE Team. Eac
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/rfm](./fde-ai-signals-custom-agent-skills/ai-signals-skills/rfm)** (`fde-rfm`) - RFM customer segmentation with the AI Signals RFM model: workflow, Parent Segment attributes, project agent and dashboard
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/nbp](./fde-ai-signals-custom-agent-skills/ai-signals-skills/nbp)** (`fde-nbp`) - Next Best Product recommendations per customer with the AI Signals NBP model
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/mta](./fde-ai-signals-custom-agent-skills/ai-signals-skills/mta)** (`fde-mta`) - Multi-Touch Attribution with standard, Markov and Shapley models
-- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-scores](./fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-scores)** (`fde-nba-scores`) - Rule-based Next Best Action engagement scores (no model): best time, channel and campaign per customer, engagement flags
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-ai-signal](./fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-ai-signal)** (`fde-nba-ai-signal`) - Next Best Action AI Signal: a contextual-bandit policy that learns the best channel, send time, campaign or offer per customer from past touches and outcomes
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/classifier](./fde-ai-signals-custom-agent-skills/ai-signals-skills/classifier)** (`fde-classifier`) - Propensity scoring for any yes/no outcome (churn, lead scoring, conversion, response) with the AI Signals classifier
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/prob-idu](./fde-ai-signals-custom-agent-skills/ai-signals-skills/prob-idu)** (`fde-prob-idu`) - Probabilistic ID unification: find duplicate profiles missed by deterministic IDU, with a project agent for match-quality analysis
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv](./fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv)** (`fde-cltv`) - Customer lifetime value with the AI Signals CLTV model (`bggg` or `flaml`): predicted spend per repeat customer, value percentiles and churn probability, with a project agent and dashboard
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent)** (`fde-custom-audience-agent`) - A customer-specific audience and segment-analysis agent on any parent segment, evaluated with ten test prompts
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder)** (`fde-custom-dashboard-builder`) - A custom HTML dashboard on TD data (new, or from a `.dash` export, HTML file or screenshot) with its own dashboard agent
+- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores](./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores)** (`fde-nba-scores`) - Rule-based Next Best Action engagement scores (no model): best time, channel and campaign per customer, engagement flags
 
 ### Treasure AI Voice Skills
 
@@ -166,7 +167,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    - `studio-skills` - Treasure Studio skills: workspace management, skill creation, React dashboards, scheduled tasks, and web search
    - `treasure-work-skills` - Treasure Work skills (same set as `studio-skills`, but updated for the renamed `mcp__work__*` MCP namespace)
    - `creative-skills` - Multi-channel ad ideation, brand compliance, and brand onboarding
-   - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA engagement scores, NBA AI Signal, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder)
+   - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA AI Signal, CLTV, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder, NBA engagement scores)
    - `template-skill` - Template for creating new skills
 
 3. **Or install directly:**

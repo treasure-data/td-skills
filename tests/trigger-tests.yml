@@ -327,6 +327,12 @@ tests:
   - prompt: "Train an NBA AI Signal model to pick the next best channel from past touchpoints"
     expected: fde-nba-ai-signal
 
+  - prompt: "Set up customer lifetime value prediction for our repeat customers"
+    expected: fde-cltv
+
+  - prompt: "Start a CLTV project with AI Signals to forecast spend over the next 6 months"
+    expected: fde-cltv
+
   - prompt: "Build a churn prediction model for our customers"
     expected: fde-classifier
 

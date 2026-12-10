@@ -1,6 +1,6 @@
 # NBA Engagement Scores — Workflow Setup
 
-Use with `../../shared/push_pattern_td_workflows.md` (copy, gates, push, run). Two other files are the source of truth — read both in the working copy before editing anything:
+Use with `../../../ai-signals-skills/shared/push_pattern_td_workflows.md` (copy, gates, push, run). Two other files are the source of truth — read both in the working copy before editing anything:
 
 - `<workdir>/README.md` — workflow structure, what every parameter does and how to choose it, outputs, customization points
 - `<workdir>/config/input_params.yml` — exact parameter names, nesting and syntax (edit this file in place; keep every key)

@@ -16,6 +16,11 @@ _export:
   td:
     database: ${sink_database}
 
+# Create the sink database if it does not exist yet (no-op when it exists)
++create_sink_database:
+  td_ddl>:
+  create_databases: ["${sink_database}"]
+
 # The blocking threshold must not exceed the clustering threshold
 +check_thresholds:
   if>: ${jaccard_similarity_threshold > cluster_threshold}
@@ -26,6 +31,17 @@ _export:
   td>: sql/input_table.sql
   create_table: ${input_table}
 
+# IDs are scoped as <id>~<block_key> for the pidu call and split back on '~' -- '~' must not occur in ids
++check_id_separator:
+  td>:
+    data: "SELECT COUNT_IF(STRPOS(CAST(${id_col} AS VARCHAR), '~') > 0) AS bad_ids FROM ${input_table}"
+  store_last_results: true
+
++fail_on_bad_ids:
+  if>: ${td.last_results.bad_ids > 0}
+  _do:
+    fail>: "${td.last_results.bad_ids} value(s) of ${id_col} contain '~' -- remove or replace '~' in sql/input_table.sql"
+
 # MinHash LSH on the dedupe columns; builds blocking_table
 +run_blocking_workflow_presto_parallel:
   call>: ml_prob_unification_presto_parallel.dig
@@ -34,7 +50,9 @@ _export:
 +run_ai_signal:
   call>: ml_prob_ai_signal.dig
 
-# Final deduplication: an ID that landed in several clusters is collapsed to one
+# Final deduplication of output_table rows per ID. With block-scoped IDs (sql/pidu_input_scoped.sql) every
+# ID is unique, so this is skipped; clusters of the same base ID are merged by +merge_prob_ids (union-find).
+# Do NOT strip the '~<block_key>' suffix before this step: MAX_BY ties would split matched pairs again.
 +dedup_check:
   td>:
     data: "SELECT ${id_col}, COUNT(*) as num_ids FROM ${output_table} GROUP BY 1 ORDER BY 2 DESC LIMIT 1"

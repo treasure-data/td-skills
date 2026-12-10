@@ -1,6 +1,6 @@
 # NBA Engagement Scores — Customer Agent Setup
 
-NBA specifics for `../../shared/customer_agent_pattern.md` (agent name, staging build, install, verify). Template: `<solution_dir>/project_templates/agent_template/`. Agent name: `<project_slug>-agent` (`nba-scores-agent` by default).
+NBA specifics for `../../../ai-signals-skills/shared/customer_agent_pattern.md` (agent name, staging build, install, verify). Template: `<solution_dir>/project_templates/agent_template/`. Agent name: `<project_slug>-agent` (`nba-scores-agent` by default).
 
 ## What the agent does
 
@@ -20,13 +20,13 @@ Only the standard placeholders are used, all in `.md` files:
 
 `references/generate-data.js` and `references/dashboard_template.html` are copied unchanged — their `{{…}}` tokens are filled by the script at run time.
 
-The engagement's `business-context.md` is copied in at every build (`../../shared/customer_agent_pattern.md` Step 2) — drafted from `references/business-context.template.md` in Phase 1; the skeleton itself is never installed. What each score and flag means lives in `references/data-dictionary.md` (Metric Definitions).
+The engagement's `business-context.md` is copied in at every build (`../../../ai-signals-skills/shared/customer_agent_pattern.md` Step 2) — drafted from `references/business-context.template.md` in Phase 1; the skeleton itself is never installed. What each score and flag means lives in `references/data-dictionary.md` (Metric Definitions).
 
 `references/workflow-guide.template.md` and `references/model-setup-walkthrough.template.md` are **guide skeletons**: removed from every build and filled only when the user chose the guides — interim in Phase 4, final in Phase 5 (Guides, below).
 
 ## Agent files
 
-Show this table to the user after every build (`../../shared/customer_agent_pattern.md` Step 6), with only the files the build contains, then a starter prompt.
+Show this table to the user after every build (`../../../ai-signals-skills/shared/customer_agent_pattern.md` Step 6), with only the files the build contains, then a starter prompt.
 
 | File | What it is for | Ask it, for example |
 |---|---|---|
@@ -47,7 +47,7 @@ After installing, from the Work Folder root:
 
 ## Guides (Phase 4 interim, Phase 5 final)
 
-Built only when the user chose them (Phase 3 end question for interim, Phase 5 question for final) — mechanics and the Interim / Final status line in `../../shared/customer_agent_pattern.md` Step 4:
+Built only when the user chose them (Phase 3 end question for interim, Phase 5 question for final) — mechanics and the Interim / Final status line in `../../../ai-signals-skills/shared/customer_agent_pattern.md` Step 4:
 
 | File | Content |
 |---|---|
@@ -64,4 +64,4 @@ Rebuild with the confirmed `business-context.md` (playbook Phase 5 step 3; Step 
 |---|---|
 | `runbook.md` | Copy of `docs/runbook.md` |
 
-Add `runbook.md` to the **Initialization** list in the staging `SKILL.md` as "read only for operations questions"; then ask about the final guides (Guides, above). Add one line under **Critical Rules**: "When `workflow-guide.md` and the run config in `nba_dash_model_metrics` disagree, report the difference — the table reflects what actually ran." Run the placeholder check in `../../shared/customer_agent_pattern.md` Step 2 before installing.
+Add `runbook.md` to the **Initialization** list in the staging `SKILL.md` as "read only for operations questions"; then ask about the final guides (Guides, above). Add one line under **Critical Rules**: "When `workflow-guide.md` and the run config in `nba_dash_model_metrics` disagree, report the difference — the table reflects what actually ran." Run the placeholder check in `../../../ai-signals-skills/shared/customer_agent_pattern.md` Step 2 before installing.

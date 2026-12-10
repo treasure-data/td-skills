@@ -1,46 +1,46 @@
--- Merges duplicate blocks per ID and splits blocks larger than ${max_ids_per_block}
-with merged_blocks as (
+-- Keeps every block membership: an ID stays in each block it was assigned to, so every candidate
+-- pair from blocking shares at least one block and reaches similarity scoring. (Keeping each ID only
+-- in its lowest-rnk block split ~20% of candidate pairs.) An ID can therefore appear in several blocks;
+-- ml_prob_ai_signal.dig scopes IDs to their block before calling pidu (sql/pidu_input_scoped.sql).
+-- Blocks larger than ${max_ids_per_block} are split into sub-blocks of that size (pairs that land in
+-- different sub-blocks of one block are only compared if they also share another block).
+with members as (
     select
         block_key,
         ${id_col},
         ${td.last_results.column_list},
-        rnk,
         row_number() over (
-            partition by ${id_col}
-            order by rnk asc  -- Choose record with lowest original rank
-        ) as row_num
+            partition by block_key, ${id_col}
+            order by rnk asc
+        ) as dup_num
     from ${blocking_table}
 ),
 deduplicated_blocks as (
     select
         block_key,
         ${id_col},
-       ${td.last_results.column_list},
-        rnk as original_rnk
-    from merged_blocks
-    where row_num = 1
+        ${td.last_results.column_list}
+    from members
+    where dup_num = 1
 ),
-block_sizes as (
+sized_blocks as (
     select
         block_key,
-        count(*) as block_size
+        ${id_col},
+        ${td.last_results.column_list},
+        count(*) over (partition by block_key) as block_size,
+        row_number() over (partition by block_key order by ${id_col}) as block_position
     from deduplicated_blocks
-    group by block_key
 ),
 split_large_blocks as (
     select
-        d.block_key,
-        d.${id_col},
-       ${td.last_results.column_list},
-        d.original_rnk,
-        bs.block_size,
         case
-            when bs.block_size <= ${max_ids_per_block} then d.block_key
-            else d.block_key || '_' || cast(ceiling(row_number() over (partition by d.block_key order by d.${id_col}) / ${max_ids_per_block}) as varchar)
+            when block_size <= ${max_ids_per_block} then block_key
+            else block_key || '_' || cast(cast(ceiling(cast(block_position as double) / ${max_ids_per_block}) as bigint) as varchar)
         end as new_block_key,
-        row_number() over (partition by d.block_key order by d.${id_col}) as block_position
-    from deduplicated_blocks d
-    join block_sizes bs on d.block_key = bs.block_key
+        ${id_col},
+        ${td.last_results.column_list}
+    from sized_blocks
 )
 select
     new_block_key as block_key,
@@ -48,4 +48,3 @@ select
     ${td.last_results.column_list},
     rank() over (order by new_block_key) as rnk
 from split_large_blocks
-order by ${id_col}, new_block_key

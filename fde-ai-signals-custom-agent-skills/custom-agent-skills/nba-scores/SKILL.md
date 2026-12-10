@@ -9,7 +9,7 @@ Unions a customer's touchpoint data (web, email, CRM, orders, …), scores every
 
 ## How to Start
 
-Read `../shared/playbook.md` — it defines the entry point (new vs. resume), the phase sequence, the name gates and when to read each shared pattern. Follow that flow. Read each referenced file once per conversation: when this skill is invoked again later in the same conversation, the playbook and any reference files already read are still in context — don't read them again; in a new session, read `project_state.md` to pick up. This file provides the NBA-specific context for each phase.
+Read `../../ai-signals-skills/shared/playbook.md` — it defines the entry point (new vs. resume), the phase sequence, the name gates and when to read each shared pattern. Follow that flow. Read each referenced file once per conversation: when this skill is invoked again later in the same conversation, the playbook and any reference files already read are still in context — don't read them again; in a new session, read `project_state.md` to pick up. This file provides the NBA-specific context for each phase.
 
 **Setup skill vs. project agent:** this skill sets up, changes and rebuilds the solution; it is the same for every project. Once the project's own agent is installed in `.claude/skills/` (`<project_slug>-agent`), questions about its results are answered by that agent. If this skill is invoked with such a question, read the installed agent's `SKILL.md` and answer by its rules (or tell the user to ask the agent in a new chat); if no agent is installed yet, say so and offer the setup.
 
@@ -57,7 +57,7 @@ Use `tdx-skills:tdx-basic`. Do not search by table-name patterns.
 6. **Record** in `project_state.md`: table, profile ID column, event-time column with its evidence (`references/workflow-setup.md` §1 event-time rule), URL/referrer/path columns, UTM coverage, conversion signal, add-to-cart signal, filters needed, first/last event date.
 7. **Business context** — playbook Phase 1 "Business context draft and review": copy `project_templates/agent_template/references/business-context.template.md`, answer what steps 1–6 showed (e.g. channels from UTM values and sources, what counts as a conversion and an add-to-cart, test or internal records seen in the filters, time zone of the event timestamps), review it with the user, continue to Phase 2.
 
-**Solution slug:** `nba-scores` — all engagement files live in `agent_outputs/<project_slug>/` (`nba-scores` by default, `<prefix>-nba-scores` with a project prefix — `../shared/local_outputs.md` Step 2).
+**Solution slug:** `nba-scores` — all engagement files live in `agent_outputs/<project_slug>/` (`nba-scores` by default, `<prefix>-nba-scores` with a project prefix — `../../ai-signals-skills/shared/local_outputs.md` Step 2).
 
 ### Phase 2: Requirements Doc
 
@@ -69,11 +69,11 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 
 ### Phase 3: Minimal Workflow
 
-1. Read `../shared/push_pattern_td_workflows.md` and `references/workflow-setup.md`.
+1. Read `../../ai-signals-skills/shared/push_pattern_td_workflows.md` and `references/workflow-setup.md`.
 2. Copy `project_templates/workflow_template/` to `agent_outputs/<project_slug>/workflow/` and read its `README.md`.
 3. **Name checks** — sink database (default `td_agents`; it must hold no `nba_*` tables from another project) and workflow project (default `nba_eng_prod`; it must not exist yet), both in one command. The first run creates the database if missing (`references/workflow-setup.md` §3).
 4. Edit `workflow/config/input_params.yml` in place from Phase 1 findings, following `references/workflow-setup.md` §1–2 (minimal-push rule for anything not yet answered). Set or remove the failure email and decide on the schedule in `workflow/nba_eng_launch.dig`. Do not review the template's SQL or `.dig` files or validate the config locally — the template is pre-validated.
-5. **Approve, push, run** — `../shared/push_pattern_td_workflows.md` Step 5: show the config and both names, ask once to push, run and validate (Recommended); then push, tell the user the run takes a few minutes, run, monitor.
+5. **Approve, push, run** — `../../ai-signals-skills/shared/push_pattern_td_workflows.md` Step 5: show the config and both names, ask once to push, run and validate (Recommended); then push, tell the user the run takes a few minutes, run, monitor.
 6. Validate with `references/workflow-setup.md` §4. If check 4 shows the paid channels or add-to-cart rule do not match, fix the config and re-run before continuing.
 7. Update `project_state.md` (names, assumed defaults, validation results).
 8. **Hands-on kit question** — playbook Phase 3 step 4: summarize the run, then ask whether to build the agent, dashboard and both guides (Recommended), the agent and dashboard only, or nothing yet. Continue with Phase 4 Part A.
@@ -82,9 +82,9 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 
 **Part A — Hands-on kit** (per the Phase 3 answer, or whenever the user asks):
 
-1. **Agent** `<project_slug>-agent` (asked only if taken) — build and install it: `../shared/customer_agent_pattern.md` Steps 1–3 + `references/agent-setup.md`.
+1. **Agent** `<project_slug>-agent` (asked only if taken) — build and install it: `../../ai-signals-skills/shared/customer_agent_pattern.md` Steps 1–3 + `references/agent-setup.md`.
 2. Generate the dashboard and run the build checks in `references/agent-setup.md`.
-3. If the guides were chosen: fill `workflow-guide.md` and `model-setup-walkthrough.md` as **interim** guides (`../shared/customer_agent_pattern.md` Step 4) and reinstall the agent.
+3. If the guides were chosen: fill `workflow-guide.md` and `model-setup-walkthrough.md` as **interim** guides (`../../ai-signals-skills/shared/customer_agent_pattern.md` Step 4) and reinstall the agent.
 4. Tell the user what was built and that testers can use the agent and dashboard in new chats in this folder; show the **agent files** table from `references/agent-setup.md` and a starter prompt; update `project_state.md`.
 
 **Part B — Customer requirements** (when `requirements.md` comes back; repeat as testing needs):
@@ -101,11 +101,11 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 Only after the user says the model is ready and confirms the move (playbook Phase 4, DEV → PROD).
 
 
-1. **Parent Segment** — `../shared/parent_segment_update.md` for the process; `references/parent_segment.md` for the attributes and example audiences — read it only after the user approves the plan.
-2. **Documentation** — `../shared/customer_docs_pattern.md` + `references/docs-setup.md` → `docs/`.
+1. **Parent Segment** — `../../ai-signals-skills/shared/parent_segment_update.md` for the process; `references/parent_segment.md` for the attributes and example audiences — read it only after the user approves the plan.
+2. **Documentation** — `../../ai-signals-skills/shared/customer_docs_pattern.md` + `references/docs-setup.md` → `docs/`.
 3. **Confirm the business context** — playbook Phase 5 step 3.
-4. **Finalize the agent** — `../shared/customer_agent_pattern.md` Step 5 + `references/agent-setup.md` (Finalize). If Phase 4 Part A was skipped, build the agent first (Steps 1–3).
-5. **Final guides question** — ask whether to update `workflow-guide.md` and `model-setup-walkthrough.md` with the final production setup (Recommended), or create them if they were never built; on yes, `../shared/customer_agent_pattern.md` Step 4 (final) and reinstall.
+4. **Finalize the agent** — `../../ai-signals-skills/shared/customer_agent_pattern.md` Step 5 + `references/agent-setup.md` (Finalize). If Phase 4 Part A was skipped, build the agent first (Steps 1–3).
+5. **Final guides question** — ask whether to update `workflow-guide.md` and `model-setup-walkthrough.md` with the final production setup (Recommended), or create them if they were never built; on yes, `../../ai-signals-skills/shared/customer_agent_pattern.md` Step 4 (final) and reinstall.
 6. Update `project_state.md` → "complete — engagement live".
 
 ---

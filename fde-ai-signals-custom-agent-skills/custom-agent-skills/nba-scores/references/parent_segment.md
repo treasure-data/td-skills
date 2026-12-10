@@ -1,12 +1,12 @@
 ---
 name: nba-scores-parent-segment-update
 description: |
-  NBA Scores Phase 5 Step 1 — specifies WHAT to add to the Parent Segment and WHAT example audiences to create in Audience Studio. Read by the calling agent alongside shared/parent_segment_update.md which handles the HOW.
+  NBA Scores Phase 5 Step 1 — specifies WHAT to add to the Parent Segment and WHAT example audiences to create in Audience Studio. Read by the calling agent alongside ai-signals-skills/shared/parent_segment_update.md which handles the HOW.
 ---
 
 # NBA Engagement Scores — Parent Segment Update Spec
 
-This file is the solution-specific "what" for Phase 5 Step 1. The process (approval gates, push mechanics, section placement rules) is in `../../shared/parent_segment_update.md`. Read both files together before making any changes.
+This file is the solution-specific "what" for Phase 5 Step 1. The process (approval gates, push mechanics, section placement rules) is in `../../../ai-signals-skills/shared/parent_segment_update.md`. Read both files together before making any changes.
 
 ---
 
@@ -73,7 +73,7 @@ Label each `<Channel> Engagement Score`. Exclude the four daypart columns (below
 
 **Folder name:** `NBA Scores Examples`
 
-Confirm this name with the user before creating any segments (per `../../shared/parent_segment_update.md` Step 3a).
+Confirm this name with the user before creating any segments (per `../../../ai-signals-skills/shared/parent_segment_update.md` Step 3a).
 
 ---
 
