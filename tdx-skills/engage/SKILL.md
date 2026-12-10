@@ -210,7 +210,7 @@ Rules for YAML copies:
 Read [In-App Message YAML Reference](references/in-app-message-yaml.md) before creating or editing an in-app message. Use `pull → edit → validate → push --dry-run → approved push` for content changes; `create`/`update` remain available for explicit field-level operations.
 
 1. Discover the exact workspace/message with `list` and `show`, then pull it to YAML and companion files. Keep the pulled message `id`, pinned workspace UUID, and exact `parent_segment` / `personalization` ID-name pairs; these are not `ref:` lookups.
-2. Keep HTML and Beefree JSON synchronized from the same valid design. Do not invent a Beefree design from HTML or push an HTML-only edit with stale JSON. If a matching design/export is unavailable, stop and request it or use the Engage editor.
+2. Keep HTML and Beefree JSON synchronized from the same valid design. Do not invent a Beefree design from HTML or push an HTML-only edit with stale JSON. If a matching design/export is unavailable, stop and request it or use the Engage editor. To locate modules or change a URL in a popup, read [Beefree Popup Structure](references/beefree-popup-structure.md) first.
 3. Run offline `validate` on the YAML file or directory, then `push --dry-run` with an explicit workspace. Draft validation does not prove launch readiness, design fidelity, or server support.
 4. Review the create/update target and diff with the user. Push only within the approved content scope. Push creates a **DRAFT** or updates a **DRAFT/PAUSED** message; it never implicitly launches, pauses, or deletes.
 5. Read back with `show --full --json` or pull to a separate review directory. Verify content, associations, and appearance before reporting success. Appearance may be accepted but ignored by the server; report any round-trip mismatch. Confirm banner/landing-page availability for the workspace instead of assuming support.
@@ -258,3 +258,4 @@ Check available attributes: `tdx ps desc <parent_segment> -o`
 - [Template YAML reference](references/template-yaml.md)
 - [Campaign YAML reference](references/campaign-yaml.md)
 - [In-app message YAML reference](references/in-app-message-yaml.md)
+- [Beefree popup structure](references/beefree-popup-structure.md)
