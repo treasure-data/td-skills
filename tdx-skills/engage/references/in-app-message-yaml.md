@@ -69,7 +69,7 @@ in-app-messages/<safe-workspace>--<workspace-uuid>/
   <safe-message>--<message-uuid>.json  # When Beefree content exists
 ```
 
-`--dir` selects a different destination root. Do not rename companion files without also updating their YAML paths.
+`--dir` selects a different destination root. Re-pulling into the same export directory reuses an existing YAML by message/workspace UUID, even after a display-name change; the filename may keep the old name. Do not add another YAML for the same ID. Ambiguous local identities or conflicting workspace ownership stop the pull. Do not rename companion files without also updating their YAML paths.
 
 Edit only the intended message. Keep **HTML and Beefree JSON synchronized from the same valid design/export**. Never fabricate valid Beefree JSON from HTML, replace the design with `{}`, or keep stale JSON after an HTML-only content edit. If you only have new HTML, request the matching Beefree export or edit/export through the Engage editor before pushing. Metadata-only edits do not require regenerating unchanged content.
 
