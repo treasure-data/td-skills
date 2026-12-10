@@ -6,7 +6,8 @@ Use this reference when reading or editing the `beefree_json_file` and `html_fil
 
 - **Beefree JSON** is the editor design. Its root has `page` and `comments`.
 - **HTML** is the rendered output of the same design.
-- Edit both together or leave both unchanged. A change to one alone makes the editor and the delivered content disagree.
+- For editor-managed popups, edit both together or leave both unchanged. A change to one alone makes the editor and the delivered content disagree.
+- For AI-created or AI-updated popups, HTML is the delivered source. Update HTML only and leave the stored JSON unchanged. Do not open or save such a popup in the visual editor. See **AI-Managed Popups** in the in-app reference.
 - Never create or repair Beefree JSON from HTML. Request a matching editor export instead.
 
 ## JSON Shape
@@ -89,7 +90,7 @@ Use this for a URL change in an existing design. Layout and text changes are not
 
 ## Out of Scope
 
-- Adding, removing, or moving modules, or changing layout, colors, fonts, or copy beyond a single value. Make those changes in the Beefree editor and export both files again.
+- Adding, removing, or moving modules, or changing layout, colors, fonts, or copy beyond a single value. For editor-managed popups, make those changes in the Beefree editor and export both files again. For AI-created or AI-updated popups, see **AI-Managed Popups**.
 - Replacing images. The image `src` is a remote URL. Confirm it is reachable and owned by the team before pushing.
 
 ## Provenance

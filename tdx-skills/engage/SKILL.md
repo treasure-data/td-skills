@@ -22,6 +22,8 @@ For email templates/campaigns, execute validate → fix errors → push `--dry-r
 
 For in-app messages, follow **In-App Message Workflow** below instead of automatically pushing. Approval to edit or push content is not approval to launch or pause. Before either lifecycle action, run its `--dry-run`, explain the exact workspace/message and delivery impact, and obtain explicit user approval. `--yes` only skips the CLI prompt; it is not user approval.
 
+For popups that an AI created or updated, follow **AI-Managed Popups** in the in-app reference. Those popups are updated through HTML only and must not be edited or saved in the visual editor; the rule overrides the synchronized-JSON rule for them.
+
 ## Commands
 
 ```bash
@@ -210,7 +212,7 @@ Rules for YAML copies:
 Read [In-App Message YAML Reference](references/in-app-message-yaml.md) before creating or editing an in-app message. Use `pull → edit → validate → push --dry-run → approved push` for content changes; `create`/`update` remain available for explicit field-level operations.
 
 1. Discover the exact workspace/message with `list` and `show`, then pull it to YAML and companion files. Keep the pulled message `id`, pinned workspace UUID, and exact `parent_segment` / `personalization` ID-name pairs; these are not `ref:` lookups.
-2. Keep HTML and Beefree JSON synchronized from the same valid design. Do not invent a Beefree design from HTML or push an HTML-only edit with stale JSON. If a matching design/export is unavailable, stop and request it or use the Engage editor. To locate modules or change a URL in a popup, read [Beefree Popup Structure](references/beefree-popup-structure.md) first.
+2. For editor-managed content, keep HTML and Beefree JSON synchronized from the same valid design. Do not invent a Beefree design from HTML or push an HTML-only edit of editor-managed content with stale JSON. If a matching design/export is unavailable, stop and request it or use the Engage editor. For AI-created or AI-updated popups, follow **AI-Managed Popups** instead. To locate modules or change a URL in a popup, read [Beefree Popup Structure](references/beefree-popup-structure.md) first.
 3. Run offline `validate` on the YAML file or directory, then `push --dry-run` with an explicit workspace. Draft validation does not prove launch readiness, design fidelity, or server support.
 4. Review the create/update target and diff with the user. Push only within the approved content scope. Push creates a **DRAFT** or updates a **DRAFT/PAUSED** message; it never implicitly launches, pauses, or deletes.
 5. Read back with `show --full --json` or pull to a separate review directory. Verify content, associations, and appearance before reporting success. Appearance may be accepted but ignored by the server; report any round-trip mismatch. Confirm banner/landing-page availability for the workspace instead of assuming support.

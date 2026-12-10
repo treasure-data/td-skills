@@ -71,7 +71,7 @@ in-app-messages/<safe-workspace>--<workspace-uuid>/
 
 `--dir` selects a different destination root. Re-pulling into the same export directory reuses an existing YAML by message/workspace UUID, even after a display-name change; the filename may keep the old name. Do not add another YAML for the same ID. Ambiguous local identities or conflicting workspace ownership stop the pull. Existing definitions without a message ID also stop the pull; keep new, unpushed definitions in a separate directory. Do not rename companion files without also updating their YAML paths.
 
-Edit only the intended message. Keep **HTML and Beefree JSON synchronized from the same valid design/export**. Never fabricate valid Beefree JSON from HTML, replace the design with `{}`, or keep stale JSON after an HTML-only content edit. If you only have new HTML, request the matching Beefree export or edit/export through the Engage editor before pushing. Metadata-only edits do not require regenerating unchanged content.
+Edit only the intended message. For editor-managed content, keep **HTML and Beefree JSON synchronized from the same valid design/export**. Never fabricate valid Beefree JSON from HTML, replace the design with `{}`, or keep stale JSON after an HTML-only edit of editor-managed content. If you only have new HTML for such content, request the matching Beefree export or edit/export through the Engage editor before pushing. For AI-created or AI-updated popups, see **AI-Managed Popups** below. Metadata-only edits do not require regenerating unchanged content.
 
 ```bash
 # Substitute the actual pulled YAML path. Both commands also accept a directory.
@@ -92,6 +92,20 @@ tdx engage in-app-message show "Welcome offer" --workspace "Marketing Team" --fu
 - Target matching uses `id` when provided. Without it, an exact match on trimmed `name` within the workspace updates the existing message; no match creates a DRAFT, and duplicate names are rejected. Inspect the dry-run action — changing the name alone does not guarantee a new resource.
 - Preserve the pulled message `id` and workspace UUID for updates. Cross-workspace push is forbidden. Do not remove IDs or change the workspace to work around a missing/locked target; review the planned operation instead.
 - `appearance` can be accepted but ignored by the server, depending on workspace availability. Compare a subsequent `show` or pull into a separate review directory; warn about any missing/changed appearance and do not claim it was applied. Check the actual content editor/rendering as well as JSON round-trip results.
+
+## AI-Managed Popups
+
+Use this section when an AI creates or updates a popup's HTML. The stored Beefree JSON then no longer describes the delivered design.
+
+- **Mark the description.** Start `description` with this line, then keep any existing text. The field allows 1,000 characters:
+
+  `AIで作成・更新済み。ビジュアルエディターで編集・保存しない`
+
+- **Do not edit or save in the visual editor.** Saving there rebuilds the HTML from the stored Beefree JSON. That overwrites the AI-made HTML and can change the delivered design. If the popup needs a visual-editor change, ask the user first; that is a separate workflow.
+- **Update HTML only.** Change `html_file`, and omit `beefree_json_file` from the YAML. An omitted key is not sent, so the stored JSON remains as it was. Do not set it to `null`, which clears the stored design. Do not write or regenerate Beefree JSON from HTML.
+- **Create with HTML only.** A new popup without JSON opens empty in the visual editor. Create it with `html_file`, the marker, and no `beefree_json_file`.
+- **Verify before reporting.** Run `push --dry-run`; the plan must have no `beefreeJson` entry. After the push, read back with `show --full --json` and confirm the marker and HTML.
+- The LIVE rules still apply. Pause first, update while PAUSED, and relaunch only after separate approval.
 
 ## LIVE Editing and Delivery Approval
 
