@@ -57,11 +57,14 @@ Values above are placeholders. Row `type` is `one-column-empty` or `two-columns-
 | `type` | Descriptor keys | Content |
 |---|---|---|
 | `mailup-bee-newsletter-modules-image` | `image`, `style`, `computedStyle` | `image.src`, `image.href`, `image.alt`, `image.width`, `image.height` |
-| `mailup-bee-newsletter-modules-heading` | `heading`, `style`, `computedStyle` | `heading.text` (plain text), `heading.title` (for example `h1`) |
+| `mailup-bee-newsletter-modules-heading` | `heading`, `style`, `computedStyle` | `heading.text` (plain text or an HTML fragment), `heading.title` (for example `h1`) |
 | `mailup-bee-newsletter-modules-paragraph` | `paragraph`, `style`, `mobileStyle`, `computedStyle` | `paragraph.html` (HTML fragment) |
+| `mailup-bee-newsletter-modules-text` | `text`, `style`, `computedStyle` | `text.html` (HTML fragment); keep its existing style/computedStyle fields |
 | `mailup-bee-newsletter-modules-button` | `button`, `style`, `mobileStyle`, `computedStyle` | `button.label` (HTML fragment), `button.target` |
 
 Observed variants:
+- `heading.text` can contain nested markup such as `<span>` elements; preserve that markup and its attributes rather than treating the value as plain text.
+- Both `paragraph.html` and `text.html` were observed. Use the actual module type and descriptor; do not convert one form into the other. This list describes observed forms, not a complete schema.
 - A button created in the editor carries `button.href`. The sample's button had no `href` key. Check the actual JSON before editing a link.
 - The popup HTML wraps each button in `<a class="bee-popup-button-content" href="…" target="_self">`.
 - Image links live in `image.href`. The sample had an empty value. Confirm how the HTML renders a non-empty link before editing it.
