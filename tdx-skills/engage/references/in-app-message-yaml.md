@@ -103,9 +103,30 @@ Use this section when an AI creates or updates a popup's HTML. The stored Beefre
 
 - **Do not edit or save in the visual editor.** Saving there rebuilds the HTML from the stored Beefree JSON. That overwrites the AI-made HTML and can change the delivered design. If the popup needs a visual-editor change, ask the user first; that is a separate workflow.
 - **Update HTML and keep the stored JSON as the base.** Change `html_file`, and keep `beefree_json_file` in the YAML. Its file must match the stored design, which `pull` exports. Change the JSON only for a deliberate edit that keeps its structure and mirrors the HTML change, such as one link value. Do not write or regenerate Beefree JSON from HTML. Do not set `beefree_json_file` to `null`, which clears the stored design.
-- **Create with HTML only.** A new popup has no stored design, so it opens empty in the visual editor. Create it with `html_file` and the marker, and omit `beefree_json_file`.
+- **Create with HTML and a placeholder JSON.** A new popup has no stored design, and `launch` requires a non-empty Beefree JSON object. Add `beefree_json_file` pointing to the placeholder in **Placeholder JSON** below, and keep the marker.
 - **Verify before reporting.** Compare the local JSON file with the stored design from `show --full --json`. Run `push --dry-run` and check that the `beefreeJson` payload is that same design, apart from any intended edit. After the push, read back with `show --full --json` and confirm the marker, the HTML, and the JSON.
 - The LIVE rules still apply. Pause first, update while PAUSED, and relaunch only after separate approval.
+
+### Placeholder JSON
+
+Use this file only for a new popup that has no stored Beefree JSON. Save it beside the YAML as `placeholder.json`, and set `beefree_json_file: placeholder.json`:
+
+```json
+{
+  "page": {
+    "body": { "container": {}, "content": {}, "type": "mailup-bee-page-properties", "webFonts": [] },
+    "description": "",
+    "rows": [],
+    "template": { "name": "template-base", "type": "basic", "version": "2.0.0" },
+    "title": ""
+  },
+  "comments": {}
+}
+```
+
+- It is a placeholder, not a design. It has no rows, so the visual editor opens an empty page. Never generate it from HTML, and never copy it over a popup that already has a stored design.
+- The HTML must be non-empty. The placeholder does not replace missing HTML.
+- The local readiness check accepts it. The server has not been tested with it in this workflow; read back the DRAFT before relying on it.
 
 ## LIVE Editing and Delivery Approval
 

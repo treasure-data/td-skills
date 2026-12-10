@@ -8,7 +8,7 @@ Use this reference when reading or editing the `beefree_json_file` and `html_fil
 - **HTML** is the rendered output of the same design.
 - For editor-managed popups, edit both together or leave both unchanged. A change to one alone makes the editor and the delivered content disagree.
 - For AI-created or AI-updated popups, HTML is the delivered source. Update HTML and keep the stored JSON as the base. Change the JSON only for a deliberate edit that keeps its structure and mirrors the HTML change, such as one link value. Do not open or save such a popup in the visual editor. See **AI-Managed Popups** in the in-app reference.
-- Never create or repair Beefree JSON from HTML. Request a matching editor export instead.
+- Never create or repair Beefree JSON from HTML. Request a matching editor export instead. The only exception is the empty placeholder in the in-app reference, which is not derived from HTML.
 
 ## JSON Shape
 
