@@ -13,7 +13,7 @@ Read `../shared/playbook.md` — it defines the entry point (new vs. resume), th
 
 **AI Signals model questions:** when the user asks how the CLTV model works, the difference between `bggg` and `flaml`, how the horizon is chosen, how to read the metrics, or wants to change the input or the output tables, read `references/ai-signals-guide.md` first, and end the answer with the public documentation link at its top. It is not needed for the standard setup steps (Phases 1–3) — `references/workflow-setup.md` covers those.
 
-**Exceptions to the standard flow** (`../shared/solution_standard.md` §5): Phase 3 writes the project's transaction SQL (`sql/transactions.sql`) in the workflow copy, besides the config. The reusable dashboard lives in `project_templates/dashboard_template/`, separately from the agent blueprint, and uses a read-only Python collector plus offline HTML renderer instead of `generate-data.js`. Read `references/dashboard-setup.md` when the dashboard is requested; the project agent can also chart results in chat.
+**Exception to the standard flow** (`../shared/solution_standard.md` §5): Phase 3 writes the project's transaction SQL (`sql/transactions.sql`) in the workflow copy, besides the config. The agent and dashboard follow the shared pattern: the agent blueprint includes `references/generate-data.js`, `dashboard_template.html`, `dashboard_template.md` and `visualization-instructions.md`, copied unchanged except for Markdown build placeholders.
 
 **Setup skill vs. project agent:** this skill sets up, changes and rebuilds the solution; it is the same for every project. Once the project's own agent is installed in `.claude/skills/` (`<project_slug>-agent`), questions about its forecast and metrics are answered by that agent. If this skill is invoked with such a question, read the installed agent's `SKILL.md` and answer by its rules (or tell the user to ask the agent in a new chat); if no agent is installed yet, say so and offer the setup.
 
@@ -26,7 +26,7 @@ Read `../shared/playbook.md` — it defines the entry point (new vs. resume), th
 | Phase 1 | DEV | Data exploration — find the purchase table, confirm it, check the history span, repeat buyers and amounts; draft `business-context.md` and review it with the user |
 | Phase 2 | DEV | `requirements.md`, ending with the open business-context questions — then continue without waiting |
 | Phase 3 | DEV | Copy the workflow template, write the purchase SQL and the config from Phase 1, push, train, score, validate; ask which hands-on kit to build |
-| Phase 4 | DEV | Hands-on kit (customer agent, interim guides); apply the customer's requirements in rounds, including a model-type comparison if useful |
+| Phase 4 | DEV | Hands-on kit (customer agent, dashboard, interim guides); apply the customer's requirements in rounds, including a model-type comparison if useful |
 | Phase 5 | PROD — only when you say the forecast is ready | Parent Segment attributes + example audiences, documentation set, finalize the customer agent, offer the final guides |
 
 ---
@@ -83,7 +83,7 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 **Part A — Hands-on kit** (per the Phase 3 answer, or whenever the user asks):
 
 1. **Agent** `<project_slug>-agent` (asked only if taken) — build and install it: `../shared/customer_agent_pattern.md` Steps 1–3 + `references/agent-setup.md`.
-2. **Dashboard** — follow `references/dashboard-setup.md`: copy the reusable tools, configure them from the deployed project, collect aggregate-only outputs and render the offline snapshot. Never publish a dashboard or run a model to refresh it without separate approval.
+2. **Dashboard** — generate it with the command in the installed agent's `SKILL.md` and complete the build checks in `references/agent-setup.md`. The installed `references/generate-data.js` reads aggregate outputs and fills the adjacent HTML template. Never publish a dashboard or run a model to refresh it without separate approval.
 3. If the guides were chosen: fill `workflow-guide.md` and `model-setup-walkthrough.md` as **interim** guides (`../shared/customer_agent_pattern.md` Step 4) and reinstall the agent.
 4. Tell the user what was built and that testers can use the agent in new chats in this folder; show the **agent files** table from `references/agent-setup.md`, the rendered dashboard path and a starter prompt; update `project_state.md`.
 
@@ -95,7 +95,7 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 4. Present the planned changes (purchase SQL, config values, schedules, alert e-mail); wait for approval.
 5. Edit `workflow/sql/transactions.sql` and `workflow/config.yml` (and `cltv_launch.dig` for the schedule or alert e-mail), re-push, re-run, re-validate (`references/workflow-setup.md` §4). Compare with the previous run in `project_state.md`.
 6. Merge the business answers into `business-context.md` (playbook Phase 4 Part B step 4).
-7. Refresh the kit if it exists: rebuild the agent if the horizon, model type, model name or a table name changed (its value-column names depend on them); update the dashboard config and generate a new snapshot (`references/dashboard-setup.md`); refresh the interim guides. Add the round to **Phase 4 iterations** in `project_state.md` and offer another round — not Phase 5 (playbook Phase 4, DEV → PROD).
+7. Refresh the kit if it exists: rebuild the agent if the horizon, model type, model name or a table/column name changed (its column names and dashboard command depend on them); regenerate the dashboard using a new output path to preserve earlier snapshots; refresh the interim guides. Add the round to **Phase 4 iterations** in `project_state.md` and offer another round — not Phase 5 (playbook Phase 4, DEV → PROD).
 
 ### Phase 5: Parent Segment, Documentation, Final Agent
 
@@ -126,7 +126,7 @@ Only after the user says the forecast is ready and confirms the move (playbook P
 | Solution slug / short name | `cltv` / `CLTV` (e.g. `Loyalty CLTV`) |
 | Workflow template | `project_templates/workflow_template/` → `agent_outputs/<project_slug>/workflow/` |
 | Agent template | `project_templates/agent_template/` → `.claude/skills/<agent-name>/` |
-| Dashboard template | `project_templates/dashboard_template/` → `agent_outputs/<project_slug>/dashboard_tool/`; build instructions in `references/dashboard-setup.md` |
+| Dashboard | Agent `references/dashboard_template.html` + `generate-data.js`; build guide in `references/dashboard_template.md`; output `agent_outputs/<project_slug>/dashboards/cltv_summary_dashboard.html` |
 | Workflow project / entry point | `cltv_ais` / `cltv_launch.dig` (transactions → train → predict); `train.dig` and `predict.dig` run alone |
 | Config / project code | `config.yml` / `sql/transactions.sql` (rewritten per project) |
 | Model | AI Signals `cltv_train` / `cltv_predict`, `bggg` (default) or `flaml` |
