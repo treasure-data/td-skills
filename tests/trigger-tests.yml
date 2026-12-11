@@ -309,8 +309,14 @@ tests:
   - prompt: "Start an NBA engagement scores project"
     expected: fde-nba-scores
 
-  - prompt: "Set up rule-based engagement scores and engagement flags for our customers"
+  - prompt: "Set up aggregate engagement scores and engagement flags for our customers"
     expected: fde-nba-scores
+
+  - prompt: "Build percentile engagement scores from each profile's activity counts"
+    expected: fde-nba-scores
+
+  - prompt: "Recommend the next best campaign for each customer"
+    expected: fde-nba-ai-signal
 
   - prompt: "Set up next best action for the best time and channel to contact each customer"
     expected: fde-nba-ai-signal

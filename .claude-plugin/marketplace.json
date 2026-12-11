@@ -216,7 +216,7 @@
     },
     {
       "name": "fde-ai-signals-custom-agent-skills",
-      "description": "Treasure AI FDE setup skills. AI Signals models on your Treasure Data account with project agents: RFM customer segmentation, Next Best Product recommendations, Multi-Touch Attribution, Next Best Action with AI Signals contextual bandits, customer lifetime value (CLTV), propensity scoring (binary classification for churn, lead scoring, conversion or response), and probabilistic ID unification. Custom AI agents: an audience and segment-analysis agent for any CDP parent segment, and a custom HTML dashboard (new, or converted from a .dash export, HTML file or screenshot) with its own dashboard agent, and rule-based Next Best Action engagement scores (best time, channel and campaign per customer).",
+      "description": "Treasure AI FDE setup skills. AI Signals models on your Treasure Data account with project agents: RFM customer segmentation, Next Best Product recommendations, Multi-Touch Attribution, Next Best Action with AI Signals contextual bandits, customer lifetime value (CLTV), propensity scoring (binary classification for churn, lead scoring, conversion or response), and probabilistic ID unification. Custom AI agents: an audience and segment-analysis agent for any CDP parent segment, and a custom HTML dashboard (new, or converted from a .dash export, HTML file or screenshot) with its own dashboard agent, and aggregate engagement scores and flags from customer activity (no model).",
       "source": "./",
       "strict": false,
       "skills": [

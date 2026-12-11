@@ -126,7 +126,7 @@ Setup skills for Treasure AI Studio, maintained by the Treasure AI FDE Team. Eac
 - **[fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv](./fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv)** (`fde-cltv`) - Customer lifetime value with the AI Signals CLTV model (`bggg` or `flaml`): predicted spend per repeat customer, value percentiles and churn probability, with a project agent and dashboard
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent)** (`fde-custom-audience-agent`) - A customer-specific audience and segment-analysis agent on any parent segment, evaluated with ten test prompts
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder)** (`fde-custom-dashboard-builder`) - A custom HTML dashboard on TD data (new, or from a `.dash` export, HTML file or screenshot) with its own dashboard agent
-- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores](./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores)** (`fde-nba-scores`) - Rule-based Next Best Action engagement scores (no model): best time, channel and campaign per customer, engagement flags
+- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores](./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores)** (`fde-nba-scores`) - Aggregate engagement scores (no model): percentile, quartile or min-max scores from per-profile activity counts, plus engagement flags
 
 ### Treasure AI Voice Skills
 
@@ -167,7 +167,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    - `studio-skills` - Treasure Studio skills: workspace management, skill creation, React dashboards, scheduled tasks, and web search
    - `treasure-work-skills` - Treasure Work skills (same set as `studio-skills`, but updated for the renamed `mcp__work__*` MCP namespace)
    - `creative-skills` - Multi-channel ad ideation, brand compliance, and brand onboarding
-   - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA AI Signal, CLTV, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder, NBA engagement scores)
+   - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA AI Signal, CLTV, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder, aggregate engagement scores)
    - `template-skill` - Template for creating new skills
 
 3. **Or install directly:**

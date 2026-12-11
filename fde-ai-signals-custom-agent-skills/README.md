@@ -13,7 +13,7 @@ Setup skills for Treasure AI Studio, maintained by the Treasure AI (TAI) FDE Tea
 | | `fde-cltv` | Customer lifetime value — predicted spend of each repeat customer over the next months, value percentiles and churn probability | `cltv-agent` |
 | `custom-agent-skills/` | `fde-custom-audience-agent` | An audience and segment-analysis agent on any parent segment, evaluated with ten test prompts | `audience-agent` |
 | | `fde-custom-dashboard-builder` | A custom HTML dashboard (new, or from a `.dash` export, HTML file or screenshot) | `<project>-dashboard` |
-| | `fde-nba-scores` | Rule-based Next Best Action engagement scores — best time, channel and campaign per customer, engagement flags | `nba-scores-agent` |
+| | `fde-nba-scores` | Aggregate engagement scores — percentile, quartile or min-max scores from per-profile activity counts, plus engagement flags (no model) | `nba-scores-agent` |
 
 ```
 /plugin install fde-ai-signals-custom-agent-skills@td-skills
