@@ -1,0 +1,58 @@
+timezone: UTC
+
+# ###################### SCHEDULE PARAMS ##################################
+# Uncomment to retrain and rescore together on one cadence, e.g. monthly:
+# schedule:
+#   monthly>: 1,02:00:00
+
+####################### ERROR EMAIL NOTIFICATION ##########################
+# _error:
+#  mail>: body.txt
+#  subject: CLTV Workflow failed - Project Name
+#  to: ['your-team@example.com']
+
+_export:
+  !include : 'config.yml'
+  td:
+    database: ${sink_database}
+    engine: presto
+
+# Create only the configured sink database; never write to the source database.
++create_sink_database:
+  td_ddl>:
+  create_databases: ["${sink_database}"]
+
+# 1. Build ${transactions_table} from the source with sql/transactions.sql
++build_transactions:
+  td>: sql/transactions.sql
+  create_table: ${transactions_table}
+
+# 2. Guard: the table is not empty
++check_transactions:
+  td>:
+  query: |
+    SELECT COUNT(*) AS n,
+           COUNT(DISTINCT "${user_column}") AS customers,
+           DATE_DIFF('month', MIN(CAST("${timestamp_column}" AS TIMESTAMP)), MAX(CAST("${timestamp_column}" AS TIMESTAMP))) AS span_months
+    FROM ${transactions_table}
+  store_last_results: true
+
++assert_transactions:
+  if>: ${td.last_results.n == 0}
+  _do:
+    fail>: "Transactions table ${transactions_table} is empty: check sql/transactions.sql and source_table"
+
+# 3. Guard: the horizon fits the history (hard limits from the model guide:
+#    bggg needs prediction_period < span; flaml needs prediction_period <= span / 2)
++assert_horizon:
+  if>: ${(model_type == 'bggg' && prediction_period >= td.last_results.span_months) || (model_type == 'flaml' && prediction_period * 2 > td.last_results.span_months)}
+  _do:
+    fail>: "prediction_period ${prediction_period} does not fit ${td.last_results.span_months} months of history for model_type ${model_type}"
+
+# 4. Fit, evaluate on the holdout and register the model (train.dig)
++train:
+  call>: train.dig
+
+# 5. Score every customer with the registered model (predict.dig)
++predict:
+  call>: predict.dig

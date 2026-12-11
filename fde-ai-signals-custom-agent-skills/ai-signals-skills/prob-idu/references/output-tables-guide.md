@@ -7,10 +7,11 @@ All tables are in `sink_database`. Column meaning for the agent: `agent_template
 | Table | One row per | Use |
 |---|---|---|
 | `dedupe_<output_table>` | ID in a cluster of 2+ IDs | **The result.** `cluster_col_name` (`prob_id`) groups the IDs of one person; `avg_cluster_similarity` is the cluster's match confidence. Join to the customer table on `id_col`. IDs without a match are not in it |
-| `output_table` | ID per block cluster, before the final merge | Raw AI Signals output; read it only when debugging |
-| `blocking_table` | Block member | Candidate pairs from MinHash; debugging recall |
+| `output_table` | Scoped ID (`<id>~<block_key>`) — an ID can appear in several rows, one per block | Raw AI Signals output; read it only when debugging |
+| `blocking_table` | Block member (an ID appears once per block it belongs to) | Candidate pairs from MinHash; debugging recall |
+| `<blocking_table>_pidu` | Block member, with the block-scoped ID | Exactly what was sent to pidu; debugging the AI Signals call |
 
-`output_table`, `dedupe_<output_table>`, `input_table` and `blocking_table` are replaced each run.
+`output_table`, `dedupe_<output_table>`, `input_table`, `blocking_table` and `<blocking_table>_pidu` are replaced each run.
 
 ## 2. Stats tables
 
@@ -18,7 +19,7 @@ Appended every run and stamped with `session_id`. The latest session is `prob_se
 
 | Table | Contents |
 |---|---|
-| `prob_model_table_params` | The run's parameters (`hashes`, `keygroups`, thresholds, `dedupe_col_params`) and counts: `raw_record_cnt`, `num_profiles_block_table`, `num_blocks`, `num_final_clusters`, `deduped_ids`, `estimated_savings`, `run_duration_mins` |
+| `prob_model_table_params` | The run's parameters (`hashes`, `keygroups`, thresholds, `dedupe_col_params`) and counts: `raw_record_cnt`, `num_profiles_block_table`, `num_blocks`, `num_final_clusters`, `deduped_ids`, `estimated_savings`, `run_duration_mins`. `num_final_clusters` and `deduped_ids` are counted on `dedupe_<output_table>` (clusters of 2+ IDs) — not comparable with runs made before the block-scoped-ID change, which counted `output_table` |
 | `prob_uni_config_stats_table` | Quality of `dedupe_<output_table>`: `unification_compression_ratio`, similarity statistics, share of records per similarity band, `cluster_purity_pct`, `overall_quality_rating`, `precision_rating`, `composite_efficiency_score` |
 | `prob_final_cluster_histogram` | Blocks and clusters by size (`num_records_per_block`, `block_cnt`, `num_records_per_cluster`, `cluster_cnt`) |
 | `prob_session_global_filter` | `session_id`, `session_rnk`, `event_time` |

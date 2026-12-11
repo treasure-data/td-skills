@@ -1,0 +1,40 @@
+sink_database: td_agents
+
+#####################################################################
+############################ ML BATCH API ###########################
+#####################################################################
+# Region endpoint for the ML batch API (the account's site, `tdx status`):
+#   US: https://ml-batch-api.treasuredata.com
+#   (JP / EU / AP endpoints: see README.md, Configuration)
+ml_batch_api_endpoint: https://ml-batch-api.treasuredata.com
+
+#####################################################################
+############################ INPUT ##################################
+#####################################################################
+# sql/transactions.sql reads source_table and writes ${sink_database}.${transactions_table}:
+# one row per positive purchase, with the three columns below. The model reads that table.
+source_table: example_db.orders
+transactions_table: cltv_transactions
+user_column: user_id
+amount_column: amount
+timestamp_column: timestamp
+
+#####################################################################
+############################ MODEL ##################################
+#####################################################################
+# model_name is unique per TD account: retraining under the same name replaces that model.
+model_name: cltv_bggg_6m
+model_type: bggg                # bggg (probabilistic, includes churn) | flaml (AutoML, no churn)
+prediction_period: 6            # forecast horizon in months; fixed at training time
+min_transactions: 3             # service/model repeat-purchase eligibility parameter (floor 3); validate actual scoring coverage
+
+# flaml only — ignored by bggg
+optimization_goal: ranking      # ranking (Gini) | value (RMSE)
+time_budget: 60                 # seconds of AutoML search
+
+#####################################################################
+############################ OUTPUT #################################
+#####################################################################
+# Both are replaced on every run (the workflow drops them before the API writes).
+train_output_table: cltv_metrics      # holdout metrics of the latest training run
+pred_output_table: cltv_predictions   # one row per scored customer: the Parent Segment table

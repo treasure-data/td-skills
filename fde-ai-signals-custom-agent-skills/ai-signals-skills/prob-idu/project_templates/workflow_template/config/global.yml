@@ -42,7 +42,7 @@ ngram_len: 2                          # character n-gram size
 #   US: https://ml-batch-api.treasuredata.com
 #   (use the matching endpoint for JP / EU / AP accounts -- see README)
 ml_batch_endpoint: https://ml-batch-api.treasuredata.com
-ml_batch_version: experimental
+ml_batch_version: stable                         # always the stable pidu version
 
 block_key_col: block_key                         # blocking-key column of blocking_table
 cluster_col_name: prob_id                        # cluster ID column written to output_table

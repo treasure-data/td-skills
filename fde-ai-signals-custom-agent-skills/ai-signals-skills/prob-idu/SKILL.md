@@ -67,7 +67,7 @@ Tell the user its path in one line (playbook Phase 2 step 5) and continue to Pha
 
 1. Read `../shared/push_pattern_td_workflows.md`, `references/workflow-setup.md` and `references/dataprep-guide.md`.
 2. Copy `project_templates/workflow_template/` to `agent_outputs/<project_slug>/workflow/` and read its `README.md` and `sql/README.md`.
-3. **Name checks** — sink database (default `td_agents`; it must hold no `prob_*` tables — they have fixed names; if taken, use `prob_idu_<project_prefix>`) and workflow project (default `prob_idu_ais`; it must not exist yet), both in one command. The first run creates the database if missing.
+3. **Name checks** — sink database (default `td_agents`; it must hold no `prob_*` tables — they have fixed names; if taken, use `prob_idu_<project_prefix>`) and workflow project (default `prob_idu_ais`; it must not exist yet), both in one command. The first run creates the database if missing (`+create_sink_database` in the launch workflow).
 4. **Write the input query** — rewrite `workflow/sql/input_table.sql` from the Phase 1 findings, following `references/dataprep-guide.md` (output contract in `workflow/sql/README.md`). This is the one template file you write; do not review the other `.dig` files.
 5. **Edit `workflow/config/global.yml`** in place: `sink_database`, `source_database`, `source_table`, `id_col`, `dedupe_columns` and `ml_batch_endpoint` for the account's region; template values for blocking and clustering (`references/workflow-setup.md` §2). Leave the schedule and failure email in `workflow/ml_prob_unification_launch.dig` commented unless the user asks for them. Do not validate the config locally — the template is pre-validated.
 6. **Approve, push, run** — `../shared/push_pattern_td_workflows.md` Step 5: show the config, the input query and both names, ask once to push, run and validate (Recommended); then push, tell the user the run takes minutes to hours depending on the ID count, run `ml_prob_unification_launch`, monitor. No secret setup: the AI Signals API key is provided by the AI Signals architecture — never ask the user to set `td.apikey`.
@@ -108,9 +108,9 @@ Only after the user says the unification is ready and confirms the move (playboo
 ## How It Works
 
 1. **Input table** — `sql/input_table.sql` builds one row per canonical ID with the dedupe columns.
-2. **Blocking** — the dedupe columns are cleaned by type and hashed into character n-grams; MinHash (`hashes`, `keygroups`) puts IDs with enough overlap (`jaccard_similarity_threshold`) into the same block, so only IDs in a block are compared.
-3. **Clustering** — the workflow sends the blocking table to the AI Signals ml-batch-api (`pidu`): per-column similarity (email, phone, `fuzzy` / `jarowinkler` string), combined with the column weights; pairs above `cluster_threshold` form clusters; NULLs are soft-imputed when `fill_missing`.
-4. **Dedup and merge** — an ID in several clusters keeps its largest; clusters that share an ID are merged into `dedupe_<output_table>` (2+ IDs only) with `avg_cluster_similarity`.
+2. **Blocking** — the dedupe columns are cleaned by type and hashed into character n-grams; MinHash (`hashes`, `keygroups`) puts IDs with enough overlap (`jaccard_similarity_threshold`) into the same block, so only IDs in a block are compared. An ID keeps every block it is assigned to, so no candidate pair is split across blocks.
+3. **Clustering** — the workflow sends the blocking table with block-scoped IDs (`<id>~<block_key>`, `<blocking_table>_pidu` built by `sql/pidu_input_scoped.sql`; pidu needs a unique ID per row) to the AI Signals ml-batch-api (`pidu`): per-column similarity (email, phone, `fuzzy` / `jarowinkler` string), combined with the column weights; pairs above `cluster_threshold` form clusters; NULLs are soft-imputed when `fill_missing`.
+4. **Dedup and merge** — clusters that share a base ID (the part before `~`) are merged (union-find) into `dedupe_<output_table>` (2+ IDs only) with `avg_cluster_similarity`.
 5. **Explain** — the customer agent reads the stats tables and the clusters.
 
 API parameters, tuning and troubleshooting: `references/ai-signals-guide.md`. Table columns and quality indicators: `references/output-tables-guide.md`.
@@ -125,7 +125,8 @@ API parameters, tuning and troubleshooting: `references/ai-signals-guide.md`. Ta
 - **Entry point:** `ml_prob_unification_launch.dig`
 - **Config file:** `config/global.yml`
 - **Project code:** `sql/input_table.sql` — rewritten for every project
-- **Model:** AI Signals `pidu` solution only (`ml_batch_version` in the config)
+- **pidu input:** `sql/pidu_input_scoped.sql` → `<blocking_table>_pidu` (block-scoped IDs; do not edit unless using the composite-ID option)
+- **Model:** AI Signals `pidu` solution only (`ml_batch_version: stable` in the config — always the stable version)
 - **Key outputs:** `dedupe_<output_table>` (default `dedupe_prob_idu_clusters`, Parent Segment attributes); `prob_model_table_params`, `prob_uni_config_stats_table`, `prob_final_cluster_histogram`, `prob_session_global_filter` (fixed names)
 - **Agent name:** `<project_slug>-agent` — `prob-idu-agent` by default
 - **Secrets:** none to set — `${secret:td.apikey}` in `ml_prob_ai_signal.dig` is provided by the AI Signals architecture
