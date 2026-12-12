@@ -1,0 +1,39 @@
+<!-- Generic RT welcome email for the Litecard flow. Replace BRAND / colours / copy. Values come from the journey's Engage
+     activation "profile" keys (Liquid: profile.KEY in double braces). added_at = activation time in MILLISECONDS: divide by 1000,
+     then add the timezone offset in seconds (JST = 32400, UTC = 0) before the date filter. Keep Liquid inside td cells
+     (grapesjs hoists Liquid between rows). added_at also keeps every send unique (Engage 24 h identical-content dedupe).
+     Never put Liquid braces in comments: Engage parses them and rejects the template. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f2f2;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:600px; background-color:#ffffff;">
+        <tr>
+          <td align="left" style="background-color:#000000; padding:22px 32px; font-family:Arial, Helvetica, sans-serif; font-size:22px; font-weight:bold; color:#ffffff;">
+            BRAND MEMBERS
+          </td>
+        </tr>
+        <tr>
+          <td align="left" style="padding:32px 32px 8px 32px; font-family:Arial, Helvetica, sans-serif; font-size:22px; line-height:32px; font-weight:bold; color:#000000;">
+            Welcome, {{ profile.full_name | default: "member" }}
+          </td>
+        </tr>
+        <tr>
+          <td align="left" style="padding:8px 32px 24px 32px; font-family:Arial, Helvetica, sans-serif; font-size:15px; line-height:24px; color:#333333;">
+            Thanks for adding your membership card to your wallet. Show it at checkout to collect your rewards.
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:0 32px 24px 32px; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:#555555;">
+            Tier <strong style="color:#000000;">{{ profile.membership_tier | default: "-" }}</strong> &nbsp;|&nbsp; Member no. <strong style="color:#000000;">{{ profile.member_id | default: "-" }}</strong>
+          </td>
+        </tr>
+        <tr>
+          <td align="left" style="background-color:#f7f7f7; padding:16px 32px; font-family:Arial, Helvetica, sans-serif; font-size:11px; line-height:18px; color:#888888;">
+            Added to wallet: {{ profile.added_at | divided_by: 1000 | plus: 0 | date: "%Y-%m-%d %H:%M" }} (UTC)<br>
+            You receive this email because you added your BRAND membership card to your wallet.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
