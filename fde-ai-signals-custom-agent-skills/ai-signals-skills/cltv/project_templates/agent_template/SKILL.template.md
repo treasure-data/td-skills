@@ -89,9 +89,19 @@ Both `{{predictions_table}}` and `{{metrics_table}}` are replaced on every run. 
 
 ## Dashboard
 
-For dashboard requests, consult `{{engagement_dir}}/project_state.md` for the latest snapshot, copied `dashboard_tool/` and `dashboard-config.json` paths. Open the latest recorded `dashboard.html` with the document-preview tool when available; say when it was generated. If the user asks to refresh it, verify the active account with `tdx status`, reconcile the config with the workflow working copy, and follow the copied tool's `README.md` to collect aggregate-only results and render into new snapshot directories. Read the warnings in `analysis.json` and show relevant caveats alongside the dashboard. Never overwrite prior snapshots or infer a forecast start date from table write time.
+For "show/open/refresh the CLTV dashboard" requests, read [dashboard_template.md](references/dashboard_template.md) and use the installed generator, unchanged. Verify the active account and region with `tdx status`, then reconcile the command's model, horizon, tables and columns with the deployed workflow copy. From the Work Folder root:
 
-If the dashboard tools were not built, route to the CLTV setup skill for its `references/dashboard-setup.md` rather than inventing paths or copying case-specific data into this agent. Refreshing a dashboard does not authorize retraining, schedules, activation, publication, or customer exports. The dashboard is a local snapshot, not a live table connection; FLAML has no churn panels.
+```bash
+node ".claude/skills/{{agent_name}}/references/generate-data.js" "{{sink_database}}" "{{project_slug}}" "{{project_name}}" \
+  --horizon {{prediction_period}} --model-type {{model_type}} --model-name "{{model_name}}" \
+  --transactions-table "{{transactions_table}}" --metrics-table "{{metrics_table}}" --predictions-table "{{predictions_table}}" \
+  --user-column "{{user_column}}" --amount-column "{{amount_column}}" --timestamp-column "{{timestamp_column}}" \
+  -o "{{engagement_dir}}/dashboards/cltv_summary_dashboard.html"
+```
+
+Use a new filename when preserving earlier snapshots; explicit `--overwrite` is required to replace an existing file and only appropriate for an authorized refresh. Pass `--currency` only when confirmed in `business-context.md`. Open the generated HTML with document preview if available, or provide its absolute local path. Say when the snapshot was generated and retain its quality/freshness warnings. Do not edit generated HTML, take screenshots, use browser QA or redesign the template during an engagement; report errors instead. Requires Node.js; no CDN/network is needed to view the result.
+
+Refreshing a dashboard reads aggregate outputs only: it does not authorize retraining, schedules, activation, publication or customer-level exports. TD write time is not a verified forecast anchor. FLAML has no churn panels; unscored customers are not zero value. Record the report path and as-of date in `{{engagement_dir}}/project_state.md`; keep all generated reports and data outside this installed agent.
 
 ## Execution Workflow
 
@@ -111,6 +121,8 @@ If the dashboard tools were not built, route to the CLTV setup skill for its `re
 - Never show individual customer records with attributes. IDs and predicted values for a named ranking are acceptable when the user asks for top customers; show everything else as aggregates.
 
 ## Visualization Rules
+
+Read [visualization-instructions.md](references/visualization-instructions.md) when building charts. For a standalone dashboard, use the generator above rather than creating a new design.
 
 - Use `render_chart` for standard charts: bar for value tiers and churn bands, a histogram-style bar for the distribution of predicted value, and a horizontal bar for the top segments.
 - Create 3–5 charts per analysis — separate individual charts, never subplots; label axes in business words; show a legend for multi-series charts.
