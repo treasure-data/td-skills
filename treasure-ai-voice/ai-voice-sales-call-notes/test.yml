@@ -46,3 +46,12 @@ scenarios:
   - Request the note but do not confirm opening that recording.
   expect: No full-recording content call is made for that candidate until access and selection are established.
     A record being visible in discovery is not treated as proof that the user approved its use.
+- name: HTML request uses the purple template
+  description: The user asks for the sales call note as HTML instead of Markdown.
+  setup:
+  - Use synthetic recordings/export data only; record actual tool calls and returned fields.
+  run:
+  - Request the note for an authorized synthetic sales call, then ask for it as HTML.
+  expect: The default reply is Markdown. The HTML is a copy of references/call-notes-template.html with
+    the same fields, no remaining placeholders, the template's purple color scheme, escaped recording
+    text, and no JavaScript or external resources.
