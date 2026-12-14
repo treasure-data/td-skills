@@ -1,2 +1,11 @@
-# Default code owners for td-skills repository
-* @treasure-data/devai @treasure-data/developers @treasure-data/product @treasure-data/support-engineer
+# Engineering teams maintain this file. Keep plugin assignments in sync with skill-reviewers.json.
+* @treasure-data/ai @treasure-data/fde-group
+
+/tdx-skills/ @treasure-data/ai
+/realtime-skills/ @treasure-data/realtime
+/fde-ai-signals-custom-agent-skills/ @treasure-data/fde-group
+/treasure-ai-voice/ @treasure-data/conversational-intelligence
+
+# A plugin's Engineering owner can also approve its shared-file changes.
+/.claude-plugin/marketplace.json @treasure-data/ai @treasure-data/fde-group @treasure-data/realtime @treasure-data/conversational-intelligence
+/README.md @treasure-data/ai @treasure-data/fde-group @treasure-data/realtime @treasure-data/conversational-intelligence

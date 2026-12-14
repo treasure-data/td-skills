@@ -1,0 +1,71 @@
+name: Skill review routing
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: skill-review-routing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      # Run code from the trusted base. Fetch the head only to read its Git objects.
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve review requests
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          if [[ "$(git rev-parse FETCH_HEAD)" == "$HEAD_SHA" ]]; then
+            ruby .github/scripts/skill-pr.rb route HEAD "$HEAD_SHA" > "$RUNNER_TEMP/skill-reviewers.json"
+          fi
+      - name: Request reviews
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const file = `${process.env.RUNNER_TEMP}/skill-reviewers.json`;
+            if (!fs.existsSync(file)) return;
+
+            const desired = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const event = context.payload.pull_request;
+            const pr = { ...context.repo, pull_number: event.number };
+            const { data: current } = await github.rest.pulls.get(pr);
+            if (current.head.sha !== event.head.sha || current.base.ref !== event.base.ref ||
+                current.draft || current.state !== 'open') return;
+
+            const pending = await github.rest.pulls.listRequestedReviewers(pr);
+            const pendingTeams = new Set(pending.data.teams.map(team => team.slug));
+            const team_reviewers = desired.team_reviewers.filter(team => !pendingTeams.has(team));
+            const alreadyReviewed = new Set(pending.data.users.map(user => user.login.toLowerCase()));
+            if (desired.reviewers.length) {
+              const submitted = await github.paginate(github.rest.pulls.listReviews, pr);
+              for (const review of submitted) {
+                if (review.user && review.commit_id === event.head.sha &&
+                    review.state !== 'PENDING' && review.state !== 'DISMISSED') {
+                  alreadyReviewed.add(review.user.login.toLowerCase());
+                }
+              }
+            }
+
+            const author = current.user.login.toLowerCase();
+            const reviewers = desired.reviewers.filter(login =>
+              login.toLowerCase() !== author && !alreadyReviewed.has(login.toLowerCase())
+            );
+            if (team_reviewers.length || reviewers.length) {
+              await github.rest.pulls.requestReviewers({ ...pr, team_reviewers, reviewers });
+            }
