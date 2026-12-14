@@ -19,8 +19,8 @@ def git(*args)
   output
 end
 
-def marketplace_at(revision)
-  metadata = JSON.parse(git("show", "#{revision}:#{MARKETPLACE}"))
+def parse_marketplace(manifest)
+  metadata = manifest.dup
   entries = metadata.delete("plugins")
   abort "Marketplace plugins must be an array" unless entries.is_a?(Array)
   plugins = entries.to_h do |entry|
@@ -49,6 +49,14 @@ def route(paths, plugin_names, changed_entries, shared_metadata_changed)
     "team_reviewers" => selected.uniq.sort,
     "reviewers" => affected.flat_map { |plugin| product.fetch(plugin, []) }.uniq.sort
   }
+end
+
+def route_changes(paths, base_manifest, head_manifest)
+  base_metadata, base_plugins = parse_marketplace(base_manifest)
+  head_metadata, head_plugins = parse_marketplace(head_manifest)
+  plugin_names = base_plugins.keys | head_plugins.keys
+  changed_entries = plugin_names.select { |name| base_plugins[name] != head_plugins[name] }
+  [route(paths, plugin_names, changed_entries, base_metadata != head_metadata), head_plugins]
 end
 
 def validate_skill(revision, path)
@@ -101,19 +109,19 @@ def validate_marketplace(plugins, head_files)
 end
 
 mode, base, head = ARGV
-abort "Usage: skill-pr.rb route|validate BASE_SHA HEAD_SHA" unless %w[route validate].include?(mode) && base && head
-merge_base = git("merge-base", base, head).strip
-paths = git("diff", "--name-only", "--no-renames", "-z", merge_base, head, "--").split("\0")
-base_metadata, base_plugins = marketplace_at(merge_base)
-head_metadata, head_plugins = marketplace_at(head)
-plugin_names = base_plugins.keys | head_plugins.keys
-changed_entries = plugin_names.select { |name| base_plugins[name] != head_plugins[name] }
-routing = route(paths, plugin_names, changed_entries, base_metadata != head_metadata)
-
 if mode == "route"
+  input = JSON.parse($stdin.read)
+  routing, = route_changes(input.fetch("paths"), input.fetch("base_marketplace"), input.fetch("head_marketplace"))
   puts JSON.generate(routing)
   exit
 end
+
+abort "Usage: skill-pr.rb validate BASE_SHA HEAD_SHA" unless mode == "validate" && base && head
+merge_base = git("merge-base", base, head).strip
+paths = git("diff", "--name-only", "--no-renames", "-z", merge_base, head, "--").split("\0")
+base_manifest = JSON.parse(git("show", "#{merge_base}:#{MARKETPLACE}"))
+head_manifest = JSON.parse(git("show", "#{head}:#{MARKETPLACE}"))
+routing, head_plugins = route_changes(paths, base_manifest, head_manifest)
 
 skill_paths = paths.select { |path| File.basename(path) == "SKILL.md" }
 if paths.include?(MARKETPLACE) || !skill_paths.empty? || !routing.fetch("changed_plugins").empty?
