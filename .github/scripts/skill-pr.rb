@@ -1,3 +1,4 @@
+require "date"
 require "json"
 require "open3"
 require "pathname"
@@ -66,7 +67,7 @@ def validate_skill(revision, path)
   ending = lines.index { |line| line.chomp == "---" }
   return "#{path}: unclosed YAML front matter" unless ending
 
-  data = YAML.safe_load(lines.take(ending).join)
+  data = YAML.safe_load(lines.take(ending).join, permitted_classes: [Date])
   fields = %w[name description]
   valid = data.is_a?(Hash) && fields.all? { |key| data[key].is_a?(String) && !data[key].strip.empty? }
   "#{path}: YAML front matter must have a name and description" unless valid

@@ -6,6 +6,6 @@
 /fde-ai-signals-custom-agent-skills/ @treasure-data/fde-group
 /treasure-ai-voice/ @treasure-data/conversational-intelligence
 
-# A plugin's Engineering owner can also approve its shared-file changes.
-/.claude-plugin/marketplace.json @treasure-data/ai @treasure-data/fde-group @treasure-data/realtime @treasure-data/conversational-intelligence
-/README.md @treasure-data/ai @treasure-data/fde-group @treasure-data/realtime @treasure-data/conversational-intelligence
+# The review routing workflow handles these shared files by the affected plugin.
+/.claude-plugin/marketplace.json
+/README.md
