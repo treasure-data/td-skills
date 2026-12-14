@@ -14,6 +14,11 @@ find "$REPO_ROOT" -name "SKILL.md" -type f | while read -r file; do
     continue
   fi
 
+  # Skip Cursor plugin copies of tdx skills (they duplicate tdx-skills/ names)
+  if [[ "$file" == */cursor-plugins/* ]]; then
+    continue
+  fi
+
   # Extract name and description from YAML frontmatter
   name=""
   description=""
