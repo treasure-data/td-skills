@@ -60,6 +60,8 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 
 ### TDX CLI Skills
 
+The upstream source for these skills is [`plugins/tdx-skills/skills/` in `treasure-data/tdx`](https://github.com/treasure-data/tdx/tree/main/plugins/tdx-skills/skills) (Treasure Data GitHub access required). Make skill changes upstream first. AI Studio receives the Marketplace copy through this repository's `main` branch.
+
 - **[tdx-skills/tdx-basic](./tdx-skills/tdx-basic)** - Core [tdx](https://tdx.treasuredata.com) CLI operations for managing TD from command line: databases, tables, queries, and context management
 - **[tdx-skills/ai-decision](./tdx-skills/ai-decision)** - Classify and score text, images, or query result rows with structured questions using `tdx ai decision`
 - **[tdx-skills/parent-segment](./tdx-skills/parent-segment)** - Manage CDP parent segments with YAML-based configuration for master tables, attributes, and behaviors
