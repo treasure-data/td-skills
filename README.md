@@ -128,6 +128,13 @@ Setup skills for Treasure AI Studio, maintained by the Treasure AI FDE Team. Eac
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder)** (`fde-custom-dashboard-builder`) - A custom HTML dashboard on TD data (new, or from a `.dash` export, HTML file or screenshot) with its own dashboard agent
 - **[fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores](./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores)** (`fde-nba-scores`) - Aggregate engagement scores (no model): percentile, quartile or min-max scores from per-profile activity counts, plus engagement flags
 
+### Monitoring Skills
+
+Monitor your Treasure AI account's operational health — job health, CDP activity, workflow health, Insights usage — by deploying and querying pre-built monitoring workflow projects. See [monitoring-skills](./monitoring-skills).
+
+- **[monitoring-skills/setup-monitoring-workflows](./monitoring-skills/setup-monitoring-workflows)** - Deploys any combination of the four monitoring workflow projects (`basic_monitoring`, `cdp_monitoring`, `workflow_monitoring`, `insights_monitoring`) via `tdx`
+- **[monitoring-skills/analyze-monitoring-data](./monitoring-skills/analyze-monitoring-data)** - Queries a deployed project's data and answers in a dashboard or a quick reply, from natural language
+
 ### Treasure AI Voice Skills
 
 Skills for Treasure AI Voice recordings. The connector skills read recordings through the Treasure AI Voice connector. The CDP skills read the tables that AI Voice exports to Treasure Data CDP. See [treasure-ai-voice](./treasure-ai-voice).
@@ -168,6 +175,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    - `treasure-work-skills` - Treasure Work skills (same set as `studio-skills`, but updated for the renamed `mcp__work__*` MCP namespace)
    - `creative-skills` - Multi-channel ad ideation, brand compliance, and brand onboarding
    - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA AI Signal, CLTV, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder, aggregate engagement scores)
+   - `monitoring-skills` - Deploy monitoring workflow projects and build dashboards from the ingested data
    - `template-skill` - Template for creating new skills
 
 3. **Or install directly:**
@@ -182,6 +190,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    /plugin install treasure-work-skills@td-skills
    /plugin install creative-skills@td-skills
    /plugin install fde-ai-signals-custom-agent-skills@td-skills
+   /plugin install monitoring-skills@td-skills
    ```
 
 ### Invoking Skills
