@@ -1,23 +1,6 @@
 ---
 name: fde-agent-channels-skill
-description: >-
-  Design, explain, configure, and troubleshoot Treasure AI Studio
-  (TAIS) Agent Channels for integrating external applications,
-  AI platforms, and conversational interfaces with Treasure AI.
-  Covers headless architecture, SDK Apps, MCP Endpoints
-  (OAuth and static token), Slack bots, authentication,
-  permissions, chat lifecycle, and end-to-end implementation.
-  Trigger on: Agent Channels, headless AI, TAIS integration,
-  external AI clients, MCP server, MCP endpoint, SDK App,
-  Agent Gateway, embedding Treasure AI, custom chat applications,
-  connecting ChatGPT, Microsoft Copilot, Claude, or Slack to
-  Treasure AI, and invoking Studio Actions from external systems.
-  Use even when the user does not explicitly mention Agent Channels
-  but wants an external application to interact with Treasure AI,
-  retrieve information, perform operations, or receive agent responses.
-  Excludes standalone agent creation, prompt engineering, CDP
-  activations, and native Treasure Data workflow management unless
-  they are part of an external Agent Channels integration.
+description: "Design, explain, configure, and troubleshoot Treasure AI Studio (TAIS) Agent Channels for integrating external applications, AI platforms, and conversational interfaces with Treasure AI. Covers headless architecture, SDK Apps, MCP Endpoints (OAuth and static token), Slack bots, authentication, permissions, chat lifecycle, and end-to-end implementation. Trigger on: Agent Channels, headless, TAIS integration, external AI clients, MCP server, MCP endpoint, SDK App, Agent Gateway, embedding Treasure AI, custom chat applications, connecting ChatGPT, Microsoft Copilot, Claude, or Slack to Treasure AI, and invoking Studio Actions from external systems. Use even when the user does not explicitly mention Agent Channels but wants an external application to interact with Treasure AI, retrieve information, perform operations, or receive agent responses. Excludes standalone agent creation, prompt engineering, CDP activations, and native Treasure Data workflow management unless they are part of an external Agent Channels integration."
 ---
 
 # Treasure AI Studio Agent Channels
