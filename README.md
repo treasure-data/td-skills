@@ -60,7 +60,9 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 
 ### TDX CLI Skills
 
-The upstream source for these skills is [`plugins/tdx-skills/skills/` in `treasure-data/tdx`](https://github.com/treasure-data/tdx/tree/main/plugins/tdx-skills/skills) (Treasure Data GitHub access required). Make skill changes upstream first. AI Studio receives the Marketplace copy through this repository's `main` branch.
+This repository distributes the Marketplace copy of `tdx-skills`. The upstream source is [`plugins/tdx-skills/skills/` in `treasure-data/tdx`](https://github.com/treasure-data/tdx/tree/main/plugins/tdx-skills/skills) (Treasure Data GitHub access required).
+
+If you have upstream access, make changes there first, then update the copy here. Otherwise, you can propose changes by opening a pull request in this repository.
 
 - **[tdx-skills/tdx-basic](./tdx-skills/tdx-basic)** - Core [tdx](https://tdx.treasuredata.com) CLI operations for managing TD from command line: databases, tables, queries, and context management
 - **[tdx-skills/ai-decision](./tdx-skills/ai-decision)** - Classify and score text, images, or query result rows with structured questions using `tdx ai decision`
@@ -276,28 +278,11 @@ To add a new TD-specific skill:
 
 5. Run `./tests/run-tests.sh` to verify your skill triggers correctly
 
-## Release Channels
+## Releasing Skills
 
-Skills are published through two release channels:
+**Treat a merge to `main` as a release.** Treasure AI Studio and Treasure Work can pick up changes from `main` when they refresh the Marketplace. No tag or separate Stable promotion is required.
 
-| Channel | Source | Consumer |
-|---------|--------|----------|
-| **next** | Prerelease tags on `main` (`vYYYY.M.patch`) | Early testing |
-| **stable** | Promoted GitHub releases | tdx, Treasure Studio |
-
-### Workflow
-
-1. **Tag a prerelease** — maintainer runs `./scripts/release.sh` on `main`, which tags and pushes. A GitHub Action auto-creates a prerelease.
-2. **Promote to stable** — maintainer runs `./scripts/release.sh promote`, which creates a PR targeting the `release` branch (an orphan branch containing only `.stable-version`).
-3. **Approve and merge** — an engineer reviews and merges the PR. A GitHub Action removes the prerelease flag, making it the latest stable release.
-
-```bash
-./scripts/release.sh            # Tag a next prerelease
-./scripts/release.sh promote    # Create PR to promote next -> stable
-./scripts/release.sh status     # Show channel info
-```
-
-Only maintainers listed in `.github/maintainers.yml` can run these commands.
+In your pull request, describe how you tested the skill and what you observed. An engineer reviews the change and merges it after the required checks pass.
 
 ## Testing
 
