@@ -1,6 +1,6 @@
 ---
 name: activation
-description: Configures CDP activations for exporting segment/journey audiences to external destinations. Covers connection discovery, activation YAML structure, schedule options (daily/weekly/monthly/cron), column selection with masking, multi-table behavior data export (join up to 4 behavior tables via `behaviors:`), and notifications. Use when setting up destination exports for segments, configuring journey activation steps, or setting up schedules and column mappings. Always run `tdx connection list` and `tdx connection schema` first.
+description: Configures CDP activations for exporting segment/journey audiences to external destinations. Covers connection discovery, activation YAML structure, schedule options (daily/weekly/monthly/cron), column selection with masking, multi-table behavior data export (join up to 4 behavior tables via `behaviors:`), and notifications. Use when setting up destination exports for segments, configuring journey activation steps, or setting up schedules and column mappings. Also creates and updates batch segment activations using existing batch activation templates. Discover templates with `tdx ps activation-template list/show`; run connection discovery before explicit connector overrides.
 owner: tomohiro.ogoke@treasure.ai
 tier: 1
 classification: product
@@ -16,7 +16,26 @@ known-limitations: |
 
 # tdx Activation - CDP Activation Configuration
 
-## Discovery Commands (MUST run first)
+## Batch Segment Activations from Templates
+
+Use the existing template the user requests, under the exact parent segment. Discover its numeric ID and inspect it before writing:
+
+```bash
+tdx ps activation-template list "Parent Segment" --pattern "Weekly*" --json
+tdx ps activation-template show <template_id> "Parent Segment" --json
+```
+
+Narrow a truncated list before choosing. Stop on access errors, a parent mismatch, or an unsupported command; do not switch profiles, substitute templates, or fall back to `tdx api`. Only Batch templates can be used in batch segments, not Batch Journey templates.
+
+```yaml
+activations:
+  - name: Weekly Partner Export
+    activation_template_id: "12345"   # numeric ID from list
+```
+
+On a TDX version supporting template-backed push, omitted fields inherit the template's connection, connector settings, columns (including String Builder expressions), schedule, notifications, and Activation Actions settings. Add only the unlocked overrides the user requests. Run `tdx sg push --dry-run` first; the Audience API enforces field locks on push. Do not change a template or remove its association to work around a rejection. Keep String Builder text private (`show --show-text` reveals it).
+
+## Discovery Commands (for explicit connection/configuration overrides)
 
 ```bash
 tdx connection list                    # List available connections (name + type)
@@ -26,7 +45,7 @@ tdx connection settings <type>         # Show connection-level credential fields
 tdx connection types                   # List all connector types
 ```
 
-**CRITICAL**: Always run `tdx connection list` before writing activations. Do NOT guess connection names or connector_config fields.
+Run `tdx connection list` and `tdx connection schema` before explicitly setting or overriding a connection or connector settings. Do not guess them or ask the user to re-enter settings already supplied by a template.
 
 ## Segment Activations
 
