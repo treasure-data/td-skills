@@ -12,7 +12,7 @@ What `sql/input_table.sql` must produce and how to prepare the identifier data. 
 
 | Column | Rule |
 |---|---|
-| `id_col` | One row per canonical ID, never NULL |
+| `id_col` | One row per canonical ID, never NULL, never contains `~` (the workflow fails at `+fail_on_bad_ids`) |
 | One column per `dedupe_columns` entry | Same name as the entry, raw values; `time`, `unified_contact_id` and `td_client_id` are ignored by blocking |
 | Other columns | Optional; carried to `output_table` and merged per cluster in `dedupe_<output_table>` |
 
@@ -33,6 +33,7 @@ Pick columns that identify a person across systems. A column with few distinct v
 - Exclude test, internal and bot accounts in the `WHERE` clause.
 - Normalize before the table, where the rule is business-specific (country phone prefixes, plus-addressing in emails, company suffixes in names). The blocking SQL only applies the generic cleaning above.
 - Columns above ~50% NULL: drop them, or set `fill_missing: False`.
+- Email typos (an inserted or deleted letter in the local part) shift every position-based email n-gram and usually fail blocking at `jaccard_similarity_threshold` ≥ 0.85. If these matter, lower the threshold (e.g. 0.5–0.7) and watch blocking volume.
 
 ## 5. Size and run time
 

@@ -14,11 +14,11 @@ SELECT session_id FROM prob_session_global_filter WHERE session_rnk = 1
 ## Result tables
 
 ### `{{output_table}}` — clusters from the AI Signals run
-One row per input ID after the final dedup. An ID that landed in several clusters keeps the largest one.
+One row per block membership: the ID is scoped to its block (`<id>~<block_key>`), so an ID can appear in several rows. Raw AI Signals output — use `dedupe_{{output_table}}` for results.
 
 | Column | Meaning |
 |---|---|
-| `{{id_col}}` | The deterministic canonical ID |
+| `{{id_col}}` | The scoped ID `<id>~<block_key>`; the part before `~` is the deterministic canonical ID |
 | `{{cluster_col_name}}` | Cluster ID shared by IDs judged to be the same person. Singletons also get an ID |
 | `avg_cluster_similarity` | Average similarity (0–1) of the ID to the other members of its cluster |
 | other columns | Attributes carried from the input table (the dedupe columns and any others) |
@@ -46,9 +46,12 @@ Only IDs in a cluster of **2 or more** distinct base IDs (the ID before any `~` 
 | `annual_marketing_spend_per_user`, `daily_…`, `weely_…` (sic) | Spend inputs for the savings estimate |
 | `raw_record_cnt` | Rows in the input table |
 | `blocking_table_cnt`, `num_profiles_block_table`, `num_blocks` | Rows, distinct IDs and blocks in the blocking table |
-| `final_cluster_table_cnt`, `num_final_clusters` | Rows and distinct cluster IDs in `{{output_table}}` |
-| `deduped_ids` | Rows − distinct clusters: IDs that collapse into another |
+| `final_cluster_table_cnt` | Rows in `{{output_table}}` (scoped rows, not IDs) |
+| `num_final_clusters` | Distinct clusters in `dedupe_{{output_table}}` (2+ IDs only) |
+| `deduped_ids` | Distinct IDs − distinct clusters in `dedupe_{{output_table}}`: IDs that collapse into another |
 | `estimated_savings` | `deduped_ids` × annual spend per user — a planning estimate |
+
+`num_final_clusters`, `deduped_ids` and `estimated_savings` are not comparable with runs made before the block-scoped-ID workflow change (they were counted on `{{output_table}}` and overstated).
 
 ### `prob_uni_config_stats_table` — match quality (computed on `dedupe_{{output_table}}`)
 | Column | Meaning |
@@ -84,7 +87,8 @@ Block and cluster sides are full-outer-joined on equal size, so either pair can 
 | Table | Contents |
 |---|---|
 | `<input_table>` | One row per `{{id_col}}` plus the dedupe columns, built by `sql/input_table.sql` (replaced each run) |
-| `<blocking_table>` | `block_key`, the ID and its carried columns — IDs the MinHash step put in the same block (replaced each run) |
+| `<blocking_table>` | `block_key`, the ID and its carried columns — IDs the MinHash step put in the same block; an ID appears once per block (replaced each run) |
+| `<blocking_table>_pidu` | The same rows with the block-scoped ID `<id>~<block_key>` — what was sent to AI Signals (replaced each run) |
 | `prob_hash_table` | Per-ID cleaned values and n-gram hashes of the dedupe columns (replaced each run) |
 | `prob_dedupe_blocking_schema` | One row per dedupe column: its cleaning and hashing SQL and weight (replaced each run) |
 
@@ -106,5 +110,6 @@ SELECT {{cluster_col_name}}, COUNT(*) AS ids, MIN(avg_cluster_similarity) AS min
 FROM dedupe_{{output_table}} GROUP BY 1 ORDER BY 2 DESC LIMIT 20
 
 -- how many input IDs were matched
-SELECT (SELECT COUNT(*) FROM dedupe_{{output_table}}) AS matched, (SELECT COUNT(*) FROM {{output_table}}) AS clustered
+SELECT (SELECT COUNT(DISTINCT {{id_col}}) FROM dedupe_{{output_table}}) AS matched,
+       (SELECT COUNT(DISTINCT SPLIT_PART({{id_col}}, '~', 1)) FROM {{output_table}}) AS clustered
 ```

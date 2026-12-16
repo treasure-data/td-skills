@@ -3,6 +3,17 @@ _export:
   td:
     database: ${sink_database}
 
+# merge_blocks.sql keeps every block membership, so an ID can repeat across blocks; pidu needs a
+# unique ID per row -> build a block-scoped copy of the blocking table (<id>~<block_key>) and send that to pidu.
++get_scoped_columns:
+  td>:
+    data: "SELECT array_join(array_agg(column_name), ', ') as column_list FROM prob_dedupe_blocking_schema WHERE column_name IS NOT NULL"
+  store_last_results: true
+
++build_pidu_input:
+  td>: sql/pidu_input_scoped.sql
+  create_table: ${blocking_table}_pidu
+
 # The solution always appends, so drop the output table before submitting --
 # otherwise a re-run lands a second copy of every row on top of the last one.
 +drop_output:
@@ -10,18 +21,18 @@ _export:
   drop_tables: ["${output_table}"]
 
 # Calls the AI Signals ml-batch-api "pidu" solution directly with the http>
-# operator (no Python step). The solution reads blocking_table and writes
+# operator (no Python step). The solution reads <blocking_table>_pidu and writes
 # output_table; every argument comes from config/global.yml.
 +cluster:
   http>: ${ml_batch_endpoint}/v1/runs/
   method: POST
   headers:
-    - authorization: "TD1 ${secret:td.apikey}"
+    - authorization: "${secret:td.apikey}"
     - X-TD-ML-SESSION-ID: ${session_id}
     - X-TD-ML-ATTEMPT-ID: ${attempt_id}
   content_format: json
   content:
-    input_table: "${sink_database}.${blocking_table}"
+    input_table: "${sink_database}.${blocking_table}_pidu"
     output_table: "${sink_database}.${output_table}"
     solution_name: "pidu"
     version: ${ml_batch_version}
@@ -42,4 +53,4 @@ _export:
   http>: ${ml_batch_endpoint}/v1/runs/${JSON.parse(http.last_content)['id']}/status
   method: GET
   headers:
-    - authorization: "TD1 ${secret:td.apikey}"
+    - authorization: "${secret:td.apikey}"
