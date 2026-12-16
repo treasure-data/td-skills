@@ -18,7 +18,10 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
-      # For pull_request_target, github.sha is the trusted base commit.
+      # pull_request_target can write to PRs even when they come from forks.
+      # Run only the routing code from the trusted base commit (github.sha).
+      # Treat PR paths and marketplace.json as untrusted data. Never check out
+      # or execute code from the PR in this job.
       - uses: actions/checkout@v6
         with:
           ref: ${{ github.sha }}
