@@ -241,6 +241,15 @@
         "./treasure-ai-voice/ai-voice-sales-call-notes",
         "./treasure-ai-voice/ai-voice-talk-analysis"
       ]
+    },
+    {
+      "name": "fde-agent-channels-skills",
+      "description": "Plan, configure and troubleshoot Treasure AI Studio Agent Channels for external applications and AI clients. Covers SDK Apps, MCP endpoints, Slack bots, permissions and end-to-end integration testing.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./fde-agent-channels-skills"
+      ]
     }
   ]
 }
