@@ -42,7 +42,25 @@
 # --- After designing the segments ---
 #   1. Show the segment design to the client and get confirmation
 #   2. Once confirmed, write the segments: section to the journey file
-#   3. Immediately move to Step 2 — do NOT ask "shall we proceed?"
+#   3. Count who matches the Stage 1 entry_criteria segment (once, not every segment).
+#      `tdx sg sql --path` accepts only segment files, so copy that segment's rule
+#      into a temporary file next to the journey file:
+#        type: segment
+#        name: tmp-entry-check
+#        rule: <the entry segment's rule>
+#      Then count it and delete the temporary file:
+#        SQL=$(tdx sg sql --path tmp-entry-check.yml 2>/dev/null)
+#        printf 'select count(*) as n from (\n%s\n)' "$SQL" | tdx query -
+#        rm tmp-entry-check.yml
+#      Tell the client the number, even when they asked for few confirmations.
+#      If it is 0, do not explain it away with a guess (such as "demo data").
+#      First read the generated SQL: every time window in the rule must appear in it
+#      (behavior timeWindow becomes `"timestamp" between ...`). A missing window
+#      means it was dropped; rewrite that condition as `type: Behavior` (see the
+#      segment skill). Then tell the client what you found and ask whether 0 is
+#      expected (for example, the audience has not arrived yet). Do not block on 0.
+#      If the count fails (for example, no query permission), say so and continue.
+#   4. Immediately move to Step 2 — do NOT ask "shall we proceed?"
 #
 # ---
 #
