@@ -4,14 +4,12 @@ Nine skills for already-recorded Treasure AI Voice conversations and the AI Voic
 
 ## Install
 
-After this plugin is released:
-
 ```
 /plugin marketplace add https://github.com/treasure-data/td-skills
 /plugin install treasure-ai-voice@td-skills
 ```
 
-Studio and `tdx` consume the stable release channel. A merge to `main` does not itself make the new skills available there; repository maintainers create and promote a release.
+Treasure AI Studio picks up changes from `main` when it refreshes the Marketplace.
 
 ## Skills and access paths
 
