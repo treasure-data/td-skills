@@ -1,3 +1,0 @@
-# Python caches are local build artifacts, not solution templates.
-__pycache__/
-*.py[cod]

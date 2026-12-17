@@ -7,10 +7,10 @@
 -- config.yml (user_column, amount_column, timestamp_column); keep those aliases.
 -- Amounts must be positive. Store UTC purchase times as date-time strings:
 -- Treasure Data tables cannot persist a native Trino TIMESTAMP column.
-select
-  cast(customer_id as varchar)            as "${user_column}",
-  cast(order_amount as double)            as "${amount_column}",
-  td_time_format(time, 'yyyy-MM-dd HH:mm:ss', 'UTC') as "${timestamp_column}"
-from ${source_table}
-where customer_id is not null
-  and order_amount > 0
+SELECT
+  CAST(customer_id AS VARCHAR)            AS "${user_column}",
+  CAST(order_amount AS DOUBLE)            AS "${amount_column}",
+  td_time_format(time, 'yyyy-MM-dd HH:mm:ss', 'UTC') AS "${timestamp_column}"
+FROM ${source_table}
+WHERE customer_id IS NOT NULL
+  AND order_amount > 0

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "skills": {
+    "journey": {
+      "kind": "copy",
+      "fingerprint": "27d988dac362911adc7588f6139d684d2f29b3a1c606b26d3a5bb65011e6606f"
+    },
+    "parent-segment-analysis": {
+      "kind": "copy",
+      "fingerprint": "d24fd5849bf5003f01c5ba7aec3ffaa205745beb21e03b8b5ca8b84b672ff275"
+    },
+    "segment": {
+      "kind": "copy",
+      "fingerprint": "9040eddfd039b3eb1b6d982e48dc1ac452fec5e0df3e9088dc19ebc45503e108"
+    },
+    "tdx-basic": {
+      "kind": "copy",
+      "fingerprint": "f79643f3290e5835d82425e1c10e7b422fea6393707cd1532f15ec3926383ed4"
+    },
+    "validate-journey": {
+      "kind": "copy",
+      "fingerprint": "0c22ce66527b508270ac0c10636fc9e4a9826b163172aab23736af51bdc89199"
+    },
+    "validate-segment": {
+      "kind": "copy",
+      "fingerprint": "a41a896451eb14c2430b04a465d004f45aeddb1b7b9ad7ab0f799bfd9b70959e"
+    },
+    "workflow": {
+      "kind": "copy",
+      "fingerprint": "b1adcbce6d7af02c7419a26f857ce9dc85c040508b9a72d92946967c735d3c86"
+    }
+  }
+}

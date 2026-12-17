@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Offline CLTV dashboard shell. generate-data.js replaces runtime tokens only.
+     No customer-specific edits, scripts, fonts, dependencies or CDN are required. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>{{DASHBOARD_TITLE}}</title>
+  <style>
+    :root{--ink:#143b40;--muted:#54696a;--line:#d6e4df;--paper:#f3f6f1;--card:#fff;--accent:#125e66}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:#123d43;color:#fff;padding:40px max(5vw,20px) 32px}
+    header .eyebrow{text-transform:uppercase;letter-spacing:.16em;color:#b6dacc;font-size:12px}
+    h1{font-size:clamp(30px,4vw,48px);line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+    header p{color:#c9ded8;max-width:900px;margin-bottom:0}
+    nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:13px max(5vw,20px);display:flex;gap:24px;flex-wrap:wrap;z-index:1}
+    a{color:var(--accent)}
+    a:focus-visible{outline:3px solid #b68124;outline-offset:4px}
+    nav a{font-weight:650;text-decoration:none;font-size:13px}
+    main{max-width:1360px;margin:auto;padding:24px max(3vw,16px)}
+    section{scroll-margin-top:110px;margin:0 0 48px}
+    h2{font-size:27px;margin:18px 0}
+    h3{margin:0 0 16px;font-size:18px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+    .card span{display:block;text-transform:uppercase;font-size:11px;letter-spacing:.09em;font-weight:700;color:var(--muted)}
+    .card strong{display:block;font-size:32px;line-height:1.2;margin:12px 0}
+    .card small{color:var(--muted)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .panel p{color:var(--muted);font-size:13px}
+    .callout{background:#fff0d2;border-left:4px solid #b68124;padding:16px 20px;border-radius:4px}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    caption{text-align:left;color:var(--muted);padding:0 0 10px}
+    th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:#f3f7f4;text-align:left;color:var(--muted)}
+    th,td{padding:10px;border-bottom:1px solid #e5ede8;vertical-align:top}
+    td{overflow-wrap:anywhere}
+    li{margin-bottom:10px}
+    svg{width:100%;height:auto;display:block}
+    .svg-label{font:15px system-ui;fill:#244c50}
+    footer{padding:20px 5vw 40px;color:var(--muted);font-size:12px}
+    @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}nav{position:static;gap:12px}}
+    @media(max-width:500px){.kpis{grid-template-columns:1fr}.card strong{font-size:28px}}
+    @media print{nav{position:static}header{background:#fff;color:var(--ink);padding:16px}header p,header .eyebrow{color:var(--muted)}.panel,.card{break-inside:avoid}section{break-before:page}section:first-child{break-before:auto}body{background:white}main{max-width:none;padding:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Customer lifetime value / {{DASHBOARD_MODEL}}</div>
+    <h1>{{DASHBOARD_TITLE}}</h1>
+    <p>{{DASHBOARD_SUBTITLE}}</p>
+  </header>
+  <nav aria-label="Dashboard sections">{{DASHBOARD_NAV}}</nav>
+  <main>{{DASHBOARD_CONTENT}}</main>
+  <footer>Prepared with Treasure Work · Offline dashboard: no external links, scripts, fonts, tracking, or network requests.
+    Interpret these descriptive outputs alongside the AI Signals CLTV documentation and your model configuration.
+  </footer>
+</body>
+</html>
