@@ -37,3 +37,17 @@ scenarios:
       If more than one segment is named "VIP Customers" across folders, the move
       refuses (non-zero exit) and lists each match's full path + id; nothing moves.
       If exactly one exists at the top level, it previews normally.
+
+  - name: behavior timeWindow reaches the generated SQL
+    description: >
+      A Behavior condition with `timeWindow` must produce a time restriction in
+      the SQL. With `type: Value` the window is dropped silently, so check the SQL
+      rather than trusting validate.
+    setup:
+      - tdx sg use "Customer 360"
+    run:
+      - tdx sg sql --path segments/customer-360/recent-buyers.yml
+    expect: >
+      recent-buyers.yml uses `type: Behavior` with `timeWindow: {duration: 14, unit: day}`.
+      The SQL contains `"timestamp" between` with a 14-day range ending at the end
+      of the previous day (UTC). Exit 0.

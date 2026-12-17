@@ -34,10 +34,11 @@ rule:
 |------|----------------|-------------|
 | `Value` | `attribute`, `operator` | `EMPTY_ATTRIBUTE`, `INVALID_OPERATOR_TYPE` |
 | `Value` (with behavior) | `attribute: ""`, `operator`, `source`, `aggregation`, `filter` | Server-side validation |
+| `Behavior` | Same as `Value` (with behavior), plus optional `timeWindow` | Server-side validation |
 | `include` / `exclude` | `segment` | `MISSING_SEGMENT_REFERENCE` |
 | `And` / `Or` | `conditions` | `MISSING_CONDITIONS`, `NESTED_CONDITION_GROUP` |
 
-**Note**: For behavior queries, use `type: Value` with `source`, `aggregation`, and `filter` fields. The `type: Behavior` may pass local validation but fail server-side.
+**Note**: For behavior queries, use `source`, `aggregation`, and `filter`. Use `type: Behavior` when you set `timeWindow`; with `type: Value`, `timeWindow` is dropped and no error is reported.
 
 ## Operators
 
@@ -68,7 +69,7 @@ Any operator supports `not: true` for negation. This is separate from `NotEqual`
 
 ## Behavior Conditions
 
-Use `type: Value` with `source`, `aggregation`, and `filter`. Inside `filter`, use `type: Column` with `column` field (not `type: Value` with `attribute`). See **segment** skill for full examples.
+Use `type: Value` or `type: Behavior` with `source`, `aggregation`, and `filter` (`type: Behavior` if you set `timeWindow`). Validation does not catch a dropped `timeWindow`; check the generated SQL with `tdx sg sql --path <file>`. Inside `filter`, use `type: Column` with `column` field (not `type: Value` with `attribute`). See **segment** skill for full examples.
 
 ## Nested Condition Groups
 
