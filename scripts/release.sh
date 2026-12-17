@@ -83,10 +83,14 @@ cmd_default() {
 }
 
 cmd_status() {
-  git fetch origin main --tags
-  echo "main: $(git rev-parse --short origin/main)"
+  local refs main
+  refs=$(git ls-remote --refs --sort=-version:refname origin refs/heads/main 'refs/tags/v*')
+  main=$(awk '$2 == "refs/heads/main" { print $1 }' <<< "$refs")
+  [[ -n "$main" ]] || die "Cannot find main on origin"
+
+  echo "main: ${main:0:7}"
   echo "Latest tags:"
-  git tag -l 'v*' --sort=-v:refname | sed -n '1,5p'
+  awk 'sub("^refs/tags/", "", $2) { print $2; if (++n == 5) exit }' <<< "$refs"
 }
 
 # --- Main ---
