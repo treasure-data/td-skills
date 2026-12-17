@@ -1,0 +1,72 @@
+timezone: UTC
+
+# ###################### SCHEDULE PARAMS ##################################
+# Runs on its own when started as cltv_ais.predict. Score on the cadence of your
+# campaigns (weekly for fast-moving retail, monthly or quarterly for slower categories).
+# schedule:
+#   weekly>: Mon,06:00:00
+
+####################### ERROR EMAIL NOTIFICATION ##########################
+# _error:
+#  mail>: body.txt
+#  subject: CLTV Scoring failed - Project Name
+#  to: ['your-team@example.com']
+
+_export:
+  !include : 'config.yml'
+  td:
+    database: ${sink_database}
+    engine: presto
+
+# 1. Drop the previous predictions so the table holds one row per customer from this run
++reset_predictions:
+  td>:
+  query: DROP TABLE IF EXISTS ${pred_output_table}
+
+# 2. Score every customer with the registered model; the horizon is inherited from training
++predict_cltv:
+  http>: ${ml_batch_api_endpoint}/v1/runs
+  method: POST
+  headers:
+    - authorization: ${secret:td.apikey}
+    - X-TD-ML-SESSION-ID: ${session_id}
+    - X-TD-ML-ATTEMPT-ID: ${attempt_id}
+  store_content: true
+  content:
+    input_table: ${sink_database}.${transactions_table}
+    output_table: ${sink_database}.${pred_output_table}
+    solution_name: cltv_predict
+    solution_arguments:
+      model_name: ${model_name}
+      model_type: ${model_type}
+      user_column: ${user_column}
+      amount_column: ${amount_column}
+      timestamp_column: ${timestamp_column}
+
+# 3. Wait for completion (408 while RUNNING, 200 when finished)
++wait_for_prediction:
+  _retry:
+    limit: 20
+    interval: 60
+    interval_type: constant
+  http>: ${ml_batch_api_endpoint}/v1/runs/${JSON.parse(http.last_content)['id']}/status
+  method: GET
+  headers:
+    - authorization: ${secret:td.apikey}
+  store_content: true
+
++assert_prediction_succeeded:
+  if>: ${['FAILED','ERROR','CANCELLED','CANCELED'].indexOf(JSON.parse(http.last_content).status) >= 0 || JSON.parse(http.last_content).error_messages.length > 0}
+  _do:
+    fail>: "Prediction run failed: ${http.last_content}"
+
+# 4. Guard: the predictions table is not empty
++check_predictions:
+  td>:
+  query: SELECT COUNT(*) AS n FROM ${pred_output_table}
+  store_last_results: true
+
++assert_predictions:
+  if>: ${td.last_results.n == 0}
+  _do:
+    fail>: "No predictions were written to ${pred_output_table}"

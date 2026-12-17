@@ -23,7 +23,7 @@ ORDER BY p.run_date
 ## 2. Pick the best run, then the next step
 
 1. **Guard rails** — a run is eligible only if `poor_precision_pct` ≤ 10, `overall_quality_rating` is not `Poor`, and `max_cluster_size` is at most the largest group a person can plausibly have (from `business-context.md`; 50 if unstated).
-2. **Best run** — among eligible runs, the highest `deduped_ids` (the recall proxy); ties go to the higher `composite_efficiency_score`.
+2. **Best run** — among eligible runs, the highest `deduped_ids` (the recall proxy; compare only runs made with the same workflow version — `deduped_ids` was overstated before the block-scoped-ID change); ties go to the higher `composite_efficiency_score`.
 3. **Trend** — order the runs by `cluster_threshold`. Per 0.05 step: if lowering added at least 5% more `deduped_ids` while `avg_similarity_score` fell less than 0.02 and the guard rails held, the best value is further down — propose one more 0.05 step below the best run. If the guard rails broke or the gain was under 5%, stay at the best run.
 4. **Blocking check** — if lowering `cluster_threshold` stopped adding matches (under 2%), blocking is the limit: propose lowering `jaccard_similarity_threshold` by 0.05, never above `cluster_threshold`.
 5. **Jaccard value** — equal to `cluster_threshold` or up to 0.10 below it; lower values find more candidates but slow the run (`run_duration_mins`).
@@ -37,8 +37,10 @@ Only on the latest run (`output_table` is replaced each run). For each dedupe co
 -- fill rate and top-value share (a high share = placeholder or shared value)
 SELECT COUNT(<col>) * 1.0 / COUNT(*) AS fill_rate,
        (SELECT MAX(c) * 1.0 / SUM(c)
-        FROM (SELECT COUNT(*) AS c FROM {{output_table}} WHERE <col> IS NOT NULL GROUP BY <col>)) AS top_value_share
-FROM {{output_table}}
+        FROM (SELECT COUNT(*) AS c FROM ids WHERE <col> IS NOT NULL GROUP BY <col>)) AS top_value_share
+FROM ids
+-- ids = one row per base ID ({{output_table}} has one row per block membership, <id>~<block_key>):
+-- prefix the query with  WITH ids AS (SELECT DISTINCT SPLIT_PART({{id_col}}, '~', 1) AS id, <col> FROM {{output_table}})
 ```
 
 ```sql

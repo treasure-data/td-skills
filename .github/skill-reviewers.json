@@ -1,0 +1,13 @@
+{
+  "engineering_teams": {
+    "tdx-skills": "ai",
+    "realtime-skills": "realtime",
+    "fde-ai-signals-custom-agent-skills": "fde-group",
+    "treasure-ai-voice": "conversational-intelligence"
+  },
+  "fallback_teams": ["ai", "fde-group"],
+  "product_reviewers": {
+    "tdx-skills": ["adher-code"]
+  },
+  "default_enabled_plugins": ["tdx-skills", "sql-skills", "workflow-skills"]
+}
