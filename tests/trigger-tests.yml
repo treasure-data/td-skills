@@ -64,9 +64,6 @@ tests:
   - prompt: "Write an effective system prompt for my agent"
     expected: foundry-agent-prompt
 
-  - prompt: "Convert an existing Treasure AI Foundry project into a TAIS skill"
-    expected: fde-foundry-to-skill-converter
-
   - prompt: "Configure connector_config for a Salesforce activation"
     expected: connector-config
 
@@ -445,3 +442,8 @@ tests:
     expected: ai-voice-analysis
   - prompt: 直近の打ち合わせのお礼メールを書いて
     expected: ai-voice-followup-email
+
+  # === FDE Foundry to Treasure AI Studio Skill Converter ===
+
+  - prompt: "Convert an existing Treasure AI Foundry project into a TAIS skill"
+    expected: fde-foundry-to-skill-converter
