@@ -14,6 +14,6 @@
 
 <!-- Describe what changes for existing users and any migration they need. Write "None" if there is no impact. For a significant change, Engineering should add the release-notes label and let Product know that release documentation is needed. -->
 
-<!-- For Engineering reviewers: The routing workflow requests Product review for tdx-skills. Wait for Product review in the normal course. If the review is delayed, the responsible Engineering team can proceed with Engineering approval. -->
+<!-- For Engineering reviewers: The workflow requests Product review for changes under tdx-skills/. Wait for Product review in the normal course. If the review is delayed, the responsible Engineering team can proceed with Engineering approval. -->
 
-<!-- On a PR that changes only Marketplace or the root README, the engineer merging the PR confirms approval from the responsible Engineering team. -->
+<!-- If you change only .claude-plugin/marketplace.json, the root README.md, or both, ask the responsible Engineering team for review. The merging engineer confirms that approval. -->

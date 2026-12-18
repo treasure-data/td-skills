@@ -1,4 +1,4 @@
-# Engineering teams maintain this file. Keep plugin assignments in sync with skill-reviewers.json.
+# Engineering teams maintain this file.
 * @treasure-data/ai @treasure-data/fde-group
 
 /tdx-skills/ @treasure-data/ai
@@ -6,6 +6,6 @@
 /fde-ai-signals-custom-agent-skills/ @treasure-data/fde-group
 /treasure-ai-voice/ @treasure-data/conversational-intelligence
 
-# The review routing workflow handles these shared files by the affected plugin.
+# For changes limited to these shared files, the author finds an Engineering reviewer.
 /.claude-plugin/marketplace.json
 /README.md
