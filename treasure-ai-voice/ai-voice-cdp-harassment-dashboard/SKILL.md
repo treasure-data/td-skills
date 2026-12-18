@@ -191,7 +191,8 @@ lines as (
 ranked as (
   select *, row_number() over (
            partition by recording_id
-           order by case when near_hit = 1 then 0 else 1 end,
+           -- hit lines first, then the lines around them, so a late hit is not pushed out by neighbours
+           order by case when is_hit = 1 then 0 when near_hit = 1 then 1 else 2 end,
                     case when side in ('C', 'U') then 0 else 1 end, start_ms, seg_id) as pr
   from lines
 ),
