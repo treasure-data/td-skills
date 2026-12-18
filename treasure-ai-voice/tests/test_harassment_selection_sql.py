@@ -280,6 +280,27 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         self.assertIn("不明: …", excerpt)
         self.assertIn("確認したいのですが", excerpt)
 
+    def test_segments_without_speaker_id_stay_in_the_excerpt_as_unknown(self):
+        # r9: the threat has no speaker_id (null), another line has an empty one.
+        add_recording(self.db, "org-a", "r9", BASE + 900, 1000, updated=1)
+        add_segment(self.db, "org-a", "r9", BASE + 900, 0, 0, 100, "S1", "ご用件をお伺いします", updated=1)
+        add_segment(self.db, "org-a", "r9", BASE + 900, 1, 100, 900, None, "ふざけるな NO_SPEAKER", updated=1)
+        add_segment(self.db, "org-a", "r9", BASE + 900, 2, 900, 1000, "", "EMPTY_SPEAKER です", updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r9", BASE + 900, 1000, 1, "COMPLETED")]
+        # Even a mapping that names every real speaker leaves the ratio empty.
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=self.mapping + [("r9", "S1", "S")])).fetchall()}
+        r9 = rows["r9"]
+        self.assertIn("不明: ふざけるな NO_SPEAKER", r9["excerpt"])
+        self.assertIn("不明: EMPTY_SPEAKER です", r9["excerpt"])
+        self.assertEqual(r9["hit_segments"], 1)
+        self.assertIsNone(r9["cust_ratio"])
+        self.assertEqual(r9["speaker_roles"], "unknown")
+        # The unattributed 900 seconds do not count as one dominant speaker.
+        self.assertEqual(r9["top_speaker_ratio"], 1.0)
+
+
     def test_unconfirmed_recording_is_never_read(self):
         rows = [dict(r) for r in self.db.execute(self.candidate_sql()).fetchall()]
         self.assertNotIn("r4", {r["recording_id"] for r in rows})

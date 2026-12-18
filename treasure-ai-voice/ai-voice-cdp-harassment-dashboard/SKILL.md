@@ -108,8 +108,12 @@ s as (
   where rn = 1 and updated_at = latest_updated_at
     and text is not null and start_ms >= 0 and end_ms >= start_ms
 ),
+-- a segment with no speaker_id keeps a placeholder: it stays in the excerpt as 不明
+-- and is left out of the talk share
 marked as (
-  select recording_id, speaker_id, start_ms, end_ms, text from s
+  select recording_id, coalesce(nullif(speaker_id, ''), '(no speaker)') as speaker_id,
+         start_ms, end_ms, text
+  from s
 ),
 spk as (
   select recording_id, speaker_id, sum(end_ms - start_ms) as ms
@@ -121,6 +125,7 @@ verified_role_values(recording_id, speaker_id, side) as (
 role_map as (
   select recording_id, speaker_id, max(side) as side
   from verified_role_values
+  where speaker_id <> '(no speaker)'
   group by recording_id, speaker_id
   having count(distinct side) = 1 and min(side) in ('S', 'C')
 ),
@@ -137,8 +142,9 @@ agg as (
                    or sum(case when side = 'S' then 1 else 0 end) = 0 then null
               else sum(case when side = 'C' then ms else 0 end) * 1.0 / nullif(sum(ms), 0) end as cust_ratio,
          -- share of the most talkative speaker, needs no roles
-         max(ms) * 1.0 / nullif(sum(ms), 0) as top_speaker_ratio,
-         count(*) as n_speakers
+         max(case when speaker_id <> '(no speaker)' then ms end) * 1.0
+           / nullif(sum(case when speaker_id <> '(no speaker)' then ms else 0 end), 0) as top_speaker_ratio,
+         sum(case when speaker_id <> '(no speaker)' then 1 else 0 end) as n_speakers
   from side group by 1
 ),
 hitc as (
@@ -220,6 +226,7 @@ order by coalesce(h.hit_segments, 0) desc, a.cust_ratio desc, a.top_speaker_rati
 Notes:
 
 - The dictionary has 162 patterns taken from the MHLW manual (see Reference above). It can miss phrasings, especially outside its Japanese service-interaction examples. The talk share is the second net: the customer talk ratio when both sides are verified, otherwise the top speaker's share, which says nothing about who that speaker is. State this coverage limit; do not guess roles or claim complete multilingual detection.
+- A segment with no `speaker_id` is still searched and shown as 不明. It is left out of the talk share, and its recording has no customer talk ratio.
 - Recordings longer than about 3 hours may be missing from `recordings`. They are not covered. Do not guess.
 
 ## Step 3: Judge the candidates
