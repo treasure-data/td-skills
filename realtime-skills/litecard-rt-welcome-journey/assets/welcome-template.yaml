@@ -1,0 +1,9 @@
+# Source template for the RT welcome always-on campaign.
+# Push: tdx engage template push welcome-template.yaml --workspace "<workspace>" -y
+# (needs -y in a non-interactive shell). Then scripts/always_on_campaign.py copies its content into the campaign.
+type: template
+name: Wallet pass welcome (RT)
+subject: "{{ profile.full_name | default: 'Member' }}, your BRAND membership card is in your wallet"
+workspace: "<Engage workspace name>"   # quoted: names like "[TEST] ..." break unquoted YAML
+editor_type: grapesjs
+html_file: welcome-email.html

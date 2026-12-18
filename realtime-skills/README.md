@@ -25,6 +25,11 @@ These skills guide Claude Code through the complete RT 2.0 setup workflow, from 
   - Configures activations (webhook, Salesforce, etc.)
   - Launches journey and enables event processing
 
+- **`litecard-rt-welcome-journey`** - Litecard wallet pass welcome flow (partner integration)
+  - Litecard CARD_DOWNLOAD webhook → Postback API → event table, ID bridge (externalId = member ID)
+  - Postback → RT reliability test, RT welcome journey with CARD_REMOVE exit
+  - Welcome email via Engage (always-on) + wallet push via the Litecard Inbound Listener
+
 ### Component Skills (Modular Configuration)
 
 **Use these for specific components:**

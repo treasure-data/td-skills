@@ -1,0 +1,21 @@
+{
+  "site": "ap01",
+  "ps_id": "1234567",
+  "journey_name": "Wallet pass welcome (RT)",
+  "stage_name": "Welcome",
+  "stale_exit_minutes": 30,
+  "engage": {
+    "auth_id": "<Treasure Engage Streaming authentication UUID, from the console URL>",
+    "workspace_id": "<Engage workspace id>",
+    "campaign_id": "<always-on campaign id (LIVE before resuming)>",
+    "recipient_attr": "email",
+    "profile_attrs": ["full_name", "member_id", "membership_tier"]
+  },
+  "push": {
+    "auth_id": "<Realtime Webhook Activation authentication UUID>",
+    "listener_url": "<Inbound Listener URL from the Litecard dashboard (template > integrations > LC Inbound Listener); demo env host = bff-api.demo.litecard.io>",
+    "member_id_attr": "member_id",
+    "title": "Welcome to <Brand> Membership",
+    "message": "{{imported.full_name}}, thanks for adding your membership card. Show it at checkout."
+  }
+}
