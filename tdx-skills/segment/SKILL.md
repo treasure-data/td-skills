@@ -118,11 +118,12 @@ rule:
 
 ## Condition Types
 
-Five condition types can be used inside `conditions:`:
+Six condition types can be used inside `conditions:`:
 
 | Type | Purpose |
 |------|---------|
 | `Value` | Filter by attribute column (also used for behavior with `source`) |
+| `Behavior` | Behavior aggregation with `timeWindow` (see Behavior Conditions) |
 | `include` / `exclude` | Reference another segment |
 | `And` / `Or` | Condition group (nesting supported, triggers a warning — see below) |
 
@@ -144,6 +145,8 @@ Five condition types can be used inside `conditions:`:
 
 **Units**: `year | quarter | month | week | day | hour | minute | second` (singular only)
 
+**`TimeWithinPast` on an attribute** reads the column as unix seconds. A string date column (e.g. `"2026-01-15"`) never matches. Windows end at the end of the previous day (UTC), so today's rows are excluded.
+
 ### TimeRange Example
 
 "7-day window starting from 1 month ago":
@@ -160,11 +163,11 @@ operator:
 
 ## Behavior Conditions
 
-Query behavior table data with aggregations. Use `type: Value` with `source` and `aggregation` fields.
+Query behavior table data with aggregations using `source` and `aggregation`. Use `type: Behavior` when you set `timeWindow`. With `type: Value`, `timeWindow` is dropped without any error: validate and push succeed, but the segment has no time restriction.
 
 ```yaml
 # Sum order_total for Electronics purchases in last 90 days
-- type: Value
+- type: Behavior                     # Required for timeWindow to take effect
   attribute: ""                      # Empty string for behavior aggregations
   source: behavior_purchase_history  # behavior_<table_name> (prefix required)
   aggregation:
@@ -189,6 +192,8 @@ Query behavior table data with aggregations. Use `type: Value` with `source` and
 ```
 
 **Important**: Inside `filter.conditions`, use `type: Column` with `column` field (not `type: Value` with `attribute`).
+
+**Verify time restrictions**: run `tdx sg sql --path <file>` and confirm the SQL contains the time condition (`timeWindow` becomes `"timestamp" between ...`). If it is missing, the window was dropped.
 
 ## Segment References (Include/Exclude)
 

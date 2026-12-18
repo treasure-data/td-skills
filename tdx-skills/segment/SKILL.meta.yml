@@ -18,3 +18,16 @@ validations:
       find -> move flow from CLI help + errors alone; the discovery cross-link and
       ambiguity refusal held. Guidance in SKILL.md matches shipped CLI behavior
       (paired with tdx #2808 search + the sg move ambiguity gate).
+  - date: 2026-12-17
+    model: claude-opus-5-5
+    result: pass
+    tester: kentaro.omi@treasure.ai
+    notes: >
+      Checked behavior `timeWindow` with tdx 2026.12.3 and 2026.12.4 against a live CDP parent
+      segment. `type: Behavior` + `timeWindow` adds `"timestamp" between ...` to
+      the `tdx sg sql` output, pushes, and returns the expected profiles.
+      `type: Value` + `timeWindow` passes validate but the window is absent from
+      the SQL (tdx maps `timeWindow` only for `type: Behavior`). `TimeWithinPast`
+      on an attribute casts the column to bigint (unix seconds); windows end at
+      the end of the previous day (UTC). `type: Behavior` also passes
+      `tdx journey validate` inside journey segments.
