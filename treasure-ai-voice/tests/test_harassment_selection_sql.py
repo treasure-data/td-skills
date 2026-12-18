@@ -76,7 +76,8 @@ def make_db():
     db.create_function("strpos", 2, lambda text, pattern: (text or "").find(pattern) + 1)
     db.create_function("chr", 1, lambda n: chr(n))
     db.create_function("greatest", 2, max)
-    db.create_function("lpad", 3, lambda s, n, pad: str(s).rjust(n, pad))
+    # Trino's lpad truncates a longer string to the given size; mirror that here.
+    db.create_function("lpad", 3, lambda s, n, pad: str(s).rjust(n, pad)[:n])
     db.create_function("from_unixtime", 2, lambda t, tz: datetime.datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S"))
     db.create_function("date_format", 2, lambda s, fmt: (s or "")[:10] if fmt == "%Y-%m-%d" else (s or "")[11:16])
     db.create_aggregate("ordered_join", 3, OrderedJoin)
@@ -299,6 +300,23 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         self.assertEqual(r9["speaker_roles"], "unknown")
         # The unattributed 900 seconds do not count as one dominant speaker.
         self.assertEqual(r9["top_speaker_ratio"], 1.0)
+
+
+    def test_timestamps_after_99_minutes_are_not_truncated(self):
+        # r8: a long call with lines at minute 5, 99, 100, and 120.
+        add_recording(self.db, "org-a", "r8", BASE + 800, 7500, updated=1)
+        for i, start in enumerate((300, 5940, 6000, 7205)):
+            add_segment(self.db, "org-a", "r8", BASE + 800, i, start, start + 10, "S1",
+                        "ふざけるな %d" % i, updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r8", BASE + 800, 7500, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        excerpt = rows["r8"]["excerpt"]
+        for stamp in ("[05:00]", "[99:00]", "[100:00]", "[120:05]"):
+            self.assertIn(stamp, excerpt)
+        self.assertNotIn("[10:00]", excerpt)
+        self.assertNotIn("[12:00]", excerpt)
 
 
     def test_unconfirmed_recording_is_never_read(self):

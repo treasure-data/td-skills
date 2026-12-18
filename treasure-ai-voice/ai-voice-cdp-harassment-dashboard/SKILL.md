@@ -191,7 +191,9 @@ ranked as (
 excerpt as (
   select recording_id,
          array_join(array_agg(
-           '[' || lpad(cast(start_ms / 60000 as varchar), 2, '0') || ':'
+           -- no lpad on minutes: Trino's lpad truncates, so minute 100 would become 10
+           '[' || case when start_ms < 600000 then '0' else '' end
+               || cast(start_ms / 60000 as varchar) || ':'
                || lpad(cast((start_ms / 1000) % 60 as varchar), 2, '0') || '] '
                || case when side = 'C' then '顧客側: ' else case when side = 'U' then '不明: ' else '対応者側: ' end end
                || case when cut_from > 1 then '…' else '' end
