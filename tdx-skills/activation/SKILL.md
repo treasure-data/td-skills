@@ -85,6 +85,23 @@ steps:
       activation: welcome-email            # Key from activations map
 ```
 
+## Activation Actions
+
+Runs a workflow with an activation. Both workflow names are required with `true`.
+
+```yaml
+    activation_actions_enabled: true       # true = on; false = off and removes the workflow
+    nested_workflow_project_name: my_project
+    nested_workflow_name: my_workflow
+```
+
+- Omit `activation_actions_enabled` to leave the server value unchanged. Pull always writes it, as `true` or `false`.
+- `false` turns it off and removes the workflow, as the Console does. Push clears `nested_workflow_*` and `lock_enabled` with it, even if the file still sets them.
+- Journey only: removing both workflow names without the key also turns the flag off.
+- Journey validation rejects `true` without both names, one name without the other, and `lock_enabled: true` without both names.
+- Segment validation rejects only one name without the other. Enabling an existing segment activation can omit the names it already has. `tdx sg push` checks the combined result and stops before sending anything if a full pair is missing.
+- After a segment push writes Activation Actions, it reads the activation back. A mismatch is reported as "Write accepted; configuration not verified" with the activation ID, with no retry or rollback. Confirm with `tdx activations "<Parent>/<Segment>" --json` (`activationActionsEnabled` and both names) before saying it worked.
+
 ## Column Selection
 
 ```yaml

@@ -116,6 +116,25 @@ rule:
         unit: day
 ```
 
+## Activation Actions (batch segment activations)
+
+Activation Actions runs a workflow with an activation. In segment YAML it is `activation_actions_enabled` plus the workflow pair, set on an entry under `activations:`:
+
+```yaml
+activations:
+  - name: Nightly export
+    connection: my-connection
+    activation_actions_enabled: true        # the switch; names alone do not enable it
+    nested_workflow_project_name: my_project
+    nested_workflow_name: my_workflow
+```
+
+- Find the workflow first: `tdx wf projects`, then `tdx wf workflows <project>`. Never guess names, and never run the workflow to test it.
+- `true` needs both names, in the YAML or already on the activation (enabling an existing activation can omit them). A new activation with the flag on and no names is refused by tdx itself before anything is sent (`ACTIVATION_SYNTAX_ERROR`). That is expected: add the names, do not treat it as a bug. `false` turns it off and clears the names and `lock_enabled`.
+- Omit the key to leave the server value unchanged. Do not add `false` just to be explicit.
+- To use a template, set `activation_template_id` to the ID from `tdx ps activation-template list <parent>`, and check it with `show`. Do not copy values out of `show` into the YAML, and do not infer enabled state from names. The API enforces template locks; if it rejects a locked field, report the error.
+- Push, then check the result before saying it worked: `tdx activations "<Parent>/<Segment>" --json` and confirm `activationActionsEnabled` and both names. Push re-reads the activation itself; if it says "write accepted; configuration not verified", report that with the activation ID. Do not retry the push.
+
 ## Condition Types
 
 Five condition types can be used inside `conditions:`:
