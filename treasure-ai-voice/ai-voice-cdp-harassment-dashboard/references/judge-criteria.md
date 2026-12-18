@@ -47,6 +47,16 @@ Do not decide by politeness of tone. A polite customer can hold a staff member f
 
 A lexicon hit alone is not a reason to flag a recording. Many hits are harmless. The header line of each candidate (length, customer talk ratio or top speaker share) is part of the evidence: a long recording where one speaker talks most of the time is a reason to read carefully, not a verdict. When the roles are 不明, a high top speaker share does not tell you that the customer is that speaker; decide from what is said, and if you cannot tell who is holding whom, say so in `reason`.
 
+### Words that are often ordinary business talk
+
+Some lexicon patterns are everyday words in sales, service, and support calls. A hit on them says nothing until the lines around it show pressure:
+
+- Legal and paperwork: 弁護士, 裁判, 訴え, 書面で, 制度上
+- Negotiation: 乗り換え, 融通, 一存, それなりの
+- Other: 個人的に, 二人で, 頭を下げ, 座ってください, and ばか / バカ, which also match ばかり and バカンス
+
+When these are the only hits in a recording, do not flag it unless the surrounding lines show a threat, an insult, an unreasonable demand, or pressure on the staff member. 「契約内容は書面でいただけますか」, 「弁護士に確認してから回答します」, 「他社への乗り換えも検討しています」 are normal. 「書面で謝罪しろ、でなければ弁護士を立てる」 or 「融通きかせろよ、それなりの対応ってものがあるだろう」 can be suspected. A recording whose only hits are these words and that shows none of that pressure is not suspected.
+
 ## What you receive for each candidate
 
 - The header: when, recorder, length in minutes, customer talk ratio, top speaker share, speaker roles (`known` or `unknown`), number of lexicon hits, lexicon categories.
