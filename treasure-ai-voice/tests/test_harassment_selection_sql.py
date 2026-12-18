@@ -337,6 +337,23 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         self.assertIn("ふざけるな", r10["excerpt"])
 
 
+    def test_first_and_last_match_in_one_long_line_are_both_kept(self):
+        # r11: one match early, a long neutral middle, then a threat at the end of the same line.
+        neutral = "先日購入した商品の保証について確認したいのですが" * 12
+        add_recording(self.db, "org-a", "r11", BASE + 1100, 300, updated=1)
+        add_segment(self.db, "org-a", "r11", BASE + 1100, 0, 0, 200, "S1",
+                    "ふざけるな。" + neutral + "誠意がないならSNSに晒すぞ", updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r11", BASE + 1100, 300, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        excerpt = rows["r11"]["excerpt"]
+        self.assertIn("不明: ふざけるな。", excerpt)
+        self.assertIn("SNSに晒すぞ", excerpt)
+        self.assertIn("…", excerpt)
+        self.assertLess(len(excerpt), 260)
+
+
     def test_unconfirmed_recording_is_never_read(self):
         rows = [dict(r) for r in self.db.execute(self.candidate_sql()).fetchall()]
         self.assertNotIn("r4", {r["recording_id"] for r in rows})

@@ -153,9 +153,10 @@ hitc as (
   from marked m join lexicon l on strpos(m.text, l.pattern) > 0
   group by 1, 2, 3
 ),
--- where the first lexicon match starts in each hit segment, so the excerpt keeps the matched words
+-- where the first and the last lexicon matches start in each hit segment, so the excerpt keeps them
 hitseg as (
-  select m.recording_id, m.seg_id, min(strpos(m.text, l.pattern)) as hit_pos
+  select m.recording_id, m.seg_id, min(strpos(m.text, l.pattern)) as hit_pos,
+         max(strpos(m.text, l.pattern)) as hit_last
   from marked m join lexicon l on strpos(m.text, l.pattern) > 0
   group by 1, 2
 ),
@@ -167,7 +168,9 @@ hitrec as (
 lines0 as (
   select m.recording_id, m.seg_id, m.start_ms, ro.side, m.text,
          case when h.seg_id is not null then 1 else 0 end as is_hit,
-         -- a long hit line is cut around the match (60 characters before it, 30 for 対応者側)
+         -- a long hit line is cut around the first match (60 characters before it, 30 for 対応者側)
+         h.hit_last,
+         case when ro.side = 'S' then 80 else 140 end as w,
          case when h.hit_pos is null then 1
               when ro.side = 'S' then greatest(1, h.hit_pos - 30)
               else greatest(1, h.hit_pos - 60) end as cut_from,
@@ -177,7 +180,10 @@ lines0 as (
   left join hitseg h on h.recording_id = m.recording_id and h.seg_id = m.seg_id
 ),
 lines as (
-  select recording_id, seg_id, start_ms, side, text, is_hit, cut_from,
+  select recording_id, seg_id, start_ms, side, text, is_hit, cut_from, w,
+         -- a later match outside the first window gets a second, 60-character window
+         -- (8 is the longest pattern)
+         case when hit_last + 8 > cut_from + w then greatest(cut_from + w, hit_last - 30) end as cut2,
          max(is_hit) over (partition by recording_id order by ord
                            rows between 3 preceding and 3 following) as near_hit
   from lines0
@@ -198,9 +204,12 @@ excerpt as (
                || lpad(cast((start_ms / 1000) % 60 as varchar), 2, '0') || '] '
                || case when side = 'C' then '顧客側: ' else case when side = 'U' then '不明: ' else '対応者側: ' end end
                || case when cut_from > 1 then '…' else '' end
-               || substr(text, cut_from, case when side = 'S' then 80 else 140 end)
-               || case when length(text) >= cut_from + case when side = 'S' then 80 else 140 end
-                       then '…' else '' end
+               || substr(text, cut_from, w)
+               || case when cut2 is not null
+                       then case when cut2 > cut_from + w then '…' else '' end
+                            || substr(text, cut2, 60)
+                            || case when length(text) >= cut2 + 60 then '…' else '' end
+                       when length(text) >= cut_from + w then '…' else '' end
            order by start_ms, seg_id), chr(10)) as excerpt
   from ranked where pr <= 100 group by 1
 )
