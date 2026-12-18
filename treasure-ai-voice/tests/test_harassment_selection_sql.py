@@ -75,6 +75,7 @@ def make_db():
     db.create_function("td_time_range", 3, lambda v, s, e: int(s <= v < e))
     db.create_function("strpos", 2, lambda text, pattern: (text or "").find(pattern) + 1)
     db.create_function("chr", 1, lambda n: chr(n))
+    db.create_function("greatest", 2, max)
     db.create_function("lpad", 3, lambda s, n, pad: str(s).rjust(n, pad))
     db.create_function("from_unixtime", 2, lambda t, tz: datetime.datetime.fromtimestamp(t).strftime("%Y-%m-%d %H:%M:%S"))
     db.create_function("date_format", 2, lambda s, fmt: (s or "")[:10] if fmt == "%Y-%m-%d" else (s or "")[11:16])
@@ -258,6 +259,26 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         confirmed = self.confirmed + [("org-a", "r5", BASE - 5000, 1000, 1, "COMPLETED")]
         n = self.db.execute(self.selection_sql(confirmed=confirmed) + "select count(*) as n from selected").fetchone()["n"]
         self.assertEqual(n, 3)
+
+    def test_match_after_140_characters_is_kept_in_the_excerpt(self):
+        # r7: one long unmapped segment; the neutral inquiry fills the first 150 characters,
+        # and the threat comes after it. The excerpt must keep the matched words and some context.
+        neutral = "先日購入した商品の保証について確認したいのですが" * 7
+        self.assertGreater(len(neutral), 140)
+        add_recording(self.db, "org-a", "r7", BASE + 700, 300, updated=1)
+        add_segment(self.db, "org-a", "r7", BASE + 700, 0, 0, 200, "S1",
+                    neutral + "誠意を見せないならSNSに晒すぞ", updated=1)
+        add_segment(self.db, "org-a", "r7", BASE + 700, 1, 200, 300, "S2", "確認いたします", updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r7", BASE + 700, 300, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        self.assertIn("r7", rows)
+        excerpt = rows["r7"]["excerpt"]
+        self.assertIn("晒す", excerpt)
+        self.assertIn("誠意を見せないならSNSに晒すぞ", excerpt)
+        self.assertIn("不明: …", excerpt)
+        self.assertIn("確認したいのですが", excerpt)
 
     def test_unconfirmed_recording_is_never_read(self):
         rows = [dict(r) for r in self.db.execute(self.candidate_sql()).fetchall()]

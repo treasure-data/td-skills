@@ -146,7 +146,12 @@ hitc as (
   from marked m join lexicon l on strpos(m.text, l.pattern) > 0
   group by 1, 2, 3
 ),
-hitseg as (select recording_id, start_ms from hitc group by 1, 2),
+-- where the first lexicon match starts in each hit segment, so the excerpt keeps the matched words
+hitseg as (
+  select m.recording_id, m.start_ms, min(strpos(m.text, l.pattern)) as hit_pos
+  from marked m join lexicon l on strpos(m.text, l.pattern) > 0
+  group by 1, 2
+),
 hitrec as (
   select recording_id, count(distinct start_ms) as hit_segments,
          array_join(array_distinct(array_agg(category)), ',') as hit_categories
@@ -155,13 +160,17 @@ hitrec as (
 lines0 as (
   select m.recording_id, m.start_ms, ro.side, m.text,
          case when h.start_ms is not null then 1 else 0 end as is_hit,
+         -- a long hit line is cut around the match (60 characters before it, 30 for 対応者側)
+         case when h.hit_pos is null then 1
+              when ro.side = 'S' then greatest(1, h.hit_pos - 30)
+              else greatest(1, h.hit_pos - 60) end as cut_from,
          row_number() over (partition by m.recording_id order by m.start_ms) as ord
   from marked m
   join side ro on ro.recording_id = m.recording_id and ro.speaker_id = m.speaker_id
   left join hitseg h on h.recording_id = m.recording_id and h.start_ms = m.start_ms
 ),
 lines as (
-  select recording_id, start_ms, side, text, is_hit,
+  select recording_id, start_ms, side, text, is_hit, cut_from,
          max(is_hit) over (partition by recording_id order by ord
                            rows between 3 preceding and 3 following) as near_hit
   from lines0
@@ -178,9 +187,11 @@ excerpt as (
          array_join(array_agg(
            '[' || lpad(cast(start_ms / 60000 as varchar), 2, '0') || ':'
                || lpad(cast((start_ms / 1000) % 60 as varchar), 2, '0') || '] '
-               || case when side = 'C' then '顧客側: ' || substr(text, 1, 140)
-                       when side = 'U' then '不明: ' || substr(text, 1, 140)
-                       else '対応者側: ' || substr(text, 1, 80) end
+               || case when side = 'C' then '顧客側: ' else case when side = 'U' then '不明: ' else '対応者側: ' end end
+               || case when cut_from > 1 then '…' else '' end
+               || substr(text, cut_from, case when side = 'S' then 80 else 140 end)
+               || case when length(text) >= cut_from + case when side = 'S' then 80 else 140 end
+                       then '…' else '' end
            order by start_ms), chr(10)) as excerpt
   from ranked where pr <= 100 group by 1
 )
