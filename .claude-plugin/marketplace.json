@@ -260,6 +260,15 @@
       "skills": [
         "./fde-agent-channels-skills"
       ]
+    },
+    {
+      "name": "fde-foundry-to-tais-skill-converter",
+      "description": "Convert existing Treasure AI Foundry projects into Claude-compatible TAIS skills, preserving supported behavior and documenting capability gaps.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./fde-foundry-to-tais-skill-converter"
+      ]
     }
   ]
 }
