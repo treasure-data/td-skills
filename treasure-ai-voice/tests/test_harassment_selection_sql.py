@@ -374,6 +374,24 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
         for k in range(20):
             self.assertIn("HIT_%02d" % k, excerpt)
 
+    def test_long_call_without_hits_is_sampled_across_the_whole_call(self):
+        # r13: 300 lines, no lexicon hit, one speaker talks most of the 3000 seconds.
+        add_recording(self.db, "org-a", "r13", BASE + 1300, 3000, updated=1)
+        for i in range(300):
+            spk = "S2" if i % 10 == 0 else "S1"
+            add_segment(self.db, "org-a", "r13", BASE + 1300, i, i * 10, i * 10 + 9, spk,
+                        "LINE_%03d 保証の期間をもう一度説明して" % i, updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r13", BASE + 1300, 3000, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        excerpt = rows["r13"]["excerpt"]
+        self.assertEqual(rows["r13"]["hit_segments"], 0)
+        self.assertEqual(len(excerpt.split("\n")), 100)
+        self.assertIn("LINE_000", excerpt)
+        # the last minutes of the call are represented, not only the opening
+        self.assertTrue(any("LINE_%03d" % i in excerpt for i in range(270, 300)))
+
     def test_unconfirmed_recording_is_never_read(self):
         rows = [dict(r) for r in self.db.execute(self.candidate_sql()).fetchall()]
         self.assertNotIn("r4", {r["recording_id"] for r in rows})

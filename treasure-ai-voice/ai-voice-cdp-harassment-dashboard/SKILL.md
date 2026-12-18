@@ -185,16 +185,24 @@ lines as (
          -- (8 is the longest pattern)
          case when hit_last + 8 > cut_from + w then greatest(cut_from + w, hit_last - 30) end as cut2,
          max(is_hit) over (partition by recording_id order by ord
-                           rows between 3 preceding and 3 following) as near_hit
+                           rows between 3 preceding and 3 following) as near_hit,
+         -- 100 equal slices of the call, so lines far from any hit are spread over the whole call
+         (ord - 1) * 100 / count(*) over (partition by recording_id) as slice
   from lines0
+),
+sliced as (
+  select *, row_number() over (
+           partition by recording_id, slice
+           order by case when side in ('C', 'U') then 0 else 1 end, start_ms, seg_id) as in_slice
+  from lines
 ),
 ranked as (
   select *, row_number() over (
            partition by recording_id
            -- hit lines first, then the lines around them, so a late hit is not pushed out by neighbours
            order by case when is_hit = 1 then 0 when near_hit = 1 then 1 else 2 end,
-                    case when side in ('C', 'U') then 0 else 1 end, start_ms, seg_id) as pr
-  from lines
+                    in_slice, case when side in ('C', 'U') then 0 else 1 end, start_ms, seg_id) as pr
+  from sliced
 ),
 excerpt as (
   select recording_id,
