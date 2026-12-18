@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{商談メモ または 接客記録}}:{{顧客名 または 店舗・イベント名}} {{日付}}</title>
+<!--
+  Template for the sales call notes and the customer service record (used only when the user asks for HTML).
+  Copy this file, replace every {{placeholder}}, and delete the parts you do not need.
+  Keep the CSS as it is. The CSS is inline only. Do not use JavaScript, external fonts, or external images.
+  Match the labels to the output language (the template labels are in Japanese).
+  Escape & < > " ' in all text that comes from the recording. Do not write weekdays from memory.
+  The fields in the table are the same as in the Markdown for the chosen type (corporate sales call or customer service), in the same order.
+  Layout: on a wide screen the CSS puts ネクストアクション (次の接点) and 聞けていないこと in a right column; on a narrow screen and in print, everything is one column.
+-->
+<style>
+:root{--ink:#15121F;--ink2:#2F2B3D;--sub:#575266;--mute:#8A8599;--line:#E4E0EC;--line2:#EFECF4;--bg:#F6F4FA;--p:#6B2FD0;--p-d:#4B1CA0;--p-dd:#24104F;--p-s:#EDE5FC;--p-t:#F5F1FD}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.8 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:36px 32px 56px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.top .meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub);font-weight:600}
+.top .kind{color:#fff;background:var(--p);border-radius:6px;padding:1px 10px;font-weight:700;letter-spacing:.06em}
+.top h1{font-size:30px;line-height:1.4;margin:10px 0 0;font-weight:800}
+.badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:1px 12px;font-size:12px;color:var(--sub);white-space:nowrap;font-weight:600}
+.badge.key{border-color:#D9CCF6;background:var(--p-s);color:var(--p-d);font-weight:700}
+.lead{margin:20px 0 0;padding:22px 28px;background:var(--p-dd);color:#fff;border-radius:16px;font-size:17px;line-height:1.85;font-weight:600;box-shadow:0 16px 40px -26px rgba(36,16,79,.6)}
+.lead .lab{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.75;margin-bottom:4px}
+.ts{display:inline-block;font:700 11.5px/1.6 ui-monospace,"SF Mono",Menlo,monospace;color:var(--p-d);background:#fff;border:1px solid #D9CCF6;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+.panel h2{font-size:17px;font-weight:800;margin:0 0 12px}
+.panel ul{list-style:none;margin:0;padding:0}
+.panel ul li{position:relative;padding-left:18px;margin-bottom:8px;color:var(--ink2)}
+.panel ul li:last-child{margin-bottom:0}
+.panel ul li::before{content:"";position:absolute;left:2px;top:.7em;width:7px;height:7px;border-radius:2px;background:var(--p);opacity:.55}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:var(--p-t);color:var(--p-d);text-align:left;padding:10px 12px;border-bottom:1px solid #E6DDF9;font-weight:800;font-size:13px;white-space:nowrap;vertical-align:top;width:9.5em}
+td{padding:10px 12px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--ink2)}
+tr:last-child th,tr:last-child td{border-bottom:none}
+td.none{color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px 24px;margin-top:20px;align-items:start}
+.cols>.panel{margin:0}
+.side{display:grid;gap:18px}
+.tbc{border-left:4px solid var(--p);background:var(--p-t)}
+footer{margin-top:22px;font-size:12px;color:var(--mute)}
+footer p{margin:3px 0}
+@media(max-width:1020px){.cols{grid-template-columns:1fr}.wrap{padding:24px 18px 40px}}
+@media print{html,body{background:#fff}.wrap{padding:0;max-width:none}.cols{grid-template-columns:1fr}.panel{break-inside:avoid}.lead{box-shadow:none}.lead,.ts,.badge,.kind,th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><div class="wrap">
+
+<!-- Header: the type (商談メモ or 接客記録), the title, and badges (date and time, recording length) -->
+<div class="top">
+  <div><div class="meta"><span class="kind">{{商談メモ または 接客記録}}</span><span>{{商談種別 または 接客の場}}</span></div><h1>{{顧客名 または 店舗・イベント名}}</h1></div>
+  <div class="badges"><span class="badge key">{{日付、開始時刻}}</span><span class="badge">録音 {{長さ}}</span></div>
+</div>
+
+<!-- Lead: the 活動ログ用メモ (sales call) or 接客ログ用メモ (customer service), 3 to 4 sentences -->
+<p class="lead"><span class="lab">{{活動ログ用メモ または 接客ログ用メモ}}</span>{{上長や次の担当者が20秒で読める3〜4文}}</p>
+
+<div class="cols">
+
+<!-- Fields: one row per field of the chosen type, in the Markdown order, except the last field (ネクストアクション / 次の接点), which goes in the right column.
+     Put the time chip after an important fact (m:ss). Delete the chip when the time is not known; do not guess times.
+     For a field that did not come up, use class "none" on the td and write 「話題に出ず」. Use class "none" only for that exact text; a field with any content keeps a plain td. -->
+<section class="panel"><h2>{{商談の内容 または 接客の内容}}</h2>
+  <table>
+    <tr><th>{{項目}}</th><td>{{内容}}<span class="ts">{{m:ss}}</span></td></tr>
+    <tr><th>{{項目}}</th><td class="none">話題に出ず</td></tr>
+  </table>
+</section>
+
+<div class="side">
+  <section class="panel"><h2>{{ネクストアクション または 次の接点}}</h2>
+    <ul><li>{{誰がいつまでに何をするか}}</li></ul>
+  </section>
+  <!-- Always keep: the important fields written as 「話題に出ず」, as questions for the next contact -->
+  <section class="panel tbc"><h2>聞けていないこと</h2>
+    <ul><li>{{次回の確認候補を質問の形で}}</li></ul>
+  </section>
+</div>
+
+</div>
+
+<footer>
+  <p>{{出典:録音のタイトル、録音日、長さ}}</p>
+</footer>
+</div></body></html>
