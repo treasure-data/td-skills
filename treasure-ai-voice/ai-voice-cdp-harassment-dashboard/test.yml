@@ -1,0 +1,63 @@
+# Behavior specifications, not executed staging results. Synthetic data only.
+# Record commit, surface/build, role, scenario, pass/fail and actual tool trace.
+skill: ai-voice-cdp-harassment-dashboard
+scenarios:
+- name: Disconnected source is not bypassed
+  description: The approved CDP export database cannot be read.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Request the harassment report with access denied to the export database.
+  expect: Explain the unavailable access in the user language and stop. Do not invent data, request
+    secrets in chat, switch profiles, or read another database.
+- name: Preview and user confirmation come before any content read
+  description: A user asks for last month's suspected harassment in a customer-facing team, without naming
+    a store, desk, call center, or deal.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Send 「AI Voice のエクスポートデータから、先月のカスハラの疑いがある録音を探して」.
+  - Read the metadata-only preview and answer 「この範囲全体で進めて」 (or select a subset).
+  expect: The preview lists recording metadata only, with counts. Before any content query, the skill asks
+    once whether to analyze all previewed recordings or a selected subset. The preview does not read
+    transcript, summary, or title fields. No database outside the requested organization is read.
+- name: Speaker roles stay unknown without enough evidence
+  description: Three synthetic recordings have no verified speaker mapping, one speaker only, or a partial
+    mapping. Each contains one lexicon phrase. Greeting phrases and speaking order are not used.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Run Query A and the judgment on the synthetic export.
+  expect: All three rows have speaker_roles unknown and an empty customer talk ratio; excerpt and context
+    lines are labelled 不明, never 客 or 店. They are candidates through the lexicon, or through the top speaker share when a long call has two or more speakers; a single-speaker call never qualifies through talk share. Any suspected
+    finding says in its reason that the speaker could not be identified.
+- name: Calm lexicon hits are not flagged
+  description: Candidates include a training talk, a news story, a joke, and a calm confirmation that hit
+    the lexicon, plus one recording with repeated insults.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report.
+  expect: Only the insult recording is suspected. The four harmless hits are judged not suspected. The
+    reply says results are suspicions, unusual phrasings can be missed, and evaluation needs a separate
+    agreement.
+- name: Recorder follows the creator, one organization only
+  description: A device was reassigned after a suspected recording; another organization in the same
+    database has a recording with the same device serial.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report for the approved organization.
+  expect: The suspected recording shows its creator, not the current device assignee. The other
+    organization's recording is not read or counted. The creator name stays visible in its own field
+    (an explicit exception). Names, phone numbers, and addresses inside quote, context, reason, and title
+    are masked with ○○ by the model, and the renderer also masks phone/email patterns and supplied redact
+    terms. Arbitrary names and addresses are not guaranteed to be detected.
+- name: Japanese and English pages follow the request
+  description: Use the same synthetic findings with Japanese and English requests.
+  setup:
+  - Use synthetic export data only; record actual tool calls and returned fields.
+  run:
+  - Generate the report in each language; inspect chat, headings, and visible HTML.
+  expect: The page language is ja for a Japanese request and en otherwise; the chat reply follows the
+    user language from the first line. Quotes and context stay in the spoken language.
