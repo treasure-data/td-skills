@@ -60,6 +60,12 @@ For complete audiences:
 tdx sg pull "Parent Segment Name"   # Pull parent segment data (sets context)
 ```
 
+If the parent segment has no segments or journeys yet, `tdx sg pull` writes nothing, including `tdx.json`. `tdx journey validate` and `push` then fail with "No tdx.json found", and `tdx sg use` does not fix `push`. Create `./segments/<parent segment name>/tdx.json` yourself, using the exact name from `tdx ps list`:
+
+```json
+{"parent_segment": "<parent segment name>"}
+```
+
 ## Commands
 
 The commands below are for complete audiences. Use the **cas** skill's Journeys commands for composable audiences.
