@@ -88,7 +88,7 @@ r as (
     and td_time_range(p.time, {period_start_epoch}, {period_end_epoch})
 ),
 segment_ranked as (
-  select t.organization_id, t.recording_id, t.speaker_id,
+  select t.organization_id, t.recording_id, t.unique_id, t.speaker_id,
          t.start_ms, t.end_ms, t.text, t.updated_at,
          row_number() over (
            partition by t.organization_id, t.unique_id order by t.updated_at desc
@@ -103,7 +103,7 @@ segment_ranked as (
     and t.time >= r.time and t.time < r.time + r.duration_seconds + 1
 ),
 s as (
-  select recording_id, speaker_id, start_ms, end_ms, text
+  select recording_id, unique_id as seg_id, speaker_id, start_ms, end_ms, text
   from segment_ranked
   where rn = 1 and updated_at = latest_updated_at
     and text is not null and start_ms >= 0 and end_ms >= start_ms
@@ -111,7 +111,7 @@ s as (
 -- a segment with no speaker_id keeps a placeholder: it stays in the excerpt as 不明
 -- and is left out of the talk share
 marked as (
-  select recording_id, coalesce(nullif(speaker_id, ''), '(no speaker)') as speaker_id,
+  select recording_id, seg_id, coalesce(nullif(speaker_id, ''), '(no speaker)') as speaker_id,
          start_ms, end_ms, text
   from s
 ),
@@ -147,36 +147,37 @@ agg as (
          sum(case when speaker_id <> '(no speaker)' then 1 else 0 end) as n_speakers
   from side group by 1
 ),
+-- hits are keyed by segment, not by start time: two speakers can start at the same moment
 hitc as (
-  select m.recording_id, m.start_ms, l.category
+  select m.recording_id, m.seg_id, l.category
   from marked m join lexicon l on strpos(m.text, l.pattern) > 0
   group by 1, 2, 3
 ),
 -- where the first lexicon match starts in each hit segment, so the excerpt keeps the matched words
 hitseg as (
-  select m.recording_id, m.start_ms, min(strpos(m.text, l.pattern)) as hit_pos
+  select m.recording_id, m.seg_id, min(strpos(m.text, l.pattern)) as hit_pos
   from marked m join lexicon l on strpos(m.text, l.pattern) > 0
   group by 1, 2
 ),
 hitrec as (
-  select recording_id, count(distinct start_ms) as hit_segments,
+  select recording_id, count(distinct seg_id) as hit_segments,
          array_join(array_distinct(array_agg(category)), ',') as hit_categories
   from hitc group by 1
 ),
 lines0 as (
-  select m.recording_id, m.start_ms, ro.side, m.text,
-         case when h.start_ms is not null then 1 else 0 end as is_hit,
+  select m.recording_id, m.seg_id, m.start_ms, ro.side, m.text,
+         case when h.seg_id is not null then 1 else 0 end as is_hit,
          -- a long hit line is cut around the match (60 characters before it, 30 for 対応者側)
          case when h.hit_pos is null then 1
               when ro.side = 'S' then greatest(1, h.hit_pos - 30)
               else greatest(1, h.hit_pos - 60) end as cut_from,
-         row_number() over (partition by m.recording_id order by m.start_ms) as ord
+         row_number() over (partition by m.recording_id order by m.start_ms, m.seg_id) as ord
   from marked m
   join side ro on ro.recording_id = m.recording_id and ro.speaker_id = m.speaker_id
-  left join hitseg h on h.recording_id = m.recording_id and h.start_ms = m.start_ms
+  left join hitseg h on h.recording_id = m.recording_id and h.seg_id = m.seg_id
 ),
 lines as (
-  select recording_id, start_ms, side, text, is_hit, cut_from,
+  select recording_id, seg_id, start_ms, side, text, is_hit, cut_from,
          max(is_hit) over (partition by recording_id order by ord
                            rows between 3 preceding and 3 following) as near_hit
   from lines0
@@ -185,7 +186,7 @@ ranked as (
   select *, row_number() over (
            partition by recording_id
            order by case when near_hit = 1 then 0 else 1 end,
-                    case when side in ('C', 'U') then 0 else 1 end, start_ms) as pr
+                    case when side in ('C', 'U') then 0 else 1 end, start_ms, seg_id) as pr
   from lines
 ),
 excerpt as (
@@ -200,7 +201,7 @@ excerpt as (
                || substr(text, cut_from, case when side = 'S' then 80 else 140 end)
                || case when length(text) >= cut_from + case when side = 'S' then 80 else 140 end
                        then '…' else '' end
-           order by start_ms), chr(10)) as excerpt
+           order by start_ms, seg_id), chr(10)) as excerpt
   from ranked where pr <= 100 group by 1
 )
 select r.id as recording_id,

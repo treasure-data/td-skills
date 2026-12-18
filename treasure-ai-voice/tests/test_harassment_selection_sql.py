@@ -172,7 +172,7 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
                       verified_role_values=rows)
         # SQLite stand-ins for the ordered and distinct aggregates in the excerpt and hit categories.
         cand = cand.replace("array_join(array_agg(", "ordered_join(", 1)
-        cand = cand.replace(" order by start_ms), chr(10)) as excerpt", ", start_ms, chr(10)) as excerpt", 1)
+        cand = cand.replace(" order by start_ms, seg_id), chr(10)) as excerpt", ", start_ms, chr(10)) as excerpt", 1)
         cand = cand.replace("array_join(array_distinct(array_agg(category)), ',')", "distinct_join(category, ',')", 1)
         assert "array_agg" not in cand and "array_join" not in cand
         return selection + ",\n" + lexicon_cte() + ",\n" + cand
@@ -317,6 +317,24 @@ class HarassmentSelectionSQLTest(unittest.TestCase):
             self.assertIn(stamp, excerpt)
         self.assertNotIn("[10:00]", excerpt)
         self.assertNotIn("[12:00]", excerpt)
+
+
+    def test_segments_starting_at_the_same_moment_are_kept_apart(self):
+        # r10: two speakers start at the same millisecond. Only S1's line is a hit, late in the line.
+        neutral = "先日購入した商品の保証について確認したいのですが" * 7
+        add_recording(self.db, "org-a", "r10", BASE + 1000, 600, updated=1)
+        add_segment(self.db, "org-a", "r10", BASE + 1000, 0, 60, 120, "S1", neutral + "ふざけるな", updated=1)
+        add_segment(self.db, "org-a", "r10", BASE + 1000, 1, 60, 120, "S2", "OTHER_LINE " + neutral, updated=1)
+        add_segment(self.db, "org-a", "r10", BASE + 1000, 2, 200, 260, "S2", "土下座しろ", updated=1)
+        self.db.commit()
+        confirmed = self.confirmed + [("org-a", "r10", BASE + 1000, 600, 1, "COMPLETED")]
+        rows = {r["recording_id"]: dict(r) for r in self.db.execute(
+            self.candidate_sql(confirmed=confirmed, mapping=[])).fetchall()}
+        r10 = rows["r10"]
+        self.assertEqual(r10["hit_segments"], 2)
+        # The other speaker's line is not cut at S1's match position.
+        self.assertIn("不明: OTHER_LINE", r10["excerpt"])
+        self.assertIn("ふざけるな", r10["excerpt"])
 
 
     def test_unconfirmed_recording_is_never_read(self):
