@@ -448,3 +448,8 @@ tests:
     expected: ai-voice-analysis
   - prompt: 直近の打ち合わせのお礼メールを書いて
     expected: ai-voice-followup-email
+
+  # === FDE Foundry to Treasure AI Studio Skill Converter ===
+
+  - prompt: "Convert an existing Treasure AI Foundry project into a TAIS skill"
+    expected: fde-foundry-to-skill-converter
