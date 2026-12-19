@@ -70,6 +70,9 @@ tests:
   - prompt: "Set up an activation to export segment data to Google Ads"
     expected: activation
 
+  - prompt: "Create a segment activation using our existing batch activation template and keep its locked settings"
+    expected: activation
+
   - prompt: "Export my segment to S3 and join in each customer's recent purchases and page views alongside the profile columns"
     expected: activation
 
