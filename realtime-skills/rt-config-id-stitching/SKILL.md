@@ -406,6 +406,6 @@ After configuring ID stitching:
 
 ## Resources
 
-- [ID Stitching Documentation](https://docs.treasuredata.com/display/public/PD/ID+Stitching)
-- [Profile Merging Guide](https://docs.treasuredata.com/display/public/PD/Profile+Merging)
-- [Regex Pattern Reference](https://docs.treasuredata.com/display/public/PD/Regular+Expressions)
+- [Real-Time ID Stitching Overview](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-id-stitching-overview)
+- [Reading a Profile Merge in the Identity Logs](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-identity-log-tables#profile-change-types)
+- [ID Stitching Keys and Regex Validation](https://docs.treasure.ai/products/customer-data-platform/real-time/creating-a-real-time-configuration#define-id-stitching-keys)

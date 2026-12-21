@@ -453,6 +453,6 @@ After configuring activations:
 
 ## Resources
 
-- [Activation Types Documentation](https://docs.treasuredata.com/display/public/PD/RT+Activations)
-- [Webhook Best Practices](https://docs.treasuredata.com/display/public/PD/Webhook+Guide)
-- [Salesforce Integration](https://docs.treasuredata.com/display/public/PD/Salesforce+Connector)
+- [Real-Time Connectors and Integrations](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-2-0-connectors-integrations)
+- [Webhook Output Streaming](https://docs.treasure.ai/products/customer-data-platform/journey-orchestration/realtime/creating-a-real-time-triggered-activation#webhook-output-streaming)
+- [Salesforce Activation Examples in This Skill](#salesforce-examples)

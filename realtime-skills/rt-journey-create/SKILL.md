@@ -390,5 +390,5 @@ POST   /entities/realtime_journeys/:id/disable  # Disable
 
 ## Resources
 
-- [RT Triggers Documentation](https://docs.treasuredata.com/display/public/PD/RT+Triggers)
-- [CDP API Reference](https://docs.treasuredata.com/display/public/PD/CDP+API)
+- [Creating a Real-Time Journey](https://docs.treasure.ai/products/customer-data-platform/journey-orchestration/realtime/creating-a-real-time-journey)
+- [CDP API Reference](https://docs.treasure.ai/apis/td_cdp_api-public)

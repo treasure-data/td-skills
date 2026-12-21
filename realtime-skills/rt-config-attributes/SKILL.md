@@ -384,5 +384,5 @@ After configuring attributes:
 
 ## Resources
 
-- [RT Attributes Documentation](https://docs.treasuredata.com/display/public/PD/RT+Attributes)
-- [Data Sensitivity Guide](https://docs.treasuredata.com/display/public/PD/Data+Privacy)
+- [Real-Time Attributes Overview](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-attributes-overview)
+- [Sensitivity Levels in This Skill](#sensitivity-levels)
