@@ -253,62 +253,27 @@ Tips for triggering skills:
 - Use the word "skill" in your request
 - Be specific about what you want to accomplish
 
-## Creating Your Own TD Skills
+## Contributing
 
-To add a new TD-specific skill:
+Anyone can add or improve a skill. Work on a branch in this repository or in a fork. Treasure Data Engineering reviews and merges pull requests (PRs).
 
-1. Create a new directory under the appropriate category:
-   ```bash
-   mkdir sql-skills/your-skill-name
-   # or
-   mkdir workflow-skills/your-skill-name
-   # or
-   mkdir field-agent-skills/your-skill-name
-   ```
+**This repository is public.** Keep customer data, credentials, and private details out of files, examples, test prompts, and PRs. Use synthetic examples. For customer-specific changes, copy the skill into a Work Folder and customize it there.
 
-2. Create a `SKILL.md` file with YAML frontmatter (see [template-skill](./template-skill/SKILL.md))
+**Changing `tdx-skills/`?** If you can access [the upstream repository](#tdx-cli-skills), make the change in `treasure-data/tdx` first, then update the Marketplace copy here. Otherwise, open a PR here directly.
 
-3. Update `.claude-plugin/marketplace.json` to register the new skill:
-   ```json
-   {
-     "name": "sql-skills",
-     "skills": [
-       "./sql-skills/trino",
-       "./sql-skills/hive",
-       "./sql-skills/your-skill-name"  // Add your skill path here (must start with ./)
-     ]
-   }
-   ```
+### Creating Your Own TD Skills
 
-4. Add trigger tests to `tests/trigger-tests.yml`:
-   ```yaml
-   - prompt: "A realistic prompt that should trigger your skill"
-     expected: your-skill-name
-   ```
+1. Add a directory under the appropriate plugin, for example `field-agent-skills/your-skill-name/`.
+2. Start with the [skill template](./template-skill/SKILL.md). Set `name` and `description` in the YAML front matter of `SKILL.md`. Describe when to use the skill.
+3. Add the directory path (for example, `"./field-agent-skills/your-skill-name"`) to the plugin's `skills` array in [the Marketplace manifest](./.claude-plugin/marketplace.json).
 
-5. Run `./tests/run-tests.sh` to verify your skill triggers correctly
+### Testing
 
-## Releasing Skills
+Add or update [trigger tests](#trigger-tests) and run them. Also try the skill manually in Claude Code. Check that it produces the expected result for the use case you describe in the PR.
 
-**Treat a merge to `main` as a release.** Treasure AI Studio and Treasure Work can pick up changes from `main` when they refresh the Marketplace. No tag or separate Stable promotion is required.
+#### Trigger Tests
 
-In your pull request, describe how you tested the skill and what you observed. An engineer reviews the change and merges it after the required checks pass.
-
-## Testing
-
-### Trigger Tests
-
-Every skill must have trigger tests to verify it activates for realistic user prompts.
-
-```bash
-# Run all trigger tests
-./tests/run-tests.sh
-
-# Run with verbose output
-./tests/run-tests.sh --verbose
-```
-
-Tests are defined in `tests/trigger-tests.yml`:
+Every skill needs realistic prompts in [`tests/trigger-tests.yml`](./tests/trigger-tests.yml). Use the skill's `name` as the expected result.
 
 ```yaml
 tests:
@@ -318,23 +283,47 @@ tests:
     expected: segment
 ```
 
-**Philosophy**: Test prompts should be realistic. If a test fails, consider improving the skill description rather than making the prompt artificially specific.
+Run [the test script](./tests/run-tests.sh) from the repository root. You need `yq` and a signed-in Claude Code CLI.
 
-## Contributing
+```bash
+./tests/run-tests.sh
+```
 
-To contribute a new skill or improve an existing one:
+Check the final pass and fail counts. If the script exits without a summary, the run is incomplete. Use `./tests/run-tests.sh --verbose` to see individual results. If a test fails, try improving the skill description before making the prompt more specific.
 
-1. Create or update the skill in a feature branch
-2. Add trigger tests to `tests/trigger-tests.yml`
-3. Run `./tests/run-tests.sh` to verify triggers work
-4. Test the skill manually with Claude Code
-5. Submit a pull request with clear documentation
+### Opening a pull request
+
+Use the [PR template](./.github/pull_request_template.md). Keep all four headings and fill in each section.
+
+| Section | What to include |
+| --- | --- |
+| Customer use case | Who needs the skill and what problem does it solve? |
+| Quality verification | What did you test, what happened, and what remains unverified? |
+| Owner, support, and handoff | Who will maintain the skill, answer questions, and arrange a handoff? |
+| Impact on existing users | What changes for users? Explain any migration steps or write `None` if there is no impact. |
+
+The skill owner decides what testing is sufficient, verifies the skill, answers questions, and addresses issues after release. Owners arrange a handoff before leaving the role.
+
+- **Opt-in skills.** If you contribute a new skill, you own it. For an existing skill, name its maintainer and explain any ownership change.
+- **Skills enabled by default.** The responsible Engineering team owns the skill. Include its GitHub handle (`@treasure-data/team`) in **Owner, support, and handoff**. This applies to `tdx-skills` in both Treasure AI Studio and Treasure Work, and to `sql-skills` and `workflow-skills` in Treasure Work.
+
+### Review and merge
+
+Mark a draft PR ready for review when you finish testing. GitHub requests reviewers based on [CODEOWNERS](./.github/CODEOWNERS).
+
+- If AI Group and FDE are both listed for the same files, either team can approve those files.
+- For changes under `tdx-skills/`, GitHub also requests Product review. Engineering normally waits for Product feedback but can proceed with Engineering approval if that review is delayed.
+- If you change only the root `README.md`, `.claude-plugin/marketplace.json`, or both, ask the responsible Engineering team for review in the PR. These files have no automatic Engineering reviewer assignment.
+
+The approving engineer merges the PR once all required checks and reviews pass. The skill owner remains responsible for quality verification.
+
+## Releasing Skills
+
+**Treat a merge to `main` as a release.** Treasure AI Studio and Treasure Work can pick up changes from `main` when they refresh the Marketplace. No tag or separate Stable promotion is required.
 
 ## Support
 
-For questions or issues:
-- Open an issue in this repository
-- Contact the Data Engineering team
+[Open a GitHub issue](https://github.com/treasure-data/td-skills/issues/new) with the skill name, what you expected, and what happened. Use a minimal example with synthetic data. Issues are public.
 
 ## License
 
