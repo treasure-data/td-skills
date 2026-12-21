@@ -25,6 +25,8 @@ side = ceil(width * 0.06) if placement == "reels" else 0
 top = ceil(height * 0.14) if placement in ("stories", "reels") else 0
 bottom = height - ceil(height * {"stories": 0.20, "reels": 0.35}.get(placement, 0))
 right = width - side
+# Pass these coordinates and the placement key to the editor for later adjustments.
+safe_bounds = {"left": side, "top": top, "right": right, "bottom": bottom}
 base_path = Path.cwd() / f"{placement}-{concept_slug}_base.png"
 overlay_path = base_path.with_name(f"{placement}-{concept_slug}_with_logo.png")
 

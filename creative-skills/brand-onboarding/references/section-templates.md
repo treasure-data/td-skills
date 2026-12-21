@@ -4,7 +4,7 @@ Markdown templates for each section of the generated `brand-guidelines.md` file.
 
 ### Phase 1-Only Note
 
-When user completes only Phase 1 and chooses "Start using now", mark Sections 5-7 with:
+When the user chooses "Start using now", use the [Phase 1 checklist](#phase-1-checklist) for Section 8. Replace the contents of **each** of Sections 5–7 with the following note:
 
 ```markdown
 **Status**: *Optional - Not yet configured*
@@ -425,6 +425,24 @@ Words that contradict our voice or sound inauthentic:
 ---
 
 ## Section 8 Template: Compliance Checklist
+
+Choose one checklist. Keep only criteria the user configured and fill in their actual values. Omit unused fields and unresolved placeholders.
+
+### Phase 1 checklist
+
+```markdown
+## 8. Compliance Checklist
+
+Partial review of configured brand guidelines
+
+- Does the copy follow the documented voice attributes and tone for this context?
+- Do the colors and typography match the configured visual identity?
+- Do any supplied logo and imagery follow the documented usage rules?
+```
+
+### Full checklist
+
+Use this version after the user completes Sections 5–7.
 
 ```markdown
 ## 8. Compliance Checklist

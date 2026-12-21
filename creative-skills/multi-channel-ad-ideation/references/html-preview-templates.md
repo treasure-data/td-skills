@@ -658,6 +658,12 @@ Includes semi-transparent safe zone overlays to visualize restricted areas.
         <span style="font-size:10px;color:rgba(255,0,0,0.5);padding:4px;">⚠ Safe zone — top 14%</span>
       </div>
 
+      <!-- Reels side controls. Both strips collapse to zero width for Stories. -->
+      <div aria-hidden="true" style="position:absolute;top:14%;bottom:{{bottom_safe_zone_percent}};left:0;
+                  width:{{side_safe_zone_percent}};background:rgba(255,0,0,0.08);pointer-events:none;"></div>
+      <div aria-hidden="true" style="position:absolute;top:14%;bottom:{{bottom_safe_zone_percent}};right:0;
+                  width:{{side_safe_zone_percent}};background:rgba(255,0,0,0.08);pointer-events:none;"></div>
+
       <!-- Safe zone overlay: bottom (20% for Stories, 35% for Reels) -->
       <div style="position:absolute;bottom:0;left:0;right:0;height:{{bottom_safe_zone_percent}};
                   background:rgba(255,0,0,0.08);border-top:1px dashed rgba(255,0,0,0.3);">
@@ -683,6 +689,7 @@ Includes semi-transparent safe zone overlays to visualize restricted areas.
 
 **Variable placeholders**:
 - `{{bottom_safe_zone_percent}}`: `20%` for Stories, `35%` for Reels
+- `{{side_safe_zone_percent}}`: `0%` for Stories, `6%` on each side for Reels
 - Other placeholders same as square template
 
 ---

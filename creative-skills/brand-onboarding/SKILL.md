@@ -171,7 +171,7 @@ WCAG 2.1 AA compliance: color contrast (4.5:1), alt text requirement, min font s
 
 **1. Generate File**
 - Create/update `brand-guidelines.md` with completed sections
-- Phase 1 only: Sections 5-7 marked "Optional - Not yet configured"
+- Phase 1 only: mark Sections 5–7 "Optional - Not yet configured" and use the [Phase 1 checklist for Section 8](references/section-templates.md#phase-1-checklist).
 
 **2. Validate**
 - Phase 1: Voice (2-4 attributes), 2+ colors with hex codes, typography, 1+ tone
@@ -266,15 +266,15 @@ All creative skills auto-detect `brand-guidelines.md` in project root and use it
 
 After onboarding completes:
 
-**Immediate actions**:
-1. Guidelines saved to project root
-2. Validated with sample ad (~100% compliant)
-3. Ready for all creative skills
+**Report the actual outcome**:
+1. Link to the saved guidelines and identify the sections configured.
+2. If a sample was reviewed, report the measured points earned and possible, the dimensions assessed and any gaps. If no review ran, say so and omit the score.
+3. Label a Phase 1 review as incomplete and list unassessed dimensions. Use a compliance tier only for a complete eight-dimension review. Report setup progress separately.
 
 **Use your guidelines**:
 - "Create email ads for product launch" → Uses your brand automatically
 - "Review this Instagram post for brand compliance" → Checks against your standards
-- "Generate SMS campaign for sale" → Applies your voice and legal requirements
+- "Generate SMS campaign for sale" → Applies configured voice and flags missing legal guidance
 
 **Update later**:
 - "Update my brand CTA color to #FF6B35"

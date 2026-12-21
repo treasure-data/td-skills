@@ -57,11 +57,12 @@ Python/Pillow (auto-applies config to FULL-RES image)
 
 ## Step 1: Build the Data Prop
 
-Set `width` and `height` to the selected base PNG dimensions, and supply positions in those pixels using the actual composition. Keep text and logos within the [placement safe zones](../instagram/SKILL.md#safe-zones). This example uses a square image.
+Set `width` and `height` to the selected base PNG dimensions, and supply positions in those pixels using the actual composition. Keep text and logos within the [placement safe zones](../instagram/SKILL.md#safe-zones). Set `placement` and copy `safe_bounds` into `safeBounds` from the [compositor](../../references/compositor.md) for this base PNG. Bounds are full-resolution pixel coordinates with exclusive right and bottom edges. For example, 1440×2560 Reels uses left 87, top 359, right 1353 and bottom 1664. The example below uses a square Profile Feed image.
 
 ```json
 {
-  "width": 1080, "height": 1080,
+  "width": 1080, "height": 1080, "placement": "profile-feed",
+  "safeBounds": { "left": 0, "top": 0, "right": 1080, "bottom": 1080 },
   "bgGradient": "linear-gradient(135deg, #1e3a5f 0%, #2a4a3f 30%, #3d5a3a 60%, #1a2f1a 100%)",
   "headline": {
     "text": "Adventure Awaits", "x": 540, "y": 992,
@@ -124,7 +125,7 @@ while time.time() - start < TIMEOUT:
         last_hash = clip_hash
         try:
             config = json.loads(clip)
-            if all(k in config for k in ["headline", "brand", "logo", "gradient"]):
+            if isinstance(config, dict) and all(k in config for k in ["width", "height", "placement", "safeBounds", "headline", "brand", "logo", "gradient"]):
                 with open(MARKER_FILE, "w") as f:
                     json.dump(config, f)
                 print("EDITOR_CONFIG_DETECTED")
@@ -159,9 +160,18 @@ var data=props.data;
 var mk=function(s,k,v){s(function(p){var o={};o[k]=v;return Object.assign({},p,o);});};
 var _t=useState("headline"),tab=_t[0],sT=_t[1],_h=useState(data.headline),hl=_h[0],sH=_h[1],_b=useState(data.brand),br=_b[0],sB=_b[1],_l=useState(data.logo||{x:884,y:40,width:100,opacity:100,tint:null,variant:"auto"}),lo=_l[0],sL=_l[1],_g=useState(data.gradient),gr=_g[0],sG=_g[1],_d=useState(null),dg=_d[0],sD=_d[1],_a=useState(null),ap=_a[0],sA=_a[1],W=data.width,H=data.height,sc=512/Math.max(W,H),D=W*sc,E=H*sc;
 var mm=function(ev){if(!dg)return;var el=document.querySelector("[data-cv]");if(!el)return;var r=el.getBoundingClientRect(),x=Math.max(0,Math.min(W,Math.round((ev.clientX-r.left)*W/r.width))),y=Math.max(0,Math.min(H,Math.round((ev.clientY-r.top)*H/r.height)));(dg==="headline"?sH:dg==="brand"?sB:sL)(function(p){return Object.assign({},p,{x:x,y:y});});};
-var cfg=JSON.stringify({headline:hl,brand:br,logo:lo,gradient:gr},null,2);
+var cfg=JSON.stringify({width:W,height:H,placement:data.placement,safeBounds:data.safeBounds,headline:hl,brand:br,logo:lo,gradient:gr},null,2);
 var doApply=function(){var t=document.createElement("textarea");t.value=cfg;t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(x){}document.body.removeChild(t);sA("r");};
-var gOv=useMemo(function(){if(gr.style==="none")return null;var a=(gr.alphaMax/255).toFixed(2),h=({subtle:25,medium:30,heavy:40})[gr.style]||30,z="rgba(0,0,0,0)",f="rgba(0,0,0,"+a+")",b={position:"absolute",left:0,right:0,pointerEvents:"none"};if(gr.position==="bottom")return Object.assign({},b,{bottom:0,height:h+"%",background:"linear-gradient(to bottom,"+z+","+f+")"});if(gr.position==="top")return Object.assign({},b,{top:0,height:h+"%",background:"linear-gradient(to top,"+z+","+f+")"});return Object.assign({},b,{top:((100-h)/2)+"%",height:h+"%",background:"radial-gradient(ellipse at center,"+f+" 0%,"+z+" 100%)"});},[gr]);
+var gOv=useMemo(function(){
+  if(gr.style==="none")return null;
+  var bounds=data.safeBounds,top=bounds.top,bottom=bounds.bottom;
+  var fraction=({subtle:0.25,medium:0.30,heavy:0.40})[gr.style];
+  var span=Math.floor((bottom-top)*fraction);
+  var edge=gr.position==="top"?top:gr.position==="center"?Math.floor((top+bottom)/2):bottom;
+  var stop=function(y,a){return "rgba(0,0,0,"+a+") "+(100*y/H)+"%";};
+  var stops=[stop(edge-span,0),stop(edge,gr.alphaMax/255),stop(edge+span,0)];
+  return {position:"absolute",inset:0,pointerEvents:"none",background:"linear-gradient(to bottom,"+stops.join(",")+")"};
+},[gr,data.safeBounds,H]);
 var bn=function(l,a,fn){return e("button",{onClick:fn,className:"flex-1 py-1 text-xs font-medium rounded-md "+(a?"bg-blue-600 text-white":"bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400")},l);};
 var sl=function(l,v,mn,mx,fn){return e("div",null,e("label",{className:L},l),e("input",{type:"range",min:""+mn,max:""+mx,value:v,onChange:function(ev){fn(parseInt(ev.target.value));},className:R}));};
 var cp=function(v,fn,items){return e("div",null,e("div",{className:"flex flex-wrap gap-1.5 mb-1"},items.map(function(c,i){var ac=c===v||(c!==null&&v!==null&&(v+"").toUpperCase()===(c+"").toUpperCase());return e("button",{key:i,onClick:function(){fn(c);},className:"w-6 h-6 rounded-full border-2 "+(ac?"border-blue-500 ring-2 ring-blue-300":"border-gray-300 dark:border-gray-600"),style:{backgroundColor:c||"#f0f0f0"}},c===null?e("span",{style:{fontSize:"14px",lineHeight:"20px"}},"\u2205"):null);})),e("input",{type:"text",value:v||"",onChange:function(ev){fn(ev.target.value||null);},className:"w-full px-2 py-1 text-xs font-mono rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 outline-none",placeholder:"#hex"}));};
@@ -195,6 +205,12 @@ gradient = config["gradient"]
 # Ask for the source path if the user has not selected an image.
 img = Image.open("<absolute path to the selected _base.png>").convert("RGBA")
 width, height = img.size
+if (config["width"], config["height"]) != img.size:
+    raise ValueError("Reopen the editor with the selected image dimensions")
+bounds = config["safeBounds"]
+top, bottom = bounds["top"], bounds["bottom"]
+if not (0 <= top < bottom <= height and 0 <= bounds["left"] < bounds["right"] <= width):
+    raise ValueError("Invalid placement bounds")
 
 # --- Logo compositing ---
 if logo_cfg:
@@ -245,18 +261,12 @@ if gradient["style"] != "none":
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw_ov = ImageDraw.Draw(overlay)
     height_pct = {"subtle": 0.25, "medium": 0.30, "heavy": 0.40}.get(gradient["style"], 0.30)
-    grad_h = int(height * height_pct)
+    grad_h = max(1, int((bottom - top) * height_pct))
     alpha_max = gradient.get("alphaMax", 180)
-    pos = gradient.get("position", "bottom")
-    for y_step in range(grad_h):
-        alpha = int(alpha_max * (y_step / grad_h))
-        if pos == "top":
-            y_pos = grad_h - y_step
-        elif pos == "center":
-            y_pos = (height // 2) - (grad_h // 2) + y_step
-        else:
-            y_pos = height - grad_h + y_step
-        draw_ov.rectangle([(0, y_pos), (width, y_pos)], fill=(0, 0, 0, alpha))
+    edge = {"top": top, "center": (top + bottom) // 2, "bottom": bottom}[gradient["position"]]
+    for row in range(height):
+        alpha = max(0, int(alpha_max * (1 - abs(row - edge) / grad_h)))
+        draw_ov.line((0, row, width, row), fill=(0, 0, 0, alpha))
     img = Image.alpha_composite(img, overlay)
 
 # --- Font loader ---
@@ -313,7 +323,8 @@ Then: `mcp__work__open_file(path="/tmp/instagram_ad_edited.png")`
 
 ```json
 {
-  "width": 1080, "height": 1080,
+  "width": 1080, "height": 1080, "placement": "profile-feed",
+  "safeBounds": { "left": 0, "top": 0, "right": 1080, "bottom": 1080 },
   "bgGradient": "CSS linear-gradient matching image colors",
   "headline": { "text": "str", "x": "px", "y": "px", "fontSize": "16-120",
                 "fontFamily": "helvetica|serif|sans", "color": "#hex",
@@ -328,7 +339,7 @@ Then: `mcp__work__open_file(path="/tmp/instagram_ad_edited.png")`
 }
 ```
 
-**Pillow mapping**: `align:center` → `draw_x = x - tw//2`, `align:right` → `draw_x = x - tw`, `align:left` → `draw_x = x`. Logo `variant:auto` samples background luminance (WCAG formula) at logo position — dark (<128) uses light logo, light (>=128) uses dark logo. Gradient `style` maps to height: subtle=25%, medium=30%, heavy=40%.
+**Pillow mapping**: `align:center` → `draw_x = x - tw//2`, `align:right` → `draw_x = x - tw`, `align:left` → `draw_x = x`. Logo `variant:auto` samples background luminance (WCAG formula) at logo position — dark (<128) uses light logo, light (>=128) uses dark logo. Gradient `style` sets the fade distance to 25%, 30% or 40% of the usable height for subtle, medium or heavy. Peak opacity aligns with the selected edge or center of the safe area.
 
 ---
 
