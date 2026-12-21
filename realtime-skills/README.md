@@ -296,6 +296,6 @@ See repository LICENSE file.
 
 ## Support
 
-- Documentation: https://docs.treasuredata.com/products/customer-data-platform/real-time/real-time
+- Documentation: https://docs.treasure.ai/products/customer-data-platform/real-time/real-time
 - Issues: https://github.com/treasure-data/td-skills/issues
 - CSM: Contact your Treasure Data Customer Success Manager

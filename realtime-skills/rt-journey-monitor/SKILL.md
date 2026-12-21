@@ -428,6 +428,6 @@ After monitoring setup:
 
 ## Resources
 
-- [Activation Logs Documentation](https://docs.treasuredata.com/products/customer-data-platform/real-time/reviewing-real-time-triggered-activation-logs)
-- [Monitoring Best Practices](https://docs.treasuredata.com/products/customer-data-platform/real-time/reviewing-real-time-triggered-activation-logs)
-- [Troubleshooting Guide](https://docs.treasuredata.com/products/customer-data-platform/real-time/real-time)
+- [Reviewing Real-Time Triggered Activation Logs](https://docs.treasure.ai/products/customer-data-platform/real-time/reviewing-real-time-triggered-activation-logs)
+- [Real-Time Observability and Logs](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-observability-and-logs)
+- [Tracing Real-Time Events](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time-observability-event-tracking)

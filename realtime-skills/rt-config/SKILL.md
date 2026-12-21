@@ -364,5 +364,5 @@ After RT configuration:
 
 ## Resources
 
-- [RT 2.0 Documentation](https://docs.treasuredata.com/products/customer-data-platform/real-time/real-time)
-- [Parent Segment Guide](https://docs.treasuredata.com/products/customer-data-platform/data-workbench/parent-segments)
+- [Real-Time 2.0 Overview](https://docs.treasure.ai/products/customer-data-platform/real-time/real-time)
+- [Parent Segments](https://docs.treasure.ai/products/customer-data-platform/data-workbench/parent-segments)

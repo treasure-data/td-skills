@@ -318,5 +318,5 @@ After configuring events:
 
 ## Resources
 
-- [RT 2.0 Events Documentation](https://docs.treasuredata.com/products/customer-data-platform/real-time/real-time)
-- [Regex Pattern Reference](https://docs.treasuredata.com/products/customer-data-platform/real-time/real-time)
+- [Configure Event Definitions](https://docs.treasure.ai/products/customer-data-platform/real-time/creating-a-real-time-configuration#configure-event-definitions)
+- [Event Filter Comparison Operators](https://docs.treasure.ai/products/customer-data-platform/real-time/creating-a-real-time-configuration#about-comparison-operators-for-event-definition-filters)

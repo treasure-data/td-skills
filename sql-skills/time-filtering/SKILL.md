@@ -97,4 +97,4 @@ select count(*) from mydb.events where td_interval(time, '-1d', 'JST') -- JST
 
 ## Resources
 
-- https://docs.treasuredata.com/products/customer-data-platform/data-workbench/queries/sql-reference/td_trino_function_reference#td_interval
+- https://docs.treasure.ai/products/customer-data-platform/data-workbench/queries/sql-reference/td_trino_function_reference#td_interval
