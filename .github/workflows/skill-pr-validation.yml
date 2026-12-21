@@ -21,9 +21,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify Dependabot npm update
+        id: dependabot
+        if: >-
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          startsWith(github.head_ref, 'dependabot/npm_and_yarn/') &&
+          github.event.pull_request.commits == 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          verified=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" \
+            --jq '.author.login == "dependabot[bot]" and .committer.login == "web-flow" and .commit.verification.verified')
+          echo "verified=$verified" >> "$GITHUB_OUTPUT"
       - name: Validate PR information and skill files
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEPENDABOT_NPM_PR: ${{ steps.dependabot.outputs.verified }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: ruby .github/scripts/skill-pr.rb validate "$BASE_SHA" "$HEAD_SHA"

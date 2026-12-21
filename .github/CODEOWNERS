@@ -6,6 +6,10 @@
 /fde-ai-signals-custom-agent-skills/ @treasure-data/fde-group
 /treasure-ai-voice/ @treasure-data/conversational-intelligence
 
+# Developers review npm manifests and lockfiles across all plugins.
+**/package.json @treasure-data/developers
+**/package-lock.json @treasure-data/developers
+
 # For changes limited to these shared files, the author finds an Engineering reviewer.
 /.claude-plugin/marketplace.json
 /README.md
