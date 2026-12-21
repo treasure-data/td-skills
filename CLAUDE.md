@@ -22,8 +22,9 @@ sql-skills/
   ├── trino/SKILL.md            # Trino query expertise
   └── hive/SKILL.md             # Hive query expertise
 workflow-skills/
-  ├── digdag/SKILL.md           # Digdag workflow creation
-  └── management/SKILL.md       # Workflow debugging/optimization
+  ├── digdag/SKILL.md           # Workflow authoring (.dig files)
+  │   └── references/           # Operator, pattern, runtime, scheduling references
+  └── dbt/SKILL.md              # dbt with TD Trino
 template-skill/SKILL.md         # Template for new skills
 ```
 
@@ -183,7 +184,7 @@ For comprehensive guidance including workflows, templates, anti-patterns, and ex
 
 ## Repository Management
 
-This is a documentation-only repository with no build, lint, or test commands. Changes should follow the branch and pull request workflow.
+Submit changes through a pull request. Treat each merge to `main` as a Marketplace release.
 
 ### Making Changes via Pull Request
 
@@ -198,36 +199,17 @@ git commit -m "feat: add [skill-name]" # or "docs: update [description]"
 git push -u origin descriptive-branch-name
 
 # Create PR
-gh pr create --title "Add [feature]" --body "Description of changes"
+gh pr create --title "Add [feature]"  # Complete the PR template
 ```
 
-### Release Channels
+### Optional prerelease tags
 
-Skills are published through two channels:
+Treasure AI Studio and Treasure Work can pick up Marketplace updates from `main` without a tag.
+For a versioned snapshot, maintainers listed in `.github/maintainers.yml` can run
+`./scripts/release.sh` on `main`. It pushes a tag and `release-notes.yml` creates a GitHub prerelease.
 
-- **next** — prerelease tags on `main` (`vYYYY.M.patch`). Created by maintainers, available for early testing.
-- **stable** — promoted GitHub releases (prerelease flag removed). Used by tdx and Treasure Studio.
-
-### Release Workflow
-
-Only maintainers listed in `.github/maintainers.yml` can create releases.
-
-```bash
-# 1. (Optional) Run trigger tests before releasing
-./scripts/release.sh test
-
-# 2. Tag a new prerelease on main (next channel)
-./scripts/release.sh
-
-# 3. Create a PR to promote the latest next release to stable
-./scripts/release.sh promote
-
-# 4. Check current channel status
-./scripts/release.sh status
-```
-
-- `release.sh` (no args) computes the next `vYYYY.M.patch` version, tags `main`, and pushes. The `release-notes.yml` GitHub Action auto-creates a GitHub prerelease.
-- `release.sh promote` creates a PR that updates `.stable-version` on the orphan `release` branch. An engineer must review and merge the PR. The `promote-stable.yml` GitHub Action then removes the prerelease flag, making it the latest stable release.
+Use `./scripts/release.sh test` to run trigger tests without tagging and
+`./scripts/release.sh status` to see the current remote commit and recent tags.
 
 ### Versioning
 

@@ -51,7 +51,6 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 ### Workflow Skills
 
 - **[workflow-skills/digdag](./workflow-skills/digdag)** - Design and implement Treasure Workflow with proper error handling
-- **[workflow-skills/workflow-management](./workflow-skills/workflow-management)** - Manage, debug, and optimize existing Treasure Workflows
 - **[workflow-skills/dbt](./workflow-skills/dbt)** - Use dbt (data build tool) with TD Trino, includes setup, TD-specific macros, and incremental models
 
 ### SDK Skills
@@ -61,16 +60,21 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 
 ### TDX CLI Skills
 
+This repository distributes the Marketplace copy of `tdx-skills`. The upstream source is [`plugins/tdx-skills/skills/` in `treasure-data/tdx`](https://github.com/treasure-data/tdx/tree/main/plugins/tdx-skills/skills) (Treasure Data GitHub access required).
+
+If you have upstream access, make changes there first, then update the copy here. Otherwise, you can propose changes by opening a pull request in this repository.
+
 - **[tdx-skills/tdx-basic](./tdx-skills/tdx-basic)** - Core [tdx](https://tdx.treasuredata.com) CLI operations for managing TD from command line: databases, tables, queries, and context management
+- **[tdx-skills/ai-decision](./tdx-skills/ai-decision)** - Classify and score text, images, or query result rows with structured questions using `tdx ai decision`
 - **[tdx-skills/parent-segment](./tdx-skills/parent-segment)** - Manage CDP parent segments with YAML-based configuration for master tables, attributes, and behaviors
 - **[tdx-skills/segment](./tdx-skills/segment)** - Manage CDP child segments with rules, activations, and folder organization
 - **[tdx-skills/validate-segment](./tdx-skills/validate-segment)** - Validate segment YAML configurations against CDP API spec for correct operators, time units, and field names
 - **[tdx-skills/journey](./tdx-skills/journey)** - Create CDP journey definitions in YAML with stages, steps (wait, activation, decision_point, ab_test, merge, jump, end), and simulation workflow
 - **[tdx-skills/validate-journey](./tdx-skills/validate-journey)** - Validate journey YAML configurations for correct step types, parameters, and segment references
 - **[tdx-skills/connector-config](./tdx-skills/connector-config)** - Configure connector_config for segment/journey activations using `tdx connection schema` to discover fields
-- **[tdx-skills/agent](./tdx-skills/agent)** - Build LLM agents using `tdx agent pull/push` with YAML/Markdown config, tools, and knowledge bases
-- **[tdx-skills/agent-test](./tdx-skills/agent-test)** - Run automated tests for LLM agents using `tdx agent test` with test.yml format and judge evaluation
-- **[tdx-skills/agent-prompt](./tdx-skills/agent-prompt)** - Write effective system prompts for TD AI agents with role definition, constraints, and output formatting
+- **[tdx-skills/foundry-agent](./tdx-skills/foundry-agent)** - Build Treasure AI Foundry agents using `tdx agent pull/push` with YAML/Markdown config, tools, and knowledge bases
+- **[tdx-skills/foundry-agent-test](./tdx-skills/foundry-agent-test)** - Run automated tests for Treasure AI Foundry agents using `tdx agent test` with test.yml format and judge evaluation
+- **[tdx-skills/foundry-agent-prompt](./tdx-skills/foundry-agent-prompt)** - Write effective system prompts for Treasure AI Foundry agents with role definition, constraints, and output formatting
 - **[tdx-skills/workflow](./tdx-skills/workflow)** - Manage TD workflows via `tdx wf` commands: project sync, run, sessions, timeline, attempts, retry, and secrets
 - **[tdx-skills/parent-segment-analysis](./tdx-skills/parent-segment-analysis)** - Query and analyze CDP parent segment output databases: customers table, behavior tables, and attribute exploration
 - **[tdx-skills/engage](./tdx-skills/engage)** - Manage Treasure Engage email templates and campaigns using `tdx engage` with YAML+HTML configs, preview, and deployment
@@ -102,6 +106,54 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 - **[studio-skills/schedule-review](./studio-skills/schedule-review)** - Review and validate scheduled tasks before enabling, with structural and quality checks via parallel sub-agents
 - **[studio-skills/web-search](./studio-skills/web-search)** - Web search and URL content extraction using `web_search` with query optimization, search operators, and structured research patterns
 
+### Treasure Work Skills
+
+Mirror of `studio-skills` updated for the renamed `mcp__work__*` MCP namespace (formerly `mcp__tdx-studio__*`). Use this plugin with builds that ship the `work` MCP server name.
+
+- **[treasure-work-skills/work](./treasure-work-skills/work)** - Manage workspace documents (items, goals, notes, guides, references) using file operations with YAML frontmatter, wiki-links, and status lifecycles
+- **[treasure-work-skills/skill-creator](./treasure-work-skills/skill-creator)** - Create, write, and optimize custom skills (SKILL.md files) in Treasure Work with description optimization and writing patterns
+- **[treasure-work-skills/react-dashboard](./treasure-work-skills/react-dashboard)** - Build interactive React dashboards in Treasure Work using `render_react` for custom components beyond `render_chart`
+- **[treasure-work-skills/work-agent](./treasure-work-skills/work-agent)** - Create and configure agents in Treasure Work: AGENTS.md authoring, `agent_*` MCP tools, on-demand vs scheduled (cron) lifecycle (draft → active → paused), and chat-based result inspection
+- **[treasure-work-skills/agent-review](./treasure-work-skills/agent-review)** - Review and validate agents before activating, with structural (AGENTS.md schema) and quality checks via parallel sub-agents
+- **[treasure-work-skills/web-search](./treasure-work-skills/web-search)** - Web search and URL content extraction using `web_search` with query optimization, search operators, and structured research patterns
+
+### FDE AI Signals & Custom Agent Skills
+
+Setup skills for Treasure AI Studio, maintained by the Treasure AI FDE Team. Each one walks through a setup in a Work Folder and installs the project's own agent. See [fde-ai-signals-custom-agent-skills](./fde-ai-signals-custom-agent-skills).
+
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/rfm](./fde-ai-signals-custom-agent-skills/ai-signals-skills/rfm)** (`fde-rfm`) - RFM customer segmentation with the AI Signals RFM model: workflow, Parent Segment attributes, project agent and dashboard
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/nbp](./fde-ai-signals-custom-agent-skills/ai-signals-skills/nbp)** (`fde-nbp`) - Next Best Product recommendations per customer with the AI Signals NBP model
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/mta](./fde-ai-signals-custom-agent-skills/ai-signals-skills/mta)** (`fde-mta`) - Multi-Touch Attribution with standard, Markov and Shapley models
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-ai-signal](./fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-ai-signal)** (`fde-nba-ai-signal`) - Next Best Action AI Signal: a contextual-bandit policy that learns the best channel, send time, campaign or offer per customer from past touches and outcomes
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/classifier](./fde-ai-signals-custom-agent-skills/ai-signals-skills/classifier)** (`fde-classifier`) - Propensity scoring for any yes/no outcome (churn, lead scoring, conversion, response) with the AI Signals classifier
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/prob-idu](./fde-ai-signals-custom-agent-skills/ai-signals-skills/prob-idu)** (`fde-prob-idu`) - Probabilistic ID unification: find duplicate profiles missed by deterministic IDU, with a project agent for match-quality analysis
+- **[fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv](./fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv)** (`fde-cltv`) - Customer lifetime value with the AI Signals CLTV model (`bggg` or `flaml`): predicted spend per repeat customer, value percentiles and churn probability, with a project agent and dashboard
+- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent)** (`fde-custom-audience-agent`) - A customer-specific audience and segment-analysis agent on any parent segment, evaluated with ten test prompts
+- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder](./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder)** (`fde-custom-dashboard-builder`) - A custom HTML dashboard on TD data (new, or from a `.dash` export, HTML file or screenshot) with its own dashboard agent
+- **[fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores](./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores)** (`fde-nba-scores`) - Aggregate engagement scores (no model): percentile, quartile or min-max scores from per-profile activity counts, plus engagement flags
+
+### Monitoring Skills
+
+Monitor your Treasure AI account's operational health — job health, CDP activity, workflow health, Insights usage — by deploying and querying pre-built monitoring workflow projects. See [monitoring-skills](./monitoring-skills).
+
+- **[monitoring-skills/setup-monitoring-workflows](./monitoring-skills/setup-monitoring-workflows)** - Deploys any combination of the four monitoring workflow projects (`basic_monitoring`, `cdp_monitoring`, `workflow_monitoring`, `insights_monitoring`) via `tdx`
+- **[monitoring-skills/analyze-monitoring-data](./monitoring-skills/analyze-monitoring-data)** - Queries a deployed project's data and answers in a dashboard or a quick reply, from natural language
+
+### Treasure AI Voice Skills
+
+Skills for Treasure AI Voice recordings. The connector skills read recordings through the Treasure AI Voice connector. The CDP skills read the tables that AI Voice exports to Treasure Data CDP. See [treasure-ai-voice](./treasure-ai-voice).
+
+- **[treasure-ai-voice/ai-voice-analysis](./treasure-ai-voice/ai-voice-analysis)** (`ai-voice-analysis`) - Default connector skill for questions and reports across recordings, with evidence
+- **[treasure-ai-voice/ai-voice-meeting-minutes](./treasure-ai-voice/ai-voice-meeting-minutes)** (`ai-voice-meeting-minutes`) - Shareable minutes of one recorded meeting: decisions, action items, open issues
+- **[treasure-ai-voice/ai-voice-sales-call-notes](./treasure-ai-voice/ai-voice-sales-call-notes)** (`ai-voice-sales-call-notes`) - CRM-ready notes for a recorded sales call or a customer service visit
+- **[treasure-ai-voice/ai-voice-followup-email](./treasure-ai-voice/ai-voice-followup-email)** (`ai-voice-followup-email`) - Thank-you and follow-up email drafts after a meeting, based on the recording (never sent)
+- **[treasure-ai-voice/ai-voice-daily-report](./treasure-ai-voice/ai-voice-daily-report)** (`ai-voice-daily-report`) - Daily or weekly activity report from the user's own recordings
+- **[treasure-ai-voice/ai-voice-talk-analysis](./treasure-ai-voice/ai-voice-talk-analysis)** (`ai-voice-talk-analysis`) - One HTML page showing talk share, silences, overlaps, and back-and-forth turns of a call
+- **[treasure-ai-voice/ai-voice-cdp-table-guide](./treasure-ai-voice/ai-voice-cdp-table-guide)** (`ai-voice-cdp-table-guide`) - Guide to the four AI Voice tables in CDP, with queries for the user's question
+- **[treasure-ai-voice/ai-voice-cdp-meeting-digest](./treasure-ai-voice/ai-voice-cdp-meeting-digest)** (`ai-voice-cdp-meeting-digest`) - Digest of the meetings in a period, with action items that are still open
+- **[treasure-ai-voice/ai-voice-cdp-usage-report](./treasure-ai-voice/ai-voice-cdp-usage-report)** (`ai-voice-cdp-usage-report`) - Usage report by person and device, with unused devices and failed recordings
+- **[treasure-ai-voice/ai-voice-cdp-harassment-dashboard](./treasure-ai-voice/ai-voice-cdp-harassment-dashboard)** (`ai-voice-cdp-harassment-dashboard`) - Review of suspected customer harassment in an authorized, scoped set of CDP-exported recordings, with a one-page report
+
 ### Reference
 
 - **[template-skill](./template-skill)** - Template for creating new TD-specific skills
@@ -125,7 +177,10 @@ Skills are folders of instructions and resources that Claude loads dynamically t
    - `tdx-skills` - tdx CLI for managing TD from command line
    - `field-agent-skills` - Field Agent deployment, documentation, and visualization best practices
    - `studio-skills` - Treasure Studio skills: workspace management, skill creation, React dashboards, scheduled tasks, and web search
+   - `treasure-work-skills` - Treasure Work skills (same set as `studio-skills`, but updated for the renamed `mcp__work__*` MCP namespace)
    - `creative-skills` - Multi-channel ad ideation, brand compliance, and brand onboarding
+   - `fde-ai-signals-custom-agent-skills` - AI Signals setups (RFM, NBP, MTA, NBA AI Signal, CLTV, Classifier, probabilistic IDU) and custom agents (audience agent, dashboard builder, aggregate engagement scores)
+   - `monitoring-skills` - Deploy monitoring workflow projects and build dashboards from the ingested data
    - `template-skill` - Template for creating new skills
 
 3. **Or install directly:**
@@ -137,7 +192,10 @@ Skills are folders of instructions and resources that Claude loads dynamically t
    /plugin install tdx-skills@td-skills
    /plugin install field-agent-skills@td-skills
    /plugin install studio-skills@td-skills
+   /plugin install treasure-work-skills@td-skills
    /plugin install creative-skills@td-skills
+   /plugin install fde-ai-signals-custom-agent-skills@td-skills
+   /plugin install monitoring-skills@td-skills
    ```
 
 ### Invoking Skills
@@ -168,7 +226,6 @@ Once installed, explicitly reference skills using the `skill` keyword to trigger
 "Use the id-graph-canonical-id-size skill to analyze canonical ID group sizes for parent segment 394649"
 "Use the id-graph-ids-to-canonical-id skill to detect over-stitching issues for parent segment 394649"
 "Use the digdag skill to create a workflow that runs every morning"
-"Use the workflow-management skill to debug this failing workflow"
 "Use the dbt skill to create an incremental model for user events"
 "Use the JavaScript SDK skill to implement event tracking on my website"
 "Use the pytd skill to query TD from Python and load results into pandas"
@@ -180,8 +237,8 @@ Once installed, explicitly reference skills using the `skill` keyword to trigger
 "Use the validate-journey skill to check my journey YAML for errors"
 "Use the connector-config skill to configure an SFMC activation"
 "Use the agent skill to create an LLM agent with knowledge base tools"
-"Use the agent-test skill to run automated tests for my agent"
-"Use the agent-prompt skill to write an effective system prompt for my agent"
+"Use the foundry-agent-test skill to run automated tests for my agent"
+"Use the foundry-agent-prompt skill to write an effective system prompt for my agent"
 "Use the workflow skill to debug a failing workflow session"
 "Use the deployment skill to set up a production publishing workflow"
 "Use the documentation skill to create comprehensive Field Agent documentation"
@@ -192,7 +249,7 @@ Once installed, explicitly reference skills using the `skill` keyword to trigger
 ```
 
 Tips for triggering skills:
-- Include the skill name (Trino, Hive, time-filtering, Trino CLI, TD MCP, rt-setup-personalization, rt-setup-triggers, rt-config-setup, rt-config-events, rt-config-attributes, rt-config-id-stitching, rt-personalization, rt-journey-create, rt-journey-activations, rt-journey-monitor, activations, identity, identify-top-key-values, id-graph-canonical-id-size, id-graph-ids-to-canonical-id, digdag, workflow, dbt, JavaScript SDK, pytd, tdx, tdx-basic, validate-segment, journey, validate-journey, connector-config, agent, agent-test, agent-prompt, deployment, documentation, visualization, multi-channel-ad-ideation, brand-compliance, brand-onboarding)
+- Include the skill name (Trino, Hive, time-filtering, Trino CLI, TD MCP, rt-setup-personalization, rt-setup-triggers, rt-config-setup, rt-config-events, rt-config-attributes, rt-config-id-stitching, rt-personalization, rt-journey-create, rt-journey-activations, rt-journey-monitor, activations, identity, identify-top-key-values, id-graph-canonical-id-size, id-graph-ids-to-canonical-id, digdag, workflow, dbt, JavaScript SDK, pytd, tdx, tdx-basic, validate-segment, journey, validate-journey, connector-config, foundry-agent, foundry-agent-test, foundry-agent-prompt, deployment, documentation, visualization, multi-channel-ad-ideation, brand-compliance, brand-onboarding)
 - Use the word "skill" in your request
 - Be specific about what you want to accomplish
 
@@ -231,28 +288,11 @@ To add a new TD-specific skill:
 
 5. Run `./tests/run-tests.sh` to verify your skill triggers correctly
 
-## Release Channels
+## Releasing Skills
 
-Skills are published through two release channels:
+**Treat a merge to `main` as a release.** Treasure AI Studio and Treasure Work can pick up changes from `main` when they refresh the Marketplace. No tag or separate Stable promotion is required.
 
-| Channel | Source | Consumer |
-|---------|--------|----------|
-| **next** | Prerelease tags on `main` (`vYYYY.M.patch`) | Early testing |
-| **stable** | Promoted GitHub releases | tdx, Treasure Studio |
-
-### Workflow
-
-1. **Tag a prerelease** — maintainer runs `./scripts/release.sh` on `main`, which tags and pushes. A GitHub Action auto-creates a prerelease.
-2. **Promote to stable** — maintainer runs `./scripts/release.sh promote`, which creates a PR targeting the `release` branch (an orphan branch containing only `.stable-version`).
-3. **Approve and merge** — an engineer reviews and merges the PR. A GitHub Action removes the prerelease flag, making it the latest stable release.
-
-```bash
-./scripts/release.sh            # Tag a next prerelease
-./scripts/release.sh promote    # Create PR to promote next -> stable
-./scripts/release.sh status     # Show channel info
-```
-
-Only maintainers listed in `.github/maintainers.yml` can run these commands.
+In your pull request, describe how you tested the skill and what you observed. An engineer reviews the change and merges it after the required checks pass.
 
 ## Testing
 
@@ -296,6 +336,10 @@ For questions or issues:
 - Open an issue in this repository
 - Contact the Data Engineering team
 
----
+## License
 
-**Note:** These skills are for internal TD use only.
+Except where [separately licensed](./LICENSING.md#existing-license-exceptions), original content in this repository—including skill instructions, documentation, examples, and scripts—is licensed under the [Apache License 2.0](./LICENSE).
+
+Apache-2.0 permits commercial use, modification, and redistribution subject to its terms. It does not grant access to Treasure Data services or customer data, or general rights to use Treasure Data trademarks.
+
+The Apache-licensed content is provided **as is**, without warranties or conditions, subject to applicable law and written agreements. See sections 7–9 of [LICENSE](./LICENSE) for warranty, liability, and additional-obligation terms, and [LICENSING.md](./LICENSING.md) for redistribution guidance.

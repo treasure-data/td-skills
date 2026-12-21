@@ -1,0 +1,44 @@
+name: Skill review routing
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: skill-review-routing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  request:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      # This job can write to PRs from forks. Read only PR metadata and never
+      # check out or run code from the PR. CODEOWNERS handles team requests.
+      - name: Request Product review for TDX skill changes
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const reviewer = 'adher-code';
+            const event = context.payload.pull_request;
+            if (event.user.login.toLowerCase() === reviewer) return;
+
+            const pr = { ...context.repo, pull_number: event.number };
+            const files = await github.paginate(github.rest.pulls.listFiles, { ...pr, per_page: 100 });
+            const isTdx = path => path?.startsWith('tdx-skills/');
+            if (!files.some(file => isTdx(file.filename) || isTdx(file.previous_filename))) return;
+
+            const reviews = await github.paginate(github.rest.pulls.listReviews, { ...pr, per_page: 100 });
+            if (reviews.some(review => review.user?.login.toLowerCase() === reviewer &&
+                review.commit_id === event.head.sha && !['PENDING', 'DISMISSED'].includes(review.state))) return;
+
+            const { data: current } = await github.rest.pulls.get(pr);
+            if (current.state !== 'open' || current.draft || current.base.ref !== event.base.ref ||
+                current.head.sha !== event.head.sha ||
+                current.requested_reviewers.some(user => user.login.toLowerCase() === reviewer)) return;
+
+            await github.rest.pulls.requestReviewers({ ...pr, reviewers: [reviewer] });

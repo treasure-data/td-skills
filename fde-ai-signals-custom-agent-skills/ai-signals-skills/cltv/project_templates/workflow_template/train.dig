@@ -1,0 +1,66 @@
+timezone: UTC
+
+# ###################### SCHEDULE PARAMS ##################################
+# Runs on its own when started as cltv_ais.train. Retrain less often than you score
+# (e.g. quarterly) only if the history changes slowly; otherwise schedule cltv_launch.
+# schedule:
+#   monthly>: 1,02:00:00
+
+####################### ERROR EMAIL NOTIFICATION ##########################
+# _error:
+#  mail>: body.txt
+#  subject: CLTV Training failed - Project Name
+#  to: ['your-team@example.com']
+
+_export:
+  !include : 'config.yml'
+  td:
+    database: ${sink_database}
+    engine: presto
+
+# 1. Drop the previous metrics table so the table holds this run only
++reset_metrics:
+  td>:
+  query: DROP TABLE IF EXISTS ${train_output_table}
+
+# 2. Fit, evaluate on the holdout period and register the model under model_name
++train_cltv:
+  http>: ${ml_batch_api_endpoint}/v1/runs
+  method: POST
+  headers:
+    - authorization: ${secret:td.apikey}
+    - X-TD-ML-SESSION-ID: ${session_id}
+    - X-TD-ML-ATTEMPT-ID: ${attempt_id}
+  store_content: true
+  content:
+    input_table: ${sink_database}.${transactions_table}
+    output_table: ${sink_database}.${train_output_table}
+    solution_name: cltv_train
+    solution_arguments:
+      model_name: ${model_name}
+      model_type: ${model_type}
+      user_column: ${user_column}
+      amount_column: ${amount_column}
+      timestamp_column: ${timestamp_column}
+      prediction_period: ${prediction_period}
+      min_transactions: ${min_transactions}
+      optimization_goal: ${optimization_goal}
+      time_budget: ${time_budget}
+
+# 3. Wait for completion (the status endpoint answers 408 while RUNNING, 200 when finished).
+#    Training takes minutes for bggg; flaml runs for about time_budget plus overhead.
++wait_for_training:
+  _retry:
+    limit: 20
+    interval: 60
+    interval_type: constant
+  http>: ${ml_batch_api_endpoint}/v1/runs/${JSON.parse(http.last_content)['id']}/status
+  method: GET
+  headers:
+    - authorization: ${secret:td.apikey}
+  store_content: true
+
++assert_training_succeeded:
+  if>: ${['FAILED','ERROR','CANCELLED','CANCELED'].indexOf(JSON.parse(http.last_content).status) >= 0 || JSON.parse(http.last_content).error_messages.length > 0}
+  _do:
+    fail>: "Training run failed: ${http.last_content}"

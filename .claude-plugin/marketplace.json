@@ -6,7 +6,7 @@
   },
   "metadata": {
     "version": "1.0.0",
-    "description": "Internal Treasure Data skills for Claude Code to enhance productivity with TD-specific tools and workflows"
+    "description": "Treasure Data skills for Claude Code to enhance productivity with TD-specific tools and workflows"
   },
   "plugins": [
     {
@@ -71,12 +71,12 @@
     },
     {
       "name": "workflow-skills",
-      "description": "Treasure Workflow orchestration and data transformation skills including workflow creation, management, debugging, optimization, and dbt (data build tool) for Treasure Data Trino",
+      "description": "Treasure Workflow orchestration and data transformation skills including workflow authoring and dbt (data build tool) for Treasure Data Trino",
       "source": "./",
       "strict": false,
       "skills": [
         "./workflow-skills/digdag",
-        "./workflow-skills/workflow-management",
+        "./workflow-skills/llm-workflow",
         "./workflow-skills/dbt"
       ]
     },
@@ -92,7 +92,7 @@
     },
     {
       "name": "tdx-skills",
-      "description": "tdx CLI for managing Treasure Data from the command line including database management, table operations, queries, context configuration, CDP parent segments, child segments with activations, segment validation, journey orchestration, and workflow management",
+      "description": "tdx CLI for managing Treasure Data from the command line including database management, table operations, queries, structured AI decisions, context configuration, CDP parent segments, child segments with activations, segment validation, journey orchestration, workflow management, and Composable Audience Studio (zero-copy Snowflake/Databricks/BigQuery audiences)",
       "source": "./",
       "strict": false,
       "skills": [
@@ -100,26 +100,41 @@
         "./tdx-skills/parent-segment",
         "./tdx-skills/segment",
         "./tdx-skills/validate-segment",
+        "./tdx-skills/cas",
         "./tdx-skills/journey",
         "./tdx-skills/validate-journey",
         "./tdx-skills/connector-config",
-        "./tdx-skills/agent",
-        "./tdx-skills/agent-test",
-        "./tdx-skills/agent-prompt",
+        "./tdx-skills/foundry-agent",
+        "./tdx-skills/foundry-agent-test",
+        "./tdx-skills/foundry-agent-prompt",
         "./tdx-skills/workflow",
         "./tdx-skills/parent-segment-analysis",
-        "./tdx-skills/engage"
+        "./tdx-skills/engage",
+        "./tdx-skills/ai-decision"
       ]
     },
     {
       "name": "creative-skills",
-      "description": "Multi-channel ad ideation for email, SMS, and Instagram campaigns with structured creative direction workflows, brand compliance validation, and brand guideline onboarding",
+      "description": "Multi-channel ad ideation for email, SMS, and Instagram campaigns with structured creative direction workflows, brand compliance validation, brand guideline onboarding, creative brief architect, and image brand compliance review",
       "source": "./",
       "strict": false,
       "skills": [
         "./creative-skills/multi-channel-ad-ideation",
         "./creative-skills/brand-compliance",
-        "./creative-skills/brand-onboarding"
+        "./creative-skills/brand-onboarding",
+        "./creative-skills/creative-brief-architect",
+        "./creative-skills/image-brand-compliance"
+      ]
+    },
+    {
+      "name": "document-skills",
+      "description": "Document creation skills including PowerPoint presentation generation via HTML-to-PPTX, and Google Slides deck generation from template decks using the Studio Google Slides + Drive MCP connectors",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./document-skills/pptx",
+        "./document-skills/google-slides",
+        "./document-skills/google-slides-review"
       ]
     },
     {
@@ -133,12 +148,10 @@
     },
     {
       "name": "analysis-skills",
-      "description": "SEO and AEO analysis skills with visual dashboards and action reports. Includes: (1) grid-dashboard — generic grid dashboard YAML format for visual reports, (2) action-report — generic action report YAML format for prioritized recommendations with as-is/to-be diffs, (3) seo-analysis — unified SEO/AEO audit using GSC, SerpAPI, GA4, and Playwright.",
+      "description": "SEO and AEO analysis skills including unified SEO/AEO audit using GSC, SerpAPI, GA4, and Playwright",
       "source": "./",
       "strict": false,
       "skills": [
-        "./analysis-skills/grid-dashboard",
-        "./analysis-skills/action-report",
         "./analysis-skills/seo-analysis"
       ]
     },
@@ -158,26 +171,104 @@
       ]
     },
     {
-      "name": "email-campaign-skills",
-      "description": "Generate enterprise-grade HTML email campaigns with strategy briefs, live preview in Treasure Studio, iterative natural language editing, and push to Treasure Engage",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./email-campaign-skills/email-campaign"
-      ]
-    },
-    {
       "name": "studio-skills",
-      "description": "Treasure Studio-specific skills including workspace document management, skill creation, and scheduled task management",
+      "description": "Treasure Studio-specific skills including workspace document management, skill creation, scheduled task management, and UI rendering formats for grid dashboards and action reports",
       "source": "./",
       "strict": false,
       "skills": [
         "./studio-skills/work",
         "./studio-skills/skill-creator",
         "./studio-skills/react-dashboard",
+        "./studio-skills/grid-dashboard",
+        "./studio-skills/action-report",
         "./studio-skills/schedule-task",
         "./studio-skills/schedule-review",
-        "./studio-skills/web-search"
+        "./studio-skills/web-search",
+        "./studio-skills/graflow"
+      ]
+    },
+    {
+      "name": "treasure-work-skills",
+      "description": "Treasure Work-specific skills including workspace document management, skill creation, agent authoring and review, Portal onboarding guidance, and UI rendering formats for grid dashboards and action reports. Uses the renamed `mcp__work__*` MCP tool namespace.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./treasure-work-skills/work",
+        "./treasure-work-skills/skill-creator",
+        "./treasure-work-skills/react-dashboard",
+        "./treasure-work-skills/grid-dashboard",
+        "./treasure-work-skills/action-report",
+        "./treasure-work-skills/work-agent",
+        "./treasure-work-skills/agent-review",
+        "./treasure-work-skills/web-search",
+        "./treasure-work-skills/graflow",
+        "./treasure-work-skills/portal-guide"
+      ]
+    },
+    {
+      "name": "fde-ai-signals-custom-agent-skills",
+      "description": "Treasure AI FDE setup skills. AI Signals models on your Treasure Data account with project agents: RFM customer segmentation, Next Best Product recommendations, Multi-Touch Attribution, Next Best Action with AI Signals contextual bandits, customer lifetime value (CLTV), propensity scoring (binary classification for churn, lead scoring, conversion or response), and probabilistic ID unification. Custom AI agents: an audience and segment-analysis agent for any CDP parent segment, and a custom HTML dashboard (new, or converted from a .dash export, HTML file or screenshot) with its own dashboard agent, and aggregate engagement scores and flags from customer activity (no model).",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/rfm",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/nbp",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/mta",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/nba-ai-signal",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/classifier",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/prob-idu",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/cltv",
+        "./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-audience-agent",
+        "./fde-ai-signals-custom-agent-skills/custom-agent-skills/custom-dashboard-builder",
+        "./fde-ai-signals-custom-agent-skills/custom-agent-skills/nba-scores",
+        "./fde-ai-signals-custom-agent-skills/ai-signals-skills/shared",
+        "./fde-ai-signals-custom-agent-skills/custom-agent-skills/shared"
+      ]
+    },
+    {
+      "name": "monitoring-skills",
+      "description": "Deploy TD's basic_monitoring, cdp_monitoring, insights_monitoring, and workflow_monitoring workflow projects inside Treasure AI Studio, then query the ingested data and build self-contained HTML dashboards from natural-language requests",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./monitoring-skills/setup-monitoring-workflows",
+        "./monitoring-skills/analyze-monitoring-data"
+      ]
+    },
+    {
+      "name": "treasure-ai-voice",
+      "description": "Treasure AI Voice skills. Connector skills turn recordings into meeting minutes, sales call notes, follow-up email drafts, daily reports, and talk analysis. CDP skills read the AI Voice tables exported to Treasure Data CDP for a table guide, meeting digests, usage reports, and a review of suspected customer harassment for authorized CDP exports.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./treasure-ai-voice/ai-voice-analysis",
+        "./treasure-ai-voice/ai-voice-cdp-harassment-dashboard",
+        "./treasure-ai-voice/ai-voice-cdp-meeting-digest",
+        "./treasure-ai-voice/ai-voice-cdp-table-guide",
+        "./treasure-ai-voice/ai-voice-cdp-usage-report",
+        "./treasure-ai-voice/ai-voice-daily-report",
+        "./treasure-ai-voice/ai-voice-followup-email",
+        "./treasure-ai-voice/ai-voice-meeting-minutes",
+        "./treasure-ai-voice/ai-voice-sales-call-notes",
+        "./treasure-ai-voice/ai-voice-talk-analysis"
+      ]
+    },
+    {
+      "name": "fde-agent-channels-skills",
+      "description": "Plan, configure and troubleshoot Treasure AI Studio Agent Channels for external applications and AI clients. Covers SDK Apps, MCP endpoints, Slack bots, permissions and end-to-end integration testing.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./fde-agent-channels-skills"
+      ]
+    },
+    {
+      "name": "fde-foundry-to-tais-skill-converter",
+      "description": "Convert existing Treasure AI Foundry projects into Claude-compatible TAIS skills, preserving supported behavior and documenting capability gaps.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./fde-foundry-to-tais-skill-converter"
       ]
     }
   ]

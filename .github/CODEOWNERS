@@ -1,2 +1,15 @@
-# Default code owners for td-skills repository
-* @treasure-data/devai @treasure-data/developers @treasure-data/product @treasure-data/support-engineer
+# Engineering teams maintain this file.
+* @treasure-data/ai @treasure-data/fde-group
+
+/tdx-skills/ @treasure-data/ai
+/realtime-skills/ @treasure-data/realtime
+/fde-ai-signals-custom-agent-skills/ @treasure-data/fde-group
+/treasure-ai-voice/ @treasure-data/conversational-intelligence
+
+# Developers review npm manifests and lockfiles across all plugins.
+**/package.json @treasure-data/developers
+**/package-lock.json @treasure-data/developers
+
+# For changes limited to these shared files, the author finds an Engineering reviewer.
+/.claude-plugin/marketplace.json
+/README.md

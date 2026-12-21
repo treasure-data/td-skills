@@ -1,0 +1,15 @@
+{
+  "name": "treasure-ai-tdx",
+  "displayName": "Treasure AI tdx",
+  "version": "0.1.0",
+  "description": "Query Treasure AI data and build CDP segments, journeys, and workflows from Cursor. Connects the tdx CLI as an MCP server using your existing tdx login and adds tdx skills exported from tdx 2026.12.3.",
+  "author": {
+    "name": "Treasure AI",
+    "email": "support@treasuredata.com"
+  },
+  "homepage": "https://docs.treasure.ai/products/headless/cursor",
+  "repository": "https://github.com/treasure-data/td-skills",
+  "license": "Apache-2.0",
+  "keywords": ["treasure-ai", "treasure-data", "tdx", "cdp", "mcp", "segments", "journeys", "sql"],
+  "logo": "assets/logo.svg"
+}

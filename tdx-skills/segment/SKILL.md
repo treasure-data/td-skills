@@ -1,6 +1,17 @@
 ---
 name: segment
-description: Manages CDP child segments using `tdx sg` commands with YAML rule configs. Covers Value/Behavior condition types, all operators (Equal, In, Between, TimeWithinPast, etc.), behavior aggregations with filters, and nested condition group restrictions. Use when creating audience segments with filtering rules, configuring behavior-based conditions, managing segment hierarchies, or exploring available fields with `tdx sg fields`.
+description: Manages CDP child segments using `tdx sg` commands with YAML rule configs. Covers Value/Behavior condition types, all operators (Equal, In, Between, TimeWithinPast, etc.), behavior aggregations with filters, and nested condition group support/caveats. Use when creating audience segments with filtering rules, configuring behavior-based conditions, managing segment hierarchies, or exploring available fields with `tdx sg fields`.
+owner: william.gonzalez@treasure.ai
+tier: 1
+classification: product
+phase: 1
+last-validated: 2026-07-07
+validation-model: claude-opus-4-8
+known-limitations: |
+  `tdx sg move` by bare name only resolves segments at the parent's top level; nested
+  segments require the full folder path. The same name can exist in multiple folders — if a
+  bare name matches more than one, `sg move` refuses and lists the matches (pass the full
+  path or id). Find a segment's path with `tdx sg list '<pattern>' -r`.
 ---
 
 # tdx Segment - CDP Child Segment Management
@@ -23,6 +34,16 @@ After push succeeds, display the Console link:
 https://console.treasuredata.com/app/audiences/<parent_id>/segments/<segment_id>
 ```
 
+## Editing segments safely — read this first
+
+All segment edits go through the typed `tdx sg` commands. **Never** edit a segment with raw `tdx api` HTTP calls.
+
+- **Never `tdx api` PUT/PATCH a segment.** Raw writes skip validation and can erase a segment's rule. Use the typed command for the change you want: `tdx sg move` to change folder, `tdx sg push` to change rules/activations.
+- **Never read-modify-write a segment.** Do not GET a segment and write the object back — rule fields can come back empty from list/`entities` reads, so writing it back **erases the rule**. Always use the dedicated command for the specific change.
+- **To change only the folder, use `tdx sg move`** (below). It changes the folder and nothing else.
+
+If a typed command seems not to exist for what you need, ask the user — do not fall back to raw `tdx api`.
+
 ## Core Commands
 
 ```bash
@@ -38,9 +59,35 @@ tdx sg fields                         # List available fields
 tdx sg show "Segment Name"            # Preview segment data
 tdx sg sql "Segment Name" | tdx query -  # Pipe segment SQL to query
 tdx sg sql --path <file>              # Get SQL from local YAML (requires tdx.json)
+
+tdx sg move <segment...> --folder <folder>  # Safely move segment(s) by ID or name to a folder (preserves rules)
 ```
 
 **Note**: `--path` requires a project directory created by `tdx sg pull`. The file must be inside a folder with `tdx.json`.
+
+## Moving segments between folders
+
+To move one or more segments to a different folder, use `tdx sg move`. It changes **only** the folder — the segment's rule and activations are left untouched (it re-reads and verifies the rule survived).
+
+```bash
+tdx sg move 12345 --folder 67890              # by ID
+tdx sg move 12345 12346 --folder 67890        # several at once
+tdx sg move 12345 --folder 67890 --dry-run    # preview, makes no changes
+
+# By name — needs a parent segment context:
+tdx sg use "Customer 360"
+tdx sg move "VIP Customers" --folder "Archive"                       # by name
+tdx sg move "Marketing/VIP Customers" --folder "Marketing/Archive"   # nested path
+```
+
+- Segments and the target folder can be given by **numeric ID or by name/path** (names resolve within the current parent segment context).
+- **Find a segment or folder by name with `tdx sg list '<pattern>' -r`** — it searches the whole tree for names matching `<pattern>` (case-insensitive; a plain string matches as a **substring**, so `'VIP (US)'` matches that name as-is; `*` and `?` are wildcards) and prints each match with its **full folder path + id**, ready to pass to `tdx sg move`. On several matches it lists them all — **pass the intended path/id, and if more than one matches, ask the user which; never assume the first.** If it returns too many matches, narrow the pattern. (`tdx sg list -r` alone dumps the full tree.) Do not use the ids returned by `tdx sg create`.
+- If you skip the search and run `tdx sg move '<name>'` with a name that matches **several** segments, the move **refuses** and lists them — pick the intended full path/id (or ask the user); it will not guess.
+- In `tdx sg move`, name matching is **case-insensitive**; an ambiguous name errors and lists the matches with their IDs so you can pass the ID instead.
+- Names are **relative to the parent segment** — do not prefix the parent segment name.
+- **A bare name in `sg move` only resolves a segment at the parent's top level.** If the name is nested, `sg move` won't move the wrong thing: it tells you the segment is nested and prints its full path (or, if the name matches several, lists them all and refuses). Either way, take the full folder path it shows — or find it up front with `tdx sg list '<name>' -r` — and move by that path (`Folder/Sub/Segment Name`).
+- **Footgun:** the same name can exist both at the top level and inside a folder (names are unique only within a folder). A bare `sg move` name then silently resolves the **top-level** one. When a name may not be unique, use the full folder path so you move the intended segment.
+- **The same name can appear in several different folders.** If `tdx sg list '<pattern>' -r` returns more than one match, do **not** pick one — show the user each with its full folder path and id, and ask which they mean. Only move once you have a single unambiguous path. Never move "the first one you found".
 
 ## YAML Configuration
 
@@ -77,7 +124,7 @@ Five condition types can be used inside `conditions:`:
 |------|---------|
 | `Value` | Filter by attribute column (also used for behavior with `source`) |
 | `include` / `exclude` | Reference another segment |
-| `And` / `Or` | Condition group (nesting not supported — see below) |
+| `And` / `Or` | Condition group (nesting supported, triggers a warning — see below) |
 
 ## Operators
 
@@ -161,14 +208,14 @@ rule:
 
 ## Nested Condition Groups
 
-**Not supported.** Console UI silently ignores nested Or/And groups, causing local/server discrepancy. `tdx sg validate` rejects all nested condition groups with `NESTED_CONDITION_GROUP` error.
+**Supported, but flagged.** `tdx sg validate` flags nested Or/And groups with a `NESTED_CONDITION_GROUP` *warning* — the segment still validates and pushes successfully. The warning exists because the Console UI's SQL preview doesn't render nested groups correctly; segment execution itself is unaffected.
 
-### Workaround: Use `In` operator instead of nested Or
+### Alternative for same-attribute Or: the `In` operator
 
-When you need "value A OR value B" on the **same attribute**, use the `In` operator:
+When you need "value A OR value B" on the **same attribute**, `In` is simpler and avoids the warning entirely:
 
 ```yaml
-# Instead of nested Or (rejected by validator):
+# Nested Or (works, but triggers the Console-preview warning):
 - type: Or
   conditions:
     - type: Value
@@ -178,7 +225,7 @@ When you need "value A OR value B" on the **same attribute**, use the `In` opera
       attribute: activities
       operator: { type: Equal, value: "Advanced" }
 
-# Use In operator (works correctly):
+# In operator (equivalent result, no warning):
 - type: Value
   attribute: activities
   operator:
@@ -186,15 +233,9 @@ When you need "value A OR value B" on the **same attribute**, use the `In` opera
     value: ["Intermediate", "Advanced"]
 ```
 
-### Limitation
+### Or across different attributes
 
-Or conditions across **different attributes** cannot be expressed without nested Or:
-```yaml
-# This CANNOT be expressed without nested Or:
-# (country = "US") OR (age > 30)
-```
-
-For such cases, consider creating separate segments and using `include` references, or restructuring the business logic.
+Unlike same-attribute Or, there's no `In`-style alternative for combining **different attributes** (e.g. `(country = "US") OR (age > 30)`) — nesting is the only way to express it, and it's fine to use; just expect the `NESTED_CONDITION_GROUP` warning and know the Console's SQL preview won't render it correctly even though it runs correctly.
 
 ## Array Matching
 
@@ -217,7 +258,7 @@ segments/customer-360/
 | Field not available | `tdx sg fields` or run parent workflow |
 | Between missing bounds | At least one of `min` or `max` required |
 | Behavior source unknown | Check parent segment behavior table names |
-| NESTED_CONDITION_GROUP | Use `In` operator or flatten; all nesting is rejected |
+| NESTED_CONDITION_GROUP | Warning only, not a rejection; use `In` operator for same-attribute Or to avoid it |
 | Segment reference not found | Segment must exist on server; use exact name from Console |
 | Non-interactive mode error | Add `-y` flag: `tdx sg push -y "<file>"` |
 

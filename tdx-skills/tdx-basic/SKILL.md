@@ -199,4 +199,5 @@ Each `tdx.json` stores context for its directory—commands run from any subdire
 ## Resources
 
 - Documentation: https://tdx.treasuredata.com/
-- Related: **sql-skills/time-filtering**, **segment**, **journey**, **agent**
+- Related: **sql-skills/time-filtering**, **segment**, **journey**, **foundry-agent**
+- For structured AI classification or scoring of text, images, or query rows with `tdx ai decision`, use **ai-decision**.
