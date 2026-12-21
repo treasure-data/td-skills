@@ -1,6 +1,6 @@
 ---
 name: image-gen
-description: Generate real Instagram image ads with AI-generated visuals and text overlays. Combines TD Creative Studio image generation with headline compositing via Pillow. Use when user wants to create Instagram ad images, generate ad visuals with text, or produce shareable ad PNGs. Trigger keywords: instagram ad image, generate ad image, image ad with text, ad visual, create instagram ad.
+description: Generate Instagram ad images as PNGs with composited headlines and optional logos. Use when the user asks for a finished ad visual, a static image with text, or a shareable PNG for an approved Instagram concept.
 ---
 
 # Instagram Image Ad Generation
@@ -14,11 +14,11 @@ This skill chains three systems together:
 ```
 Creative Ideation (concept + copy)
     ↓
-TD Creative Studio Agent (AI image generation from concept description)
+mcp__work__generate_image (AI image generation from concept description)
     ↓
 Pillow Text Compositor (headline overlay on generated image)
     ↓
-Treasure Studio (display final PNG in artifact panel)
+mcp__work__open_file (display final PNG in artifact panel)
 ```
 
 **Key difference from standard Instagram skill**: The `Image Concept` description and `Primary Text` become the **image generation prompt**. The `Headline` becomes the **text overlay** composited onto the final image.
@@ -36,8 +36,8 @@ Generate **3-5 Instagram image ad concepts** in this text-only format:
 **Creative Direction**: Following the "[Selected Direction Name]" approach
 
 #### Ad Copy
-- **Primary Text**: [125 chars max] ([X] chars)
-- **Headline**: [40 chars max] ([X] chars) — THIS WILL BE OVERLAID ON THE IMAGE
+- **Primary Text**: [44 chars max for Reels, otherwise 125] ([X] chars)
+- **Image overlay**: [approved headline, up to 40 chars] ([X] chars)
 - **Description**: [30 chars max] ([X] chars)
 - **CTA Button**: [Instagram CTA option]
 
@@ -45,10 +45,9 @@ Generate **3-5 Instagram image ad concepts** in this text-only format:
 [Combine the visual concept description with the primary text theme into a rich,
 detailed prompt for AI image generation. **If Description text is provided, incorporate
 it into the prompt context.** Include composition, lighting, color palette, mood, style,
-and any specific visual elements. This is what gets sent to the TD Creative Studio
-Image Generation Agent.]
+and any specific visual elements. This is what gets sent to mcp__work__generate_image.]
 
-- **Dimensions**: 1024x1024 (will be generated at this size)
+- **Placement and final dimensions**: [Use the placement table below]
 - **Style**: [Photorealistic, illustration, flat design, etc.]
 - **Mood/Tone**: [Energetic, calm, luxurious, urgent, etc.]
 - **Key Visual Elements**: [Specific objects, scenes, or compositions to include]
@@ -87,55 +86,32 @@ When triggered, execute the full pipeline for each confirmed concept.
 
 ## Execution Pipeline
 
-### Step 1: Set Project Context
+### Step 1: Generate the Base Image
 
-```bash
-tdx use llm_project "TD-Managed: Creative Studio"
+Keep overlay text distinct from platform copy fields. Omit unsupported fields per placement. Use the confirmed placement from [Instagram](../instagram/SKILL.md). For a standalone request, propose a placement during concept selection and get confirmation before generation. Use these sizes for single images. Generate at dimensions divisible by 16, then resize to the final resolution before compositing.
+
+| Placement | Filename key | Generate | Final PNG |
+|---|---|---|---|
+| Profile Feed | profile-feed | 1152x1152 | 1080x1080 |
+| Explore | explore | 1152x1152 | 1080x1080 |
+| Feed | feed | 1472x1840 | 1440x1800 |
+| Explore Home | explore-home | 1472x1840 | 1440x1800 |
+| Stories | stories | 1440x2560 | 1440x2560 |
+| Reels | reels | 1440x2560 | 1440x2560 |
+
+Call `mcp__work__generate_image` with the confirmed prompt, generation size and `output_format="png"`. For example, for Profile Feed:
+
+```
+mcp__work__generate_image(prompt="<confirmed prompt>", size="1152x1152", output_format="png")
 ```
 
-### Step 2: Generate the Base Image
+Read `path` from the result. If generation is unavailable or fails, tell the user and ask for a source image or offer an HTML mockup with a placeholder. Never substitute a different concept's image.
 
-Send the **Image Generation Prompt** from the confirmed concept to the TD agent:
+Follow [compositor.md](../../references/compositor.md) Steps 1–3 in order. Use a separate working directory per concept. Keep the base path for edits and the final path for previews.
 
-```bash
-tdx chat --stream \
-  --new \
-  --agent "TD-Managed: Creative Studio/TD-Managed: Image Generation Agent" \
-  "<Image Generation Prompt from confirmed concept>"
-```
+### Step 2: Prepare the Overlay Layer
 
-**Important tool selection**: Use `tdx chat --stream` via Bash for this step. The `mcp__tdx-studio__tdx_chat` tool strips binary image data, which breaks the image extraction process. Include the `--new` flag to start a fresh chat, ensuring the history contains only one image for clean extraction.
-
-Parse the `chatId` from the metadata event in the stream output:
-```json
-{"type":"metadata","data":{"chatId":"<CHAT_ID>"}}
-```
-
-### Step 3: Extract Image from Chat History
-
-```bash
-tdx llm history "<CHAT_ID>"
-```
-
-This output is large (2-3MB+) and will be persisted to a tool-results file. Extract the image binary:
-
-```python
-import re, base64
-
-with open("<persisted_output_file>", "r") as f:
-    content = f.read()
-
-matches = list(re.finditer(r'"binaryBase64":"([A-Za-z0-9+/=]+)"', content))
-if matches:
-    b64_data = matches[-1].group(1)  # Last match = most recent image
-    img_bytes = base64.b64decode(b64_data)
-    with open("<concept_name>_base.png", "wb") as out:
-        out.write(img_bytes)
-```
-
-### Step 3.5: Logo Overlay (Optional)
-
-**When to use**: If brand guidelines include a logo file, composite it onto the AI-generated image before adding text overlays.
+Run Step 2 even without a logo to prepare the input for Step 3. Apply a logo only when supplied.
 
 **Logo overlay workflow**:
 1. User provides logo path: "Generate Instagram ad with logo at /path/to/logo.png"
@@ -143,146 +119,41 @@ if matches:
 3. Calculate position based on brand guidelines (default: top-right)
 4. Composite logo onto base image with transparency support
 
-```python
-from PIL import Image
-import numpy as np
-import os
+For the complete logo compositing script (PIL + numpy, brightness-based auto-selection, position calculation, transparency compositing), see [`../../references/compositor.md`](../../references/compositor.md) Step 2.
 
-LOGO_DARK_PATH = "<path-to-dark-logo>"   # For light backgrounds (black-over-white)
-LOGO_LIGHT_PATH = "<path-to-light-logo>" # For dark backgrounds (white-over-black)
-LOGO_POSITION = "top-right"   # top-left, top-right, bottom-left, bottom-right, center
-LOGO_MAX_WIDTH = 100
-LOGO_PADDING = 40
+**Configuration fields**:
+- `LOGO_DARK_PATH` / `LOGO_LIGHT_PATH` — paths to dark and light logo variants
+- `LOGO_POSITION` — `top-right` (default), `top-left`, `bottom-left`, `bottom-right`, `center`
+- `LOGO_MAX_WIDTH` — pixel width (80-120px), maintains aspect ratio
+- `LOGO_PADDING` — pixels from edge (default 40px)
 
-img = Image.open("<concept_name>_base.png").convert("RGBA")
-width, height = img.size
-
-if (LOGO_DARK_PATH and os.path.exists(LOGO_DARK_PATH) and
-    LOGO_LIGHT_PATH and os.path.exists(LOGO_LIGHT_PATH)):
-
-    logo_bbox_map = {
-        "top-right": (width-LOGO_MAX_WIDTH-LOGO_PADDING, LOGO_PADDING, width-LOGO_PADDING, LOGO_PADDING+LOGO_MAX_WIDTH),
-        "top-left": (LOGO_PADDING, LOGO_PADDING, LOGO_PADDING+LOGO_MAX_WIDTH, LOGO_PADDING+LOGO_MAX_WIDTH),
-        "bottom-right": (width-LOGO_MAX_WIDTH-LOGO_PADDING, height-LOGO_MAX_WIDTH-LOGO_PADDING, width-LOGO_PADDING, height-LOGO_PADDING),
-        "bottom-left": (LOGO_PADDING, height-LOGO_MAX_WIDTH-LOGO_PADDING, LOGO_PADDING+LOGO_MAX_WIDTH, height-LOGO_PADDING),
-        "center": ((width-LOGO_MAX_WIDTH)//2, (height-LOGO_MAX_WIDTH)//2, (width+LOGO_MAX_WIDTH)//2, (height+LOGO_MAX_WIDTH)//2),
-    }
-
-    pixels = np.array(img.crop(logo_bbox_map[LOGO_POSITION]).convert("RGB"))
-    avg_luminance = np.mean(0.299*pixels[:,:,0] + 0.587*pixels[:,:,1] + 0.114*pixels[:,:,2])
-    logo_path = LOGO_LIGHT_PATH if avg_luminance < 128 else LOGO_DARK_PATH
-
-    logo = Image.open(logo_path).convert("RGBA")
-    aspect_ratio = logo.height / logo.width
-    logo_width = LOGO_MAX_WIDTH
-    logo_height = int(logo_width * aspect_ratio)
-    logo = logo.resize((logo_width, logo_height), Image.Resampling.LANCZOS)
-
-    position_map = {
-        "top-left": (LOGO_PADDING, LOGO_PADDING),
-        "top-right": (width-logo_width-LOGO_PADDING, LOGO_PADDING),
-        "bottom-left": (LOGO_PADDING, height-logo_height-LOGO_PADDING),
-        "bottom-right": (width-logo_width-LOGO_PADDING, height-logo_height-LOGO_PADDING),
-        "center": ((width-logo_width)//2, (height-logo_height)//2),
-    }
-    img.paste(logo, position_map.get(LOGO_POSITION, position_map["top-right"]), logo)
-    img.save("<concept_name>_with_logo.png", "PNG")
-else:
-    img.save("<concept_name>_with_logo.png", "PNG")
-```
-
-**Logo auto-selection**: Samples the logo placement region's luminance (WCAG formula). Dark background (< 128) → light logo variant; light background (≥ 128) → dark logo variant. Use brand guidelines for position, size (80-120px width), and padding.
+**Behavior**: Auto-selects light/dark logo variant based on brightness sampling of the logo placement region.
 
 ---
 
-### Step 4: Composite Headline Text
+### Step 3: Composite Headline Text
 
 Use Python Pillow to overlay the **Headline** text onto the generated image (with logo if provided), using the styling defined in `Headline Overlay Style`.
 
 Supports single-line or two-line treatment (headline at top + subtitle/brand at bottom).
 
-```python
-from PIL import Image, ImageDraw, ImageFont
-import os
+For the complete headline compositing script (PIL ImageDraw/ImageFont, gradient overlay, font loading, text positioning, shadow effects, subtitle support), see [`../../references/compositor.md`](../../references/compositor.md) Step 3.
 
-HEADLINE_TEXT = "<Headline from confirmed concept>"
-FONT_STYLE = "serif"       # serif, sans, or helvetica
-FONT_SIZE = 72
-TEXT_COLOR = (255, 255, 255, 255)
-TEXT_POSITION = "bottom"   # bottom, center, or top
-TEXT_PADDING = 60          # 60px for bottom/center, 200px for top (avoids logo)
-GRADIENT_STYLE = "medium"  # subtle, medium, heavy
-SUBTITLE_TEXT = None       # Optional: "Brand Name" for two-line treatment
-SUBTITLE_FONT_STYLE = "serif"
-SUBTITLE_FONT_SIZE = 36
-SUBTITLE_COLOR = (255, 255, 255, 240)
+**Configuration fields**:
+- `HEADLINE_TEXT` — the headline from the confirmed concept
+- `FONT_STYLE` — `serif` (Georgia Bold), `sans` (Arial Bold), or `helvetica`
+- `FONT_SIZE` — 48-96px based on text length
+- `TEXT_COLOR` — RGBA tuple
+- `TEXT_POSITION` — `bottom` (default), `center`, `top`
+- `TEXT_PADDING` — pixels from edge (60px for bottom/center, 200px for top)
+- `GRADIENT_STYLE` — `subtle`, `medium`, `heavy`
+- `SUBTITLE_TEXT` / `SUBTITLE_FONT_STYLE` / `SUBTITLE_FONT_SIZE` / `SUBTITLE_COLOR` — optional two-line treatment
 
-img = Image.open("<concept_name>_with_logo.png").convert("RGBA")
-width, height = img.size
+### Step 4: Display the Final Image
 
-# Gradient overlay for text readability
-overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-draw_overlay = ImageDraw.Draw(overlay)
-gradient_config = {"subtle": {"alpha_max": 120, "height_pct": 0.25}, "medium": {"alpha_max": 180, "height_pct": 0.30}, "heavy": {"alpha_max": 220, "height_pct": 0.40}}
-cfg = gradient_config[GRADIENT_STYLE]
-gradient_height = int(height * cfg["height_pct"])
-for y in range(gradient_height):
-    alpha = int(cfg["alpha_max"] * (y / gradient_height))
-    y_pos = (gradient_height - y) if TEXT_POSITION == "top" else (height - gradient_height + y)
-    draw_overlay.rectangle([(0, y_pos), (width, y_pos)], fill=(0, 0, 0, alpha))
+Save the PNG in the working directory as `instagram-<placement-key>-ad-<concept-slug>-<YYYYMMDD-HHMMSS>.png`. Use the table above and a unique lowercase, hyphenated concept slug, e.g. `instagram-feed-ad-summer-sale-20260708-143022.png`. Pass the absolute `final_path` from Step 3 to `mcp__work__open_file(path=...)`. If a preview is requested, pass this same path to the [Instagram preview workflow](../instagram/SKILL.md) and embed the PNG inline.
 
-if SUBTITLE_TEXT:
-    sub_gradient_height = int(height * 0.25)
-    for y in range(sub_gradient_height):
-        alpha = int(160 * (y / sub_gradient_height))
-        y_pos = (height - sub_gradient_height + y) if TEXT_POSITION == "top" else (sub_gradient_height - y)
-        draw_overlay.rectangle([(0, y_pos), (width, y_pos)], fill=(0, 0, 0, alpha))
-
-img = Image.alpha_composite(img, overlay)
-
-# Font selection
-font_map = {
-    "serif": ["/System/Library/Fonts/Supplemental/Georgia Bold.ttf", "/System/Library/Fonts/Supplemental/Georgia.ttf"],
-    "sans": ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Verdana Bold.ttf"],
-    "helvetica": ["/System/Library/Fonts/Helvetica.ttc"],
-}
-def load_font(style, size):
-    for fp in font_map.get(style, font_map["sans"]):
-        if os.path.exists(fp):
-            try: return ImageFont.truetype(fp, size)
-            except: continue
-    return ImageFont.load_default()
-
-draw = ImageDraw.Draw(img)
-headline_font = load_font(FONT_STYLE, FONT_SIZE)
-bbox = draw.textbbox((0, 0), HEADLINE_TEXT, font=headline_font)
-tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-x = (width - tw) // 2
-y = {"bottom": height - th - TEXT_PADDING, "center": (height - th) // 2, "top": TEXT_PADDING}.get(TEXT_POSITION, TEXT_PADDING)
-
-for ox, oy in [(3,3), (-1,-1), (2,2), (0,3)]:
-    draw.text((x+ox, y+oy), HEADLINE_TEXT, fill=(0,0,0,220), font=headline_font)
-draw.text((x, y), HEADLINE_TEXT, fill=TEXT_COLOR, font=headline_font)
-
-if SUBTITLE_TEXT:
-    subtitle_font = load_font(SUBTITLE_FONT_STYLE, SUBTITLE_FONT_SIZE)
-    bs = draw.textbbox((0, 0), SUBTITLE_TEXT, font=subtitle_font)
-    sw, sh = bs[2]-bs[0], bs[3]-bs[1]
-    sx, sy = (width-sw)//2, (height-sh-45) if TEXT_POSITION == "top" else 60
-    for ox, oy in [(2,2), (-1,-1)]:
-        draw.text((sx+ox, sy+oy), SUBTITLE_TEXT, fill=(0,0,0,180), font=subtitle_font)
-    draw.text((sx, sy), SUBTITLE_TEXT, fill=SUBTITLE_COLOR, font=subtitle_font)
-
-img.convert("RGB").save("<concept_name>_final.png", "PNG", quality=95)
-```
-
-### Step 5: Display the Final Image
-
-```
-open_file(path: "<concept_name>_final.png")
-```
-
-### Step 6: Iteration Support
+### Step 5: Iteration Support
 
 After displaying, offer the user iteration options:
 - **Font**: Serif, Sans, Helvetica
@@ -302,7 +173,7 @@ For side-by-side comparisons, stitch versions horizontally with Pillow and add l
 
 **Image-Only Constraint**: Generate concepts for **single static images only**. No carousel, video, collection, or motion formats.
 
-### Primary Text (125 characters max)
+### Primary Text (44 characters for Reels, otherwise 125)
 Caption text below the image. Also informs the image generation prompt.
 
 **Formula**: [Hook] + [Benefit/Value] + [CTA hint]
@@ -370,7 +241,7 @@ Optional additional context, often hidden in feed.
 
 ## Image Generation Prompt Tips
 
-The TD Creative Studio Image Generation Agent uses Amazon Bedrock Nova Canvas (default 1024x1024).
+Compose for the confirmed placement and reserve space for overlays. Keep important content clear of the safe zones in the Instagram placement table.
 
 - **Do**: Be descriptive (composition, lighting, colors, mood, textures), specify style explicitly ("photorealistic", "digital illustration"), include negative prompts, leave visual breathing room where headline will go
 - **Don't**: Request copyrighted characters/brand logos, use vague descriptions, forget to leave clean space in the text position area
@@ -384,7 +255,7 @@ The TD Creative Studio Image Generation Agent uses Amazon Bedrock Nova Canvas (d
 | Primary Text | Instagram caption + informs image generation theme |
 | Headline | Text composited onto the generated image |
 | Description | Instagram ad description field + enriches image generation prompt when available |
-| Image Generation Prompt | Sent to TD Creative Studio Image Gen Agent |
+| Image Generation Prompt | Sent to mcp__work__generate_image |
 | Headline Overlay Style | Controls Pillow text compositing parameters |
 
 ---

@@ -55,23 +55,24 @@ Python/Pillow (auto-applies config to FULL-RES image)
 
 ## Step 1: Build the Data Prop
 
-Claude constructs this JSON directly — no Bash/Python needed:
+Set `width` and `height` to the selected base PNG dimensions, and supply positions in those pixels using the actual composition. Keep text and logos within the [placement safe zones](../instagram/SKILL.md#safe-zones). This example uses a square image.
 
 ```json
 {
+  "width": 1080, "height": 1080,
   "bgGradient": "linear-gradient(135deg, #1e3a5f 0%, #2a4a3f 30%, #3d5a3a 60%, #1a2f1a 100%)",
   "headline": {
-    "text": "Adventure Awaits", "x": 512, "y": 939,
+    "text": "Adventure Awaits", "x": 540, "y": 992,
     "fontSize": 72, "fontFamily": "helvetica",
     "color": "#FFFFFF", "opacity": 100, "align": "center"
   },
   "brand": {
-    "text": "Outdoor Supply Co.", "x": 984, "y": 984,
+    "text": "Outdoor Supply Co.", "x": 1040, "y": 1040,
     "fontSize": 32, "fontFamily": "sans",
     "color": "#FFF0D2", "opacity": 78, "align": "right"
   },
   "logo": {
-    "x": 884, "y": 40, "width": 100,
+    "x": 940, "y": 40, "width": 100,
     "opacity": 100, "tint": null, "variant": "auto"
   },
   "gradient": { "style": "medium", "position": "bottom", "alphaMax": 180 }
@@ -89,7 +90,7 @@ Pick CSS gradient colors approximating the generated image's dominant colors:
 
 ### Logo Data Prop
 
-Default: top-right at `x: width - logoWidth - 40`, `y: 40`, `width: 100`, `variant: "auto"`, `tint: null`, `opacity: 100`. Check brand guidelines for logo paths and adjust position from previous render.
+Use the actual logo position from the compositor. For a square image, default to the top right at `x: width - logoWidth - 40`, `y: 40`, `width: 100`, `variant: "auto"`, `tint: null`, `opacity: 100`. Check brand guidelines for logo paths and adjust position from previous render.
 
 ---
 
@@ -139,7 +140,7 @@ The poller snapshots the initial clipboard and only triggers on **new** valid co
 
 ## Step 2: React Editor Component
 
-Call `mcp__tdx-studio__render_react` with title `"Instagram Ad Editor V2"`, the data prop from Step 1, and the component code below.
+Call `mcp__work__render_react` with title `"Instagram Ad Editor V2"`, the data prop from Step 1, and the component code below.
 
 **Sandbox rules** — the `render_react` sandbox mangles JSX, template literals, and spread syntax. Use these alternatives:
 - `React.createElement()` (aliased as `e`) instead of JSX
@@ -154,8 +155,8 @@ var e=React.createElement,CC=["#FFF","#FFF5E1","#FFBF47","#FFD700","#FF8C42","#E
 export default function Q(props){
 var data=props.data;
 var mk=function(s,k,v){s(function(p){var o={};o[k]=v;return Object.assign({},p,o);});};
-var _t=useState("headline"),tab=_t[0],sT=_t[1],_h=useState(data.headline),hl=_h[0],sH=_h[1],_b=useState(data.brand),br=_b[0],sB=_b[1],_l=useState(data.logo||{x:884,y:40,width:100,opacity:100,tint:null,variant:"auto"}),lo=_l[0],sL=_l[1],_g=useState(data.gradient),gr=_g[0],sG=_g[1],_d=useState(null),dg=_d[0],sD=_d[1],_a=useState(null),ap=_a[0],sA=_a[1],W=1024,D=512,sc=D/W;
-var mm=function(ev){if(!dg)return;var el=document.querySelector("[data-cv]");if(!el)return;var r=el.getBoundingClientRect(),x=Math.max(0,Math.min(W,Math.round((ev.clientX-r.left)/sc))),y=Math.max(0,Math.min(W,Math.round((ev.clientY-r.top)/sc)));(dg==="headline"?sH:dg==="brand"?sB:sL)(function(p){return Object.assign({},p,{x:x,y:y});});};
+var _t=useState("headline"),tab=_t[0],sT=_t[1],_h=useState(data.headline),hl=_h[0],sH=_h[1],_b=useState(data.brand),br=_b[0],sB=_b[1],_l=useState(data.logo||{x:884,y:40,width:100,opacity:100,tint:null,variant:"auto"}),lo=_l[0],sL=_l[1],_g=useState(data.gradient),gr=_g[0],sG=_g[1],_d=useState(null),dg=_d[0],sD=_d[1],_a=useState(null),ap=_a[0],sA=_a[1],W=data.width,H=data.height,sc=512/Math.max(W,H),D=W*sc,E=H*sc;
+var mm=function(ev){if(!dg)return;var el=document.querySelector("[data-cv]");if(!el)return;var r=el.getBoundingClientRect(),x=Math.max(0,Math.min(W,Math.round((ev.clientX-r.left)*W/r.width))),y=Math.max(0,Math.min(H,Math.round((ev.clientY-r.top)*H/r.height)));(dg==="headline"?sH:dg==="brand"?sB:sL)(function(p){return Object.assign({},p,{x:x,y:y});});};
 var cfg=JSON.stringify({headline:hl,brand:br,logo:lo,gradient:gr},null,2);
 var doApply=function(){var t=document.createElement("textarea");t.value=cfg;t.style.cssText="position:fixed;left:-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(x){}document.body.removeChild(t);sA("r");};
 var gOv=useMemo(function(){if(gr.style==="none")return null;var a=(gr.alphaMax/255).toFixed(2),h=({subtle:25,medium:30,heavy:40})[gr.style]||30,z="rgba(0,0,0,0)",f="rgba(0,0,0,"+a+")",b={position:"absolute",left:0,right:0,pointerEvents:"none"};if(gr.position==="bottom")return Object.assign({},b,{bottom:0,height:h+"%",background:"linear-gradient(to bottom,"+z+","+f+")"});if(gr.position==="top")return Object.assign({},b,{top:0,height:h+"%",background:"linear-gradient(to top,"+z+","+f+")"});return Object.assign({},b,{top:((100-h)/2)+"%",height:h+"%",background:"radial-gradient(ellipse at center,"+f+" 0%,"+z+" 100%)"});},[gr]);
@@ -166,7 +167,7 @@ var xy=function(x,y){return e("div",{className:"flex gap-2"},e("div",{className:
 var tl=function(ly,nm){var sx=ly.x*sc,sy=ly.y*sc,fs=ly.fontSize*sc,ff=ly.fontFamily==="serif"?"Georgia,serif":ly.fontFamily==="helvetica"?"Helvetica,Arial,sans-serif":"Arial,sans-serif",an=ly.align==="right"?"end":ly.align==="left"?"start":"middle",on=tab===nm;return e("g",{key:nm,style:{cursor:dg===nm?"grabbing":"grab"},onMouseDown:function(ev){ev.preventDefault();sD(nm);}},e("text",{x:sx,y:sy,textAnchor:an,dominantBaseline:"middle",style:{fontSize:fs+"px",fontFamily:ff,fontWeight:"bold",fill:ly.color,opacity:ly.opacity/100,filter:"drop-shadow(2px 2px 3px rgba(0,0,0,0.6))",userSelect:"none",pointerEvents:"all"}},ly.text),on?e("rect",{x:sx-(an==="end"?fs*ly.text.length*0.35:an==="middle"?fs*ly.text.length*0.175:0),y:sy-fs*0.6,width:Math.max(fs*ly.text.length*0.38,40),height:fs*1.2,fill:"none",stroke:"#60A5FA",strokeWidth:"1.5",strokeDasharray:"4 2",rx:"3"}):null);};
 var lgl=function(){var lx=lo.x*sc,ly=lo.y*sc,lw=lo.width*sc,lh=lw,on=tab==="logo",dk=lo.variant==="dark",lt=lo.variant==="light",bg=lt?"rgba(50,50,50,.85)":dk?"rgba(240,240,240,.85)":"rgba(100,100,100,.7)",tf=lt?"#e0e0e0":dk?"#333":"#ccc";if(lo.tint){bg=lo.tint;tf="#FFF";}return e("g",{key:"logo",style:{cursor:dg==="logo"?"grabbing":"grab",opacity:lo.opacity/100},onMouseDown:function(ev){ev.preventDefault();sD("logo");}},e("rect",{x:lx,y:ly,width:lw,height:lh,rx:3,fill:bg,stroke:on?"#60A5FA":"none",strokeWidth:on?"1.5":"0"}),e("text",{x:lx+lw/2,y:ly+lh/2,textAnchor:"middle",dominantBaseline:"middle",style:{fontSize:lh*0.28+"px",fontFamily:"Arial,sans-serif",fontWeight:"bold",fill:tf,userSelect:"none",pointerEvents:"none"}},"LOGO"),e("text",{x:lx+lw/2,y:ly+lh*0.75,textAnchor:"middle",dominantBaseline:"middle",style:{fontSize:lh*0.15+"px",fontFamily:"Arial,sans-serif",fill:tf,opacity:0.6,userSelect:"none",pointerEvents:"none"}},lo.variant));};
 var ctl=function(){if(tab==="logo")return e("div",{className:P},e("div",null,e("label",{className:L},"Variant"),e("div",{className:"flex gap-1"},["auto","light","dark"].map(function(v){return bn(v.charAt(0).toUpperCase()+v.slice(1),lo.variant===v,function(){mk(sL,"variant",v);});}))),sl("Size: "+lo.width+"px",lo.width,40,200,function(v){mk(sL,"width",v);}),sl("Opacity: "+lo.opacity+"%",lo.opacity,10,100,function(v){mk(sL,"opacity",v);}),cp(lo.tint,function(v){mk(sL,"tint",v);},TC),xy(lo.x,lo.y));var act=tab==="headline"?hl:br,sf=tab==="headline"?sH:sB;return e("div",{className:P},e("div",null,e("label",{className:L},"Text"),e("input",{type:"text",value:act.text,onChange:function(ev){mk(sf,"text",ev.target.value);},className:I})),e("div",null,e("label",{className:L},"Font"),e("select",{value:act.fontFamily,onChange:function(ev){mk(sf,"fontFamily",ev.target.value);},className:I},FT.map(function(f){return e("option",{key:f[0],value:f[0]},f[1]);}))),sl("Size: "+act.fontSize+"px",act.fontSize,16,120,function(v){mk(sf,"fontSize",v);}),cp(act.color,function(v){mk(sf,"color",v);},CC),sl("Opacity: "+act.opacity+"%",act.opacity,10,100,function(v){mk(sf,"opacity",v);}),e("div",null,e("label",{className:L},"Align"),e("div",{className:"flex gap-1"},["left","center","right"].map(function(a){return bn(a.charAt(0).toUpperCase()+a.slice(1),act.align===a,function(){mk(sf,"align",a);});}))),xy(act.x,act.y));};
-return e("div",{className:"flex flex-col lg:flex-row gap-4 p-3 bg-gray-50 dark:bg-gray-950 min-h-[520px]",onMouseMove:mm,onMouseUp:function(){sD(null);},onMouseLeave:function(){sD(null);}},e("div",{className:"flex-shrink-0"},e("div",{className:"text-xs text-gray-500 dark:text-gray-400 mb-1.5 flex justify-between"},e("span",null,"Preview (1024x1024)"),e("span",{className:"text-blue-500"},"Drag to reposition")),e("div",{"data-cv":true,style:{width:D,height:D,position:"relative",borderRadius:8,overflow:"hidden"},className:"border border-gray-300 dark:border-gray-700 shadow-lg"},e("div",{style:{width:"100%",height:"100%",background:data.bgGradient||"linear-gradient(135deg,#1a365d,#2d3748,#1a202c)"}}),gOv?e("div",{style:gOv}):null,e("svg",{style:{position:"absolute",top:0,left:0,width:"100%",height:"100%"},viewBox:"0 0 512 512"},lgl(),tl(hl,"headline"),tl(br,"brand")))),e("div",{className:"flex-1 min-w-[280px] max-w-[340px]"},e("div",{className:"flex gap-1 mb-3"},bn("Headline",tab==="headline",function(){sT("headline");}),bn("Brand",tab==="brand",function(){sT("brand");}),bn("Logo",tab==="logo",function(){sT("logo");})),ctl(),e("div",{className:"mt-3 "+P},e("label",{className:"text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-2"},"Gradient"),e("div",{className:"flex gap-1 mb-2"},["none","subtle","medium","heavy"].map(function(v){var am={none:0,subtle:120,medium:180,heavy:220};return bn(v.charAt(0).toUpperCase()+v.slice(1),gr.style===v,function(){sG(function(g){return Object.assign({},g,{style:v,alphaMax:am[v]});});});})),e("div",{className:"flex gap-1 mb-2"},["top","center","bottom"].map(function(v){return bn(v.charAt(0).toUpperCase()+v.slice(1),gr.position===v,function(){sG(function(g){return Object.assign({},g,{position:v});});});})),sl("Alpha: "+gr.alphaMax,gr.alphaMax,0,255,function(v){sG(function(g){return Object.assign({},g,{alphaMax:v});})})),ap?e("div",{className:"mt-3 p-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-lg text-center text-sm text-amber-700 dark:text-amber-300 font-semibold"},"Rendering..."):null,e("button",{onClick:doApply,disabled:!!ap,className:"w-full mt-3 py-2.5 px-4 text-sm font-semibold rounded-lg shadow-sm "+(ap?"bg-amber-500 text-white cursor-wait":"bg-blue-600 hover:bg-blue-700 text-white")},ap?"Rendering...":"Apply Changes")));}
+return e("div",{className:"flex flex-col lg:flex-row gap-4 p-3 bg-gray-50 dark:bg-gray-950 min-h-[520px]",onMouseMove:mm,onMouseUp:function(){sD(null);},onMouseLeave:function(){sD(null);}},e("div",{className:"flex-shrink-0"},e("div",{className:"text-xs text-gray-500 dark:text-gray-400 mb-1.5 flex justify-between"},e("span",null,"Preview ("+W+"x"+H+")"),e("span",{className:"text-blue-500"},"Drag to reposition")),e("div",{"data-cv":true,style:{width:D,height:E,position:"relative",borderRadius:8,overflow:"hidden"},className:"border border-gray-300 dark:border-gray-700 shadow-lg"},e("div",{style:{width:"100%",height:"100%",background:data.bgGradient||"linear-gradient(135deg,#1a365d,#2d3748,#1a202c)"}}),gOv?e("div",{style:gOv}):null,e("svg",{style:{position:"absolute",top:0,left:0,width:"100%",height:"100%"},viewBox:"0 0 "+D+" "+E},lgl(),tl(hl,"headline"),tl(br,"brand")))),e("div",{className:"flex-1 min-w-[280px] max-w-[340px]"},e("div",{className:"flex gap-1 mb-3"},bn("Headline",tab==="headline",function(){sT("headline");}),bn("Brand",tab==="brand",function(){sT("brand");}),bn("Logo",tab==="logo",function(){sT("logo");})),ctl(),e("div",{className:"mt-3 "+P},e("label",{className:"text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-2"},"Gradient"),e("div",{className:"flex gap-1 mb-2"},["none","subtle","medium","heavy"].map(function(v){var am={none:0,subtle:120,medium:180,heavy:220};return bn(v.charAt(0).toUpperCase()+v.slice(1),gr.style===v,function(){sG(function(g){return Object.assign({},g,{style:v,alphaMax:am[v]});});});})),e("div",{className:"flex gap-1 mb-2"},["top","center","bottom"].map(function(v){return bn(v.charAt(0).toUpperCase()+v.slice(1),gr.position===v,function(){sG(function(g){return Object.assign({},g,{position:v});});});})),sl("Alpha: "+gr.alphaMax,gr.alphaMax,0,255,function(v){sG(function(g){return Object.assign({},g,{alphaMax:v});})})),ap?e("div",{className:"mt-3 p-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded-lg text-center text-sm text-amber-700 dark:text-amber-300 font-semibold"},"Rendering..."):null,e("button",{onClick:doApply,disabled:!!ap,className:"w-full mt-3 py-2.5 px-4 text-sm font-semibold rounded-lg shadow-sm "+(ap?"bg-amber-500 text-white cursor-wait":"bg-blue-600 hover:bg-blue-700 text-white")},ap?"Rendering...":"Apply Changes")));}
 ```
 
 ---
@@ -176,7 +177,7 @@ return e("div",{className:"flex flex-col lg:flex-row gap-4 p-3 bg-gray-50 dark:b
 When `TaskOutput` returns `EDITOR_CONFIG_DETECTED`, read `/tmp/editor_apply_ready.json` and apply automatically:
 
 ```python
-import json, os, glob
+import json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -188,11 +189,9 @@ brand_cfg = config["brand"]
 logo_cfg = config.get("logo", None)
 gradient = config["gradient"]
 
-# Find base image (pre-logo, pre-text) — uses *_base.png not *_with_logo.png
-base_candidates = sorted(glob.glob("/tmp/*_base.png"), key=os.path.getmtime, reverse=True)
-if not base_candidates:
-    raise FileNotFoundError("No base image found in /tmp/")
-img = Image.open(base_candidates[0]).convert("RGBA")
+# Use the selected concept's base_path from compositor Step 1.
+# Ask for the source path if the user has not selected an image.
+img = Image.open("<absolute path to the selected _base.png>").convert("RGBA")
 width, height = img.size
 
 # --- Logo compositing ---
@@ -224,6 +223,8 @@ if logo_cfg:
 
     if logo_tint:
         h = logo_tint.lstrip("#")
+        if len(h) == 3:
+            h = "".join(c * 2 for c in h)
         tint_layer = Image.new("RGBA", logo_img.size,
                                (int(h[0:2],16), int(h[2:4],16), int(h[4:6],16), 255))
         _, _, _, alpha = logo_img.split()
@@ -273,6 +274,8 @@ def load_font(style, size):
 
 def hex_to_rgba(hex_color, opacity_pct):
     h = hex_color.lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
     return (int(h[0:2],16), int(h[2:4],16), int(h[4:6],16), int(255*opacity_pct/100))
 
 draw = ImageDraw.Draw(img)
@@ -286,7 +289,8 @@ def render_text(cfg):
     bbox = draw.textbbox((0,0), text, font=font)
     tw, th = bbox[2]-bbox[0], bbox[3]-bbox[1]
     draw_x = x - tw//2 if align=="center" else (x - tw if align=="right" else x)
-    draw_y = y - th//2
+    draw_x -= bbox[0]
+    draw_y = y - th//2 - bbox[1]
     shadow = (0, 0, 0, min(220, color[3]))
     for ox, oy in [(3,3),(-1,-1),(2,2),(0,3)]:
         draw.text((draw_x+ox, draw_y+oy), text, fill=shadow, font=font)
@@ -299,7 +303,7 @@ out_path = "/tmp/instagram_ad_edited.png"
 img.convert("RGB").save(out_path, "PNG", quality=95)
 ```
 
-Then: `mcp__tdx-studio__open_file(path="/tmp/instagram_ad_edited.png")`
+Then: `mcp__work__open_file(path="/tmp/instagram_ad_edited.png")`
 
 ---
 
@@ -307,6 +311,7 @@ Then: `mcp__tdx-studio__open_file(path="/tmp/instagram_ad_edited.png")`
 
 ```json
 {
+  "width": 1080, "height": 1080,
   "bgGradient": "CSS linear-gradient matching image colors",
   "headline": { "text": "str", "x": "px", "y": "px", "fontSize": "16-120",
                 "fontFamily": "helvetica|serif|sans", "color": "#hex",

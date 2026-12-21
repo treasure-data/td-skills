@@ -453,3 +453,16 @@ tests:
 
   - prompt: "Convert an existing Treasure AI Foundry project into a TAIS skill"
     expected: fde-foundry-to-skill-converter
+
+  # === Creative Skills ===
+
+  - prompt: "Help me set up brand guidelines for our startup, including our colors and tone of voice."
+    expected: brand-onboarding
+  - prompt: "Check this email against our brand guidelines. We only have colors and voice configured so far."
+    expected: brand-compliance
+  - prompt: "Brainstorm one campaign direction for our launch across email, SMS and Instagram."
+    expected: multi-channel-ad-ideation
+  - prompt: "Mock up an Instagram Stories carousel for our summer sale in HTML."
+    expected: instagram
+  - prompt: "Create a finished Instagram ad PNG with our logo and the approved headline over the photo."
+    expected: image-gen
