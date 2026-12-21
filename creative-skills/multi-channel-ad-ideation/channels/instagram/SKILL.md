@@ -97,7 +97,7 @@ Match the most specific placement first. A request for a carousel sets the forma
 
 **Step 3: Validate copy against placement constraints**
 
-After placement is confirmed, check the confirmed text concepts against placement-specific limits (see Ad Specifications tables below). If any copy exceeds limits:
+After confirmation, use the [placement and format tables](#ad-specifications-by-placement) for both field availability and limits. If any field is unsupported or too long:
 - Flag the specific fields that need adjustment
 - Offer condensed alternatives
 - Note any fields that don't apply to the placement (e.g., Stories has no Headline/Description)
@@ -200,7 +200,7 @@ Appears in feed and can show in some placements.
 - Action or outcome-oriented
 
 ### Description (30 characters max)
-Optional additional context, often hidden.
+Optional context for Phase 1 concepts. Omit it from final copy unless the selected format lists a Description field.
 
 **Good examples**:
 - "Free shipping on all orders" (28 chars)
@@ -244,8 +244,8 @@ Instagram provides preset CTA buttons. Choose the most appropriate:
 When the user selects **Carousel** format, adapt the Phase 1 table to show multiple cards per concept.
 
 **Key carousel rules**:
-- **Shared Primary Text**: One caption for the entire carousel (125 chars max)
-- **Per-card elements**: Each card has its own image concept, optional headline, and landing URL
+- **Shared Primary Text**: One caption for the entire carousel (44 characters for Reels, 125 for other placements)
+- **Per-card elements**: Each card has its own image concept and landing URL. Include a headline only where the placement supports it.
 - **Show 3 sample cards** per concept in Phase 1 (user can request 2-10 in final)
 
 **Carousel Table Format**:

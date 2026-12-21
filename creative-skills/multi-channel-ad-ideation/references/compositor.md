@@ -62,13 +62,18 @@ def logo_position(w, h):
 
 logo_box = None
 if LOGO_DARK_PATH or LOGO_LIGHT_PATH:
-    x, y = logo_position(LOGO_MAX_WIDTH, LOGO_MAX_WIDTH)
-    sample = img.crop((x, y, x+LOGO_MAX_WIDTH, y+LOGO_MAX_WIDTH)).convert("L")
-    light = np.mean(np.asarray(sample)) < 128
-    preferred = LOGO_LIGHT_PATH if light else LOGO_DARK_PATH
-    logo = Image.open(preferred or LOGO_DARK_PATH or LOGO_LIGHT_PATH).convert("RGBA")
-    logo.thumbnail((LOGO_MAX_WIDTH, LOGO_MAX_WIDTH), Image.Resampling.LANCZOS)
-    x, y = logo_position(*logo.size)
+    preferred = LOGO_DARK_PATH or LOGO_LIGHT_PATH
+    if LOGO_DARK_PATH and LOGO_LIGHT_PATH:
+        with Image.open(LOGO_DARK_PATH) as dark:
+            sample_h = max(1, round(LOGO_MAX_WIDTH * dark.height / dark.width))
+        x, y = logo_position(LOGO_MAX_WIDTH, sample_h)
+        sample = img.crop((x, y, x+LOGO_MAX_WIDTH, y+sample_h)).convert("L")
+        if np.mean(np.asarray(sample)) < 128:
+            preferred = LOGO_LIGHT_PATH
+    logo = Image.open(preferred).convert("RGBA")
+    logo_height = max(1, round(LOGO_MAX_WIDTH * logo.height / logo.width))
+    x, y = logo_position(LOGO_MAX_WIDTH, logo_height)
+    logo = logo.resize((LOGO_MAX_WIDTH, logo_height), Image.Resampling.LANCZOS)
     logo_box = (x, y, x+logo.width, y+logo.height)
     img.alpha_composite(logo, dest=(x, y))
 img.save(overlay_path)
@@ -82,6 +87,7 @@ Overlay headline text onto the generated image with gradient backdrop, font sele
 
 ```python
 from PIL import Image, ImageDraw, ImageFont
+from itertools import count
 import os
 
 HEADLINE_TEXT = "<Headline from confirmed concept>"
@@ -151,8 +157,15 @@ if SUBTITLE_TEXT:
              "bottom" if TEXT_POSITION == "top" else "top", 60)
 
 stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-final_path = Path.cwd() / f"instagram-{placement}-ad-{concept_slug}-{stamp}.png"
-with final_path.open("xb") as output:
-    img.convert("RGB").save(output, format="PNG")
+for version in count(1):
+    suffix = "" if version == 1 else f"-v{version}"
+    final_path = Path.cwd() / f"instagram-{placement}-ad-{concept_slug}-{stamp}{suffix}.png"
+    try:
+        output = final_path.open("xb")
+    except FileExistsError:
+        continue
+    with output:
+        img.convert("RGB").save(output, format="PNG")
+    break
 print(final_path)
 ```

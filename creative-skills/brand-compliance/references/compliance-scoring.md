@@ -112,11 +112,13 @@ Use this rubric to assess brand guideline compliance across creative content. Th
 **Channel-specific checks**:
 - **Email**: Subject 40-60 chars, preview text 35-55 chars, mobile-responsive, single CTA
 - **SMS**: 160 chars (single) or clearly multi-part, plain text only, opt-out included
-- **Instagram**: Primary text ≤125 chars, headline ≤40 chars, description ≤30 chars, approved CTA button
+- **Instagram**: Confirm placement and format before scoring. If either is unknown, ask and leave this check pending. Use the matching row in the [Instagram placement and format tables](../../multi-channel-ad-ideation/channels/instagram/SKILL.md#ad-specifications-by-placement) for allowed fields, character limits, aspect ratio and resolution. Check safe zones and approved CTA buttons.
+  - Reels allows 44 characters of primary text for both images and carousels. Other placements allow 125. Only score a headline where the row lists one. Flag unsupported fields.
+  - For carousels, check the shared caption once and verify the image, applicable headline and landing URL on every card.
 
 **Examples**:
 - ✅ **Score 5**: Email subject 52 chars, preview 45 chars, responsive HTML, clear CTA
-- ⚠️ **Score 3**: Instagram primary text 150 chars (cut off after 125)
+- ⚠️ **Score 3**: Reels primary text of 45 characters exceeds the 44-character limit
 - ❌ **Score 1**: SMS at 300 chars without multi-part indicator, HTML formatting attempted
 
 ---

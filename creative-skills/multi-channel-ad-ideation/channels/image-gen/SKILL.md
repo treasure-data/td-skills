@@ -161,7 +161,7 @@ For the complete headline compositing script (PIL ImageDraw/ImageFont, gradient 
 
 ### Step 4: Display the Final Image
 
-Save the PNG in the working directory as `instagram-<placement-key>-ad-<concept-slug>-<YYYYMMDD-HHMMSS>.png`. Use the table above and a unique lowercase, hyphenated concept slug, e.g. `instagram-feed-ad-summer-sale-20260708-143022.png`. Pass the absolute `final_path` from Step 3 to `mcp__tas__open_file` in Treasure AI Studio or `mcp__work__open_file` in Treasure Work. If the viewer is unavailable, give the user the saved file path. If a preview is requested, pass this same path to the [Instagram preview workflow](../instagram/SKILL.md) and embed the PNG inline.
+Save the PNG in the working directory as `instagram-<placement-key>-ad-<concept-slug>-<YYYYMMDD-HHMMSS>.png`. If the name is taken, Step 3 appends `-v2`, `-v3`, etc. before `.png` to preserve earlier variants. Use the table above and a unique lowercase, hyphenated concept slug, e.g. `instagram-feed-ad-summer-sale-20260708-143022.png`. Pass the absolute `final_path` from Step 3 to `mcp__tas__open_file` in Treasure AI Studio or `mcp__work__open_file` in Treasure Work. If the viewer is unavailable, give the user the saved file path. If a preview is requested, pass this same path to the [Instagram preview workflow](../instagram/SKILL.md) and embed the PNG inline.
 
 ### Step 5: Iteration Support
 
