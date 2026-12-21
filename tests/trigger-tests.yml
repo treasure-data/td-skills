@@ -250,9 +250,6 @@ tests:
   - prompt: "Generate column descriptions for my data dictionary"
     expected: data-dictionary
 
-  - prompt: "Auto-tag schemas with policy tags for compliance"
-    expected: schema-auto-tagger
-
   # === Studio Skills ===
 
   - prompt: "Create a new skill for Treasure Studio"

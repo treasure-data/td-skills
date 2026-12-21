@@ -61,12 +61,11 @@
     },
     {
       "name": "semantic-layer",
-      "description": "Semantic layer skills for data governance and catalog management including data dictionary helper for asset documentation and schema auto-tagger for automated policy-based tagging with intelligent pattern detection and compliance support",
+      "description": "Generate, review, and publish column descriptions for Treasure Data with the data dictionary helper.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./semantic-layer/data-dictionary-helper",
-        "./semantic-layer/schema-auto-tagger"
+        "./semantic-layer/data-dictionary-helper"
       ]
     },
     {
