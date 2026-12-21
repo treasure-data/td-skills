@@ -53,6 +53,11 @@ rescue Psych::Exception => error
   "#{path}: invalid YAML front matter (#{error.class})"
 end
 
+def dependabot_npm_update?(paths)
+  ENV["DEPENDABOT_NPM_PR"] == "true" && !paths.empty? &&
+    paths.all? { |path| %w[package.json package-lock.json].include?(File.basename(path)) }
+end
+
 def validate_pr_body(affected, body)
   body = body.gsub(/<!--.*?-->/m, "")
   sections = body.split(/^##[ \t]+/).drop(1).to_h do |section|
@@ -98,7 +103,7 @@ affected = changed_plugins(paths, base_plugins, head_plugins)
 skill_paths = paths.select { |path| File.basename(path) == "SKILL.md" }
 if paths.include?(MARKETPLACE) || !skill_paths.empty? || !affected.empty?
   head_files = git("ls-tree", "-r", "--name-only", "-z", head).split("\0").to_set
-  errors = validate_pr_body(affected, ENV.fetch("PR_BODY", ""))
+  errors = dependabot_npm_update?(paths) ? [] : validate_pr_body(affected, ENV.fetch("PR_BODY", ""))
   existing_skill_paths = skill_paths.select { |path| head_files.include?(path) }
   errors.concat(existing_skill_paths.map { |path| validate_skill(head, path) }.compact)
   errors.concat(validate_marketplace(head_plugins, head_files)) if paths.include?(MARKETPLACE) || !skill_paths.empty?
