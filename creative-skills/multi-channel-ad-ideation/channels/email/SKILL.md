@@ -7,6 +7,8 @@ description: Generate email advertising concepts with compelling subject lines, 
 
 Generate compelling email advertising concepts with subject lines, body copy, CTAs, and HTML previews. Email offers the most creative freedom of all channels - use it to tell your full story.
 
+For final previews, use the host’s `open_file` tool with the absolute path (`mcp__tas__open_file` in Treasure AI Studio, `mcp__work__open_file` in Treasure Work). If unavailable, give the user the saved file path.
+
 ## Integration with Multi-Channel Skill
 
 This skill can be used **standalone** or **delegated from multi-channel-ad-ideation**.
@@ -164,8 +166,6 @@ Generate **3-5 email concepts** using **collapsed card format** from `../../refe
 
 ### Phase 2: HTML Preview Format (After Confirmation)
 
-**Required workflow**: Every time you generate HTML for email, write the HTML to a file and call `mcp__work__open_file` to open the preview. Complete both the file writing and preview opening steps automatically.
-
 **ONLY generate HTML previews AFTER user confirms text concepts** with phrases like:
 - "These look good, show me the HTML"
 - "Let's see the previews"
@@ -175,10 +175,8 @@ Generate **3-5 email concepts** using **collapsed card format** from `../../refe
 1. Read `../../references/html-preview-templates.md`
 2. Generate HTML email template with inline CSS and actual content from confirmed concepts
 3. Use the Write tool to save HTML to file: `email-preview-{timestamp}.html` in working directory (use YYYYMMDD-HHMMSS format for timestamp)
-4. Immediately call `mcp__work__open_file` with the absolute file path to open preview in artifact panel
+4. Open the saved preview immediately using the host instructions above.
 5. Display HTML code block (optional, for reference)
-
-**Important workflow requirement**: After generating HTML for email, always complete steps 3 and 4 automatically. Write the HTML to a file and immediately open it with `mcp__work__open_file`. This ensures the user sees the preview without needing to ask for it.
 
 Example:
 ```markdown
@@ -186,8 +184,6 @@ Example:
 
 [Generated HTML email template]
 ```
-
-*Preview automatically opened in artifact panel via `mcp__work__open_file`*
 
 For complete Phase 1 and Phase 2 example workflows, see [examples.md](examples.md).
 

@@ -14,11 +14,11 @@ This skill chains three systems together:
 ```
 Creative Ideation (concept + copy)
     ↓
-mcp__work__generate_image (AI image generation from concept description)
+Treasure AI Studio (tas-imggen) or Treasure Work (generate_image)
     ↓
 Pillow Text Compositor (headline overlay on generated image)
     ↓
-mcp__work__open_file (display final PNG in artifact panel)
+open_file (display final PNG in artifact panel)
 ```
 
 **Key difference from standard Instagram skill**: The `Image Concept` description and `Primary Text` become the **image generation prompt**. The `Headline` becomes the **text overlay** composited onto the final image.
@@ -45,7 +45,7 @@ Generate **3-5 Instagram image ad concepts** in this text-only format:
 [Combine the visual concept description with the primary text theme into a rich,
 detailed prompt for AI image generation. **If Description text is provided, incorporate
 it into the prompt context.** Include composition, lighting, color palette, mood, style,
-and any specific visual elements. This is what gets sent to mcp__work__generate_image.]
+and any specific visual elements. Send this prompt to the host’s image generator.]
 
 - **Placement and final dimensions**: [Use the placement table below]
 - **Style**: [Photorealistic, illustration, flat design, etc.]
@@ -99,15 +99,25 @@ Keep overlay text distinct from platform copy fields. Omit unsupported fields pe
 | Stories | stories | 1440x2560 | 1440x2560 |
 | Reels | reels | 1440x2560 | 1440x2560 |
 
-Call `mcp__work__generate_image` with the confirmed prompt, generation size and `output_format="png"`. For example, for Profile Feed:
+Use the host’s image generator once per confirmed concept. Prepare a separate working directory for each concept. These examples use the Profile Feed size.
+
+**Treasure AI Studio** — Run `tas-imggen --help` in the sandbox to check availability and options. Pass the confirmed prompt as one quoted argument. For example, with `prompt` set to the approved text:
+
+```bash
+tas-imggen generate --prompt "$prompt" --size 1152x1152 --output source.png
+```
+
+On success, use the returned `output_path` as `source_path`. Image generation requires a [supported Studio plan](https://docs.treasure.ai/products/ai-studio/files/image-generation).
+
+**Treasure Work** — Call the image tool and use the returned `path` as `source_path`.
 
 ```
 mcp__work__generate_image(prompt="<confirmed prompt>", size="1152x1152", output_format="png")
 ```
 
-Read `path` from the result. If generation is unavailable or fails, tell the user and ask for a source image or offer an HTML mockup with a placeholder. Never substitute a different concept's image.
+If the host’s generator is unavailable, fails or returns no readable file, explain what happened. Ask for a source image or offer an HTML mockup with a placeholder. Never substitute a different concept’s image.
 
-Follow [compositor.md](../../references/compositor.md) Steps 1–3 in order. Use a separate working directory per concept. Keep the base path for edits and the final path for previews.
+Check for Pillow 10.1+ and NumPy before compositing. If needed in Studio, run the combined Python snippets with `uv run --with "Pillow>=10.1" --with numpy python compositor.py` in the sandbox. Follow [compositor.md](../../references/compositor.md) Steps 1–3 in order. Keep the base path for edits and the final path for previews.
 
 ### Step 2: Prepare the Overlay Layer
 
@@ -151,7 +161,7 @@ For the complete headline compositing script (PIL ImageDraw/ImageFont, gradient 
 
 ### Step 4: Display the Final Image
 
-Save the PNG in the working directory as `instagram-<placement-key>-ad-<concept-slug>-<YYYYMMDD-HHMMSS>.png`. Use the table above and a unique lowercase, hyphenated concept slug, e.g. `instagram-feed-ad-summer-sale-20260708-143022.png`. Pass the absolute `final_path` from Step 3 to `mcp__work__open_file(path=...)`. If a preview is requested, pass this same path to the [Instagram preview workflow](../instagram/SKILL.md) and embed the PNG inline.
+Save the PNG in the working directory as `instagram-<placement-key>-ad-<concept-slug>-<YYYYMMDD-HHMMSS>.png`. Use the table above and a unique lowercase, hyphenated concept slug, e.g. `instagram-feed-ad-summer-sale-20260708-143022.png`. Pass the absolute `final_path` from Step 3 to `mcp__tas__open_file` in Treasure AI Studio or `mcp__work__open_file` in Treasure Work. If the viewer is unavailable, give the user the saved file path. If a preview is requested, pass this same path to the [Instagram preview workflow](../instagram/SKILL.md) and embed the PNG inline.
 
 ### Step 5: Iteration Support
 
@@ -255,7 +265,7 @@ Compose for the confirmed placement and reserve space for overlays. Keep importa
 | Primary Text | Instagram caption + informs image generation theme |
 | Headline | Text composited onto the generated image |
 | Description | Instagram ad description field + enriches image generation prompt when available |
-| Image Generation Prompt | Sent to mcp__work__generate_image |
+| Image Generation Prompt | Sent to the host’s image generator |
 | Headline Overlay Style | Controls Pillow text compositing parameters |
 
 ---

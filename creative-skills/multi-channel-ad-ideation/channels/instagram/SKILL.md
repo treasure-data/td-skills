@@ -7,6 +7,8 @@ description: Generate Instagram ad concepts with visual descriptions, copy const
 
 Generate Instagram ad concepts with vivid visual descriptions and HTML mockups. Supports Image and Carousel formats across multiple placements (Feed, Stories, Reels, Explore, Explore Home). Instagram is visual-first: the image is the hero, copy supports it.
 
+For final previews, use the host’s `open_file` tool with the absolute path (`mcp__tas__open_file` in Treasure AI Studio, `mcp__work__open_file` in Treasure Work). If unavailable, give the user the saved file path.
+
 ## Integration with Multi-Channel Skill
 
 This skill can be used **standalone** or **delegated from multi-channel-ad-ideation**.
@@ -104,8 +106,6 @@ After placement is confirmed, check the confirmed text concepts against placemen
 
 ### Phase 2: HTML Preview Format (After Placement Confirmation)
 
-**Required workflow**: Every time you generate HTML for Instagram, write the HTML to a file and call `mcp__work__open_file` to open the preview. Complete both the file writing and preview opening steps automatically.
-
 **ONLY generate HTML mockups AFTER the Placement & Format Selection checkpoint is complete.** The user must have:
 1. Confirmed text concepts (Phase 1)
 2. Confirmed placement and format (Checkpoint)
@@ -126,7 +126,7 @@ After placement is confirmed, check the confirmed text concepts against placemen
    - If a PNG is available: Use `background-image:url({{image_uri}})` with `background-size:cover;background-position:center` in image area
    - If no image: Use `background:{color}` with emoji/text placeholder
 4. Write the completed HTML to `instagram-{placement}-{format}-preview-{timestamp}.html` in the working directory. Embed the final PNG bytes as a base64 data URI using local code so the file works when moved. Keep the encoded bytes out of the chat.
-5. Call `mcp__work__open_file` with the absolute HTML path to open it in the artifact panel.
+5. Open the saved preview immediately using the host instructions above.
 
 Example:
 ```markdown
@@ -134,8 +134,6 @@ Example:
 
 [Generated HTML mockup]
 ```
-
-*Preview automatically opened in artifact panel via `mcp__work__open_file`*
 
 ### When to Generate HTML Mockups
 

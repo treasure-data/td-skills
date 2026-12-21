@@ -7,6 +7,8 @@ description: Interactive visual editor for Instagram ad images. Use when editing
 
 Interactive drag-and-drop editor for Instagram ad overlays — headline text, brand text, and company logo. Renders instantly via `render_react` using a CSS gradient placeholder instead of an embedded image preview.
 
+**Check the host first.** The interactive editor below requires Treasure Work on macOS with `mcp__work__render_react` and `pbpaste`. In Treasure AI Studio or whenever either dependency is missing, skip the editor and clipboard steps. Ask for the desired text, logo or position changes, reuse the selected base PNG, and run [compositor Steps 2–3](../../references/compositor.md) with the original placement settings. Follow [image-gen Step 4](../image-gen/SKILL.md#step-4-display-the-final-image) to display the new PNG.
+
 ## Architecture
 
 ```

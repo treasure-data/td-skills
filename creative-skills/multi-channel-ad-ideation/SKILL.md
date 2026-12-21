@@ -7,6 +7,8 @@ description: Orchestrates multi-channel ad ideation for email, SMS, and Instagra
 
 Generate creative ad concepts for **Email, SMS, and Instagram (image ads only)** campaigns. This skill is your ideation engine for rapid creative exploration across advertising channels.
 
+For final previews, use the host’s `open_file` tool with the absolute path (`mcp__tas__open_file` in Treasure AI Studio, `mcp__work__open_file` in Treasure Work). If unavailable, give the user the saved file path.
+
 ## Core Philosophy: Ideation-First
 
 Generate ad concepts, support iterative refinement, provide HTML previews, and self-score for quality.
@@ -227,7 +229,7 @@ After completing Channel Selection Step, follow this delegation workflow:
 ### Phase 2 Delegation
 
 After user confirms text concepts, delegate preview generation:
-- **Email**: Read channels/email/SKILL.md Phase 2, generate HTML, write file, call `mcp__work__open_file`
+- **Email**: Read channels/email/SKILL.md Phase 2, generate HTML, write file, call `open_file`
 - **SMS**: Read channels/sms/SKILL.md Phase 2, generate ASCII mobile screen mockups
 - **Instagram**: Follow the placement and format checkpoint in channels/instagram/SKILL.md, then generate the approved HTML mockup, embed the approved PNG for each concept and placement if available
 
