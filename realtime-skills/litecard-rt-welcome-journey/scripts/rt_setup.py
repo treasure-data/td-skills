@@ -8,11 +8,13 @@ Steps (pass names to run a subset; default = table setting keyevents redeploy p1
   redeploy   re-PATCH the unchanged realtime_setting (creating key events does NOT redeploy RT), wait for status ok
   p13n       public p13n service with two tokens (link = workflow, probe = tests) + the probe personalization
   secret     set workflow secret p13n.token (<account>/<instance>/<link token>) on LINK_PROJECT (value never printed)
-  retire     after testing: delete the probe personalization and the probe token (the link token stays for the workflow)
+  retire     after testing: delete the probe personalization + probe token, REDEPLOY RT (deletions only take effect after a
+             redeploy), and, if WK is set, verify that a PROBE_LOOKUP returns no profile data
 
 Probe exposure: the probe personalization answers a PROBE_LOOKUP with PROBE_ATTRS of the matched profile. Default =
-the member-id column only (no name, no address). Calling it needs BOTH the public service token and a write-only API key.
-Retire it after testing; without a personalization the service returns no profile data.
+the member-id column only (no name, no address). Calling it needs a write-only API key AND a token of the service; tokens
+are service-wide (the link token can read the probe too), so the control is the personalization itself: retire it after
+testing. Verified: after `retire` (delete + redeploy) the service returns {"offers": {}} for any id.
 
 Env (required): PS_ID, TD_ACCOUNT, DB, SITE (us01 | ap01)
 Env (optional): TABLE (litecard_events), MASTER_KEY (email), MEMBER_ID_ATTR (member_id), IMPORTED_ATTRS (comma list of PS
@@ -237,6 +239,22 @@ def step_retire():
     left = [p["id"] for p in probes()]
     if left:
         raise SetupError(f"probe personalization still present: {left}")
+    step_redeploy()  # deletions of personalizations/tokens only take effect after an RT redeploy
+    wk = E.get("WK", "")
+    if wk:
+        for _ in range(8):
+            _, d = request(HOSTS["p13n"], f"/public/{DB}/{TABLE}", "POST", auth=False, timeout=30, ok_codes={400, 401, 403, 404},
+                           body={"event": "PROBE_LOOKUP", "externalId": "LC-RETIRE-CHECK"},
+                           headers={"Authorization": "TD1 " + wk, "WP13n-Token": wp13n_token(LINK_TOKEN),
+                                    "Content-Type": "application/vnd.treasuredata.v1+json"})
+            if not (isinstance(d, dict) and d.get("offers")):
+                print("verified: PROBE_LOOKUP returns no profile data")
+                break
+            time.sleep(30)
+        else:
+            raise SetupError("probe still answers after retire + redeploy: check the personalizations of the PS")
+    else:
+        print("set WK to verify that PROBE_LOOKUP returns nothing (recommended)")
     print("probe retired; the link token remains for the link workflow")
 
 

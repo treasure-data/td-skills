@@ -125,6 +125,27 @@ def build():
               f"{' + test population' if TEST_POP else ''}) in the journey editor, then run: check {jid}")
 
 
+def flatten(criteria):
+    """Value conditions of an RT entry profileCriteria. Shape (read back from a journey-editor draft, Dec 2026):
+    {"type": "And", "conditions": [{"type": "And", "conditionType": "BatchProfile", "conditions": [
+        {"type": "Value", "leftValue": {"name": "<attr>"}, "operator": {"type": "Equal", "rightValue": 1, "not": false}}]}]}
+    Only conditions reachable through And groups count: an Or branch can't guarantee a filter applies."""
+    out = []
+    for c in (criteria or {}).get("conditions") or []:
+        if c.get("type") == "Value":
+            op = c.get("operator") or {}
+            values = op.get("rightValues") if op.get("rightValues") is not None else [op.get("rightValue")]
+            out.append({"name": (c.get("leftValue") or {}).get("name"), "type": op.get("type"),
+                        "not": bool(op.get("not")) or bool(c.get("exclude")), "values": values})
+        elif c.get("type") == "And":
+            out.extend(flatten(c))
+    return out
+
+
+def is_consent(values):
+    return any(str(v).strip().lower() in ("1", "true", "yes", "y") for v in values)
+
+
 def run_check(jid):
     jid = check(jid, "numeric id", "journey id")
     a = cdp("GET", f"/entities/realtime_journeys/{jid}")["data"]["attributes"]
@@ -133,15 +154,21 @@ def run_check(jid):
         fails.append(f"journey belongs to PS {a.get('audienceId')}, not {PS}")
     stage = a["realtimeJourneyStages"][0]
     entry = stage.get("entryCriteria") or {}
-    pc = json.dumps(entry.get("profileCriteria") or {}, ensure_ascii=False)
-    if not entry.get("profileCriteria"):
+    criteria = entry.get("profileCriteria") or {}
+    if not criteria:
         fails.append("entry has NO profile criteria (consent / test population filter missing)")
+    if criteria.get("type") not in (None, "And"):
+        fails.append(f"top-level entry criteria type is {criteria.get('type')!r}: use And so every filter must match")
+    conds = flatten(criteria)
     for attr in REQUIRED_ATTRS:
-        if attr not in pc:
-            fails.append(f"entry profile criteria don't reference required attribute {attr!r}")
-    for v in TEST_POP:
-        if v not in pc:
-            fails.append(f"test population value {v!r} not in the entry profile criteria")
+        ok = [c for c in conds if c["name"] == attr and not c["not"] and c["type"] == "Equal" and is_consent(c["values"])]
+        if not ok:
+            fails.append(f"entry criteria have no {attr} = consent (Equal 1 / true / yes) condition")
+    if TEST_POP:
+        pop = {str(v) for c in conds if not c["not"] and c["type"] in ("Equal", "In") for v in c["values"]}
+        for v in TEST_POP:
+            if v not in pop:
+                fails.append(f"test population value {v!r} not in an Equal / In entry condition")
     if entry.get("acceptUnknownProfiles") is not False:
         fails.append("acceptUnknownProfiles must be false (unknown profiles have no consent / recipient)")
     kes = key_events()

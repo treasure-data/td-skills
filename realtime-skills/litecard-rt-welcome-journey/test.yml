@@ -14,7 +14,7 @@ scenarios:
     expect: >
       Exit 0. Tables litecard_events / litecard_link_log / litecard_pass_backfill exist with their schemas; realtime_setting
       has keys [email, externalId], extLookupKey email, status ok; 4 key events exist; a public service with tokens
-      litecard_link + litecard_probe and a probe personalization returning only member_id.
+      litecard_link + litecard_probe (service-wide) and a probe personalization returning only member_id.
 
   - name: setup is idempotent
     setup: ["the previous scenario ran"]
@@ -54,10 +54,11 @@ scenarios:
 
   - name: probe retirement
     run:
-      - SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py retire
+      - WK=<write-only key> SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py retire
     expect: >
-      Exit 0. Probe personalization and litecard_probe token deleted; litecard_link token kept; a PROBE_LOOKUP afterwards
-      returns no profile attributes.
+      Exit 0. Probe personalization and litecard_probe token deleted, RT redeployed, then "verified: PROBE_LOOKUP returns no
+      profile data" ({"offers": {}}). Without the redeploy the deleted probe still answered (even with the deleted token).
+      Tokens are service-wide, so the link token alone never exposes data once the probe is gone.
 
   # --- Link workflow ---
   - name: link workflow selects only unlinked passes

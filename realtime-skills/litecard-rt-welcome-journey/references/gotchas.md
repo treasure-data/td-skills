@@ -35,8 +35,9 @@
 - Creating a key event does NOT redeploy RT: re-PATCH the unchanged realtime_setting (rt_setup.py `redeploy`, ~2 min).
 - New PS: RT must be enabled by TD Ops (`GET .../realtime_setting` → 400 NOT_CONFIGURED until then; `not_initialized` = ready).
   Run the PS once before adding imported attributes. Event tables and stitching keys can't be deleted after launch.
-- The probe personalization exposes its payload attributes to anyone holding the public token AND a write-only key: keep it
-  to the member id, and delete it after testing (`rt_setup.py retire`). Without a personalization the service returns no data.
+- The probe personalization exposes its payload attributes to anyone holding a service token AND a write-only key. Tokens are
+  service-wide (a second token doesn't isolate the probe). Keep it to the member id and retire it after testing: deleting the
+  personalization/token only takes effect after an RT redeploy (until then it still answers, even for the deleted token).
 - p13n: public tokens need `/public/<db>/<table>` (else 403 3006). Headers `Authorization: TD1 <write-only key>`,
   `WP13n-Token: <account>/<instance>/<token>`, `application/vnd.treasuredata.v1+json`. A service's public/private can't change.
 - RT authentications (`engage_out`, `td_webhook_out`) are invisible to every API: get their UUIDs from the console URL.
@@ -50,6 +51,10 @@
 - Diagnose with `cdp_audience_<ps>_rt.attribute_changes` (`set_rule` = `key_event_<id>`, entries have `journey_stage_name`):
   usually seconds late, sometimes > 1 min. `activations` (status, response) lags ~0.5–3 min. A brand-new RT log table shows only
   `time` in Trino for a few minutes (Hive sees the columns).
+- **Resume takes effect with a delay.** An add posted ~2 s after `resume_activations` was entered (attribute_changes) but
+  nothing was sent; adds 2+ min after a resume always sent. Wait ~2 min after resuming before testing. (`tdx ps rt
+  configuration_versions` showing `queued` is not a reliable indicator: it also shows for long-applied versions.)
+- `td_interval(time, '-1h')` is the previous whole hour, not the last 60 minutes: use `'-1h/now'` for monitoring.
 - An account IP allowlist blocks RT webhook egress (check `activations.response`); listing entries needs a superuser session.
 
 ## Engage

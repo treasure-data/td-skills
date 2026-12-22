@@ -8,8 +8,8 @@ known-limitations: |
   Regions: us01 and ap01 only (fixed host map in scripts/tdapi.py); other sites fail fast.
   Scripts need python3, tdx and a TD OAuth session token file (TDX_ACCESS_TOKEN_FILE).
   Requires RT 2.0 enabled on the parent segment (TD Ops) and Litecard passes issued with externalId = CRM member ID.
-  The RT entry profile-criteria shape isn't documented: add the consent / test-population condition in the journey
-  editor (or pass a captured object) and verify it with `build_welcome_journey.py check` before any launch.
+  The RT entry profile-criteria shape isn't in the API docs; assets/entry_profile_criteria.example.json is the shape the journey
+  editor writes (Dec 2026). Verify any entry filter with `build_welcome_journey.py check` before launch.
 ---
 
 # Litecard wallet pass → Treasure AI RT welcome journey
@@ -63,8 +63,8 @@ Run from the working folder, with env `SITE PS_ID TD_ACCOUNT DB` (+ `MASTER_KEY`
 python3 -I scripts/rt_setup.py table setting keyevents redeploy p13n
 ```
 Creates the event table (raw `externalId` → `external_id`), the link-log + backfill tables, the RT setting, 4 key events
-(`litecard_card_download`, `litecard_card_remove`, `wallet_link`, `rt_lookup_probe`), a redeploy, a public p13n service with two tokens (link = workflow, probe = tests) and a TEMPORARY probe personalization that
-returns only `PROBE_ATTRS` (default: the member id). Calling it needs the public token AND a write-only key.
+(`litecard_card_download`, `litecard_card_remove`, `wallet_link`, `rt_lookup_probe`), a redeploy, a public p13n service (tokens are service-wide) and a TEMPORARY probe personalization that returns only
+`PROBE_ATTRS` (default: the member id). Calling it needs a service token AND a write-only key.
 `IMPORTED_ATTRS` must include every value the email/push uses (name, member id, send address).
 
 ## Phase 2: Prove Postback → RT (decisive)
@@ -74,7 +74,8 @@ WK=<write-only key> TEST_KEY=<test member's master-key value> python3 -I scripts
 p13n control link, then 10 Postback links, each looked up via the probe. **10/10 → continue.** Fewer → stop, report the lost ids
 and times for TD Support (this has happened on one account). Don't build a forwarder/relay without the user's decision.
 `TEST_KEY` must be a **dedicated synthetic test member**: the test ids stay stitched to it permanently (see the script header
-for the state it leaves). After testing: `python3 -I scripts/rt_setup.py retire` deletes the probe and its token.
+for the state it leaves). After testing: `WK=... python3 -I scripts/rt_setup.py retire` deletes the probe, redeploys RT (deletions only take effect
+after a redeploy) and verifies that the service returns no profile data.
 
 ## Phase 3: Link workflow
 Copy `workflow/` into a project folder (e.g. `litecard_wallet_link/`), replace the `__PLACEHOLDERS__` (DB, TABLE, MASTER_DB,
@@ -99,8 +100,8 @@ Register `POST /api/v1/webhook/external` to the Postback URL (body in handoffs).
 1. Fill `assets/journey.example.json`: auth UUIDs, campaign id, `recipient_attr` = consented send-address column, push text,
    `required_entry_attrs` (consent attribute) and `test_population` (dedicated test members only).
 2. `python3 -I scripts/build_welcome_journey.py journey.json build` → DRAFT with both activations + CARD_REMOVE exit.
-3. Add the entry profile condition in the journey editor: consent attribute = true AND master key in the test population
-   (or pass a captured `entry_profile_criteria`).
+3. Add the entry profile condition: consent attribute = 1 AND master key = each test member — in the journey editor, or via
+   `entry_profile_criteria` in journey.json (shape: `assets/entry_profile_criteria.example.json`).
 4. `... check <id>` must PASS: entry filters reference the consent attribute and every test member, recipient / member-id
    attributes exist, push URL is an allowlisted https Litecard listener, push body has only externalId/memberId/$pn* keys and a
    unique `{{meta.time}}`, exits include CARD_REMOVE. It also prints the campaign status (must be LIVE before resuming).
@@ -108,7 +109,8 @@ Register `POST /api/v1/webhook/external` to the Postback URL (body in handoffs).
    the pause is not a guarantee).
 
 ## Phase 7: Restricted test, then production
-1. Resume activations with the user's go (`tdx ps rt jn resume_activations <id>`). Only test members can enter. Per add, check:
+1. Resume activations with the user's go (`tdx ps rt jn resume_activations <id>`), then **wait ~2 min**: an add seconds after a resume
+   was entered but not sent (the resume hadn't taken effect). Only test members can enter. Per add, check:
    row in `<db>.litecard_events`, entry in `cdp_audience_<ps>_rt.attribute_changes` (`key_event_<download id>`), sends in
    `cdp_audience_<ps>_rt.activations` (push 200 `{"success":true}`, email 202), inbox, phone. Also confirm a non-consented
    synthetic member is filtered at entry. Test remove + re-add once (wait for the remove to land first). Pause afterwards.
@@ -127,10 +129,10 @@ Register `POST /api/v1/webhook/external` to the Postback URL (body in handoffs).
 Monitoring (Trino, replace `<ps>`):
 ```sql
 select td_time_string(time, 's!', 'UTC') as t, set_rule, journey_stage_name
-from cdp_audience_<ps>_rt.attribute_changes where td_interval(time, '-1h') order by time desc limit 20
+from cdp_audience_<ps>_rt.attribute_changes where td_interval(time, '-1h/now') order by time desc limit 20
 
 select td_time_string(time, 's!', 'UTC') as t, activation_name, status, response
-from cdp_audience_<ps>_rt.activations where td_interval(time, '-1h') order by time desc limit 20
+from cdp_audience_<ps>_rt.activations where td_interval(time, '-1h/now') order by time desc limit 20
 ```
 
 ## Reporting
