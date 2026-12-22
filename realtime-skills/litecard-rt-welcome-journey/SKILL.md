@@ -1,7 +1,7 @@
 ---
 name: litecard-rt-welcome-journey
 description: Use when a customer (or demo) needs a real-time wallet welcome flow with Litecard and Treasure Data / Treasure AI CDP — member adds a Litecard Apple/Google Wallet pass → Litecard webhook → Postback API → ID stitching (externalId = member ID) → RT 2.0 journey → welcome email via Engage + wallet push via the Litecard Inbound Listener (RT webhook). Triggers on "Litecard welcome journey", "wallet pass welcome", "card add triggers email/push", "Litecard webhook to TD", "Litecard RT journey", "wallet push from CDP", "Litecard Inbound Listener", "set up Litecard with Treasure Data". Real-time welcome flow only.
-owner: asaka.robert@treasure.ai
+owner: robert.asaka@treasure.ai
 tier: 1
 classification: product
 known-limitations: |
