@@ -35,12 +35,15 @@
 - Creating a key event does NOT redeploy RT: re-PATCH the unchanged realtime_setting (rt_setup.py `redeploy`, ~2 min).
 - New PS: RT must be enabled by TD Ops (`GET .../realtime_setting` → 400 NOT_CONFIGURED until then; `not_initialized` = ready).
   Run the PS once before adding imported attributes. Event tables and stitching keys can't be deleted after launch.
+- The probe personalization exposes its payload attributes to anyone holding the public token AND a write-only key: keep it
+  to the member id, and delete it after testing (`rt_setup.py retire`). Without a personalization the service returns no data.
 - p13n: public tokens need `/public/<db>/<table>` (else 403 3006). Headers `Authorization: TD1 <write-only key>`,
   `WP13n-Token: <account>/<instance>/<token>`, `application/vnd.treasuredata.v1+json`. A service's public/private can't change.
 - RT authentications (`engage_out`, `td_webhook_out`) are invisible to every API: get their UUIDs from the console URL.
 - Journey API: POST needs `segmentFolderId` + `relationships.parentFolder`. Activations need `stepUuid`, then PATCH the steps'
   `journeyActivationStepId`. Launch PATCH needs the full attributes + `state` ("stages can't be blank" otherwise).
-  `pause_activations` fails on a draft, works 1 s after launch → launch + pause = no send window.
+  `pause_activations` fails on a draft and only works after launch, so a pause can never prevent the first sends.
+  Control who can enter with entry profile criteria (consent, test population) BEFORE launch; treat the pause as extra.
 - A launched journey's entry key event and exits can't be changed: build a new journey, pause the old one.
 - `{{meta.time}}` = activation time in **milliseconds** (`| divided_by: 1000` in Liquid; string-vs-number comparisons fail silently).
 - `acceptUnknownProfiles: false` drops profiles with no batch data: an add whose externalId isn't linked yet never enters.

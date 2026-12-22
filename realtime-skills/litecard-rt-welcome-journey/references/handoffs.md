@@ -37,6 +37,6 @@ A workspace attached to the PS with a verified sending domain (reuse one if poss
 4. **Existing passes** (issued before the webhook): get their externalIds from Litecard and load them into
    `<db>.litecard_pass_backfill(external_id)` so the link workflow covers them.
 
-## H5. Live test (internal test member with a real pass and inbox)
+## H5. Live test (dedicated test member with a real pass and inbox, journey restricted to the test population)
 iPhone/Android with Wallet notifications ON. Remove the pass if present, wait for your "go" (the remove must have landed),
 add it, report the time. Check inbox + lock screen (and the pass back, which shows the push text even if no banner).

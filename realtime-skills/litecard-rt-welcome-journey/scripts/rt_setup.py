@@ -1,62 +1,61 @@
 """RT 2.0 setup for the Litecard welcome flow on an existing parent segment. Idempotent: re-running skips what exists.
 
-Steps (pass names to run a subset; default = all in order):
+Steps (pass names to run a subset; default = table setting keyevents redeploy p13n):
   table      create the Litecard event table (raw externalId -> column external_id) + litecard_link_log +
              litecard_pass_backfill if missing, and set their schemas (run BEFORE registering the webhook)
   setting    PATCH realtime_setting: stitching keys [<MASTER_KEY>, externalId], event table, imported attrs, extLookupKey
   keyevents  litecard_card_download / litecard_card_remove / wallet_link / rt_lookup_probe
   redeploy   re-PATCH the unchanged realtime_setting (creating key events does NOT redeploy RT), wait for status ok
-  p13n       public p13n service + token + probe personalization (used by the link workflow and the reliability test)
-  secret     set workflow secret p13n.token (<account>/<instance>/<token>) on LINK_PROJECT (value never printed)
+  p13n       public p13n service with two tokens (link = workflow, probe = tests) + the probe personalization
+  secret     set workflow secret p13n.token (<account>/<instance>/<link token>) on LINK_PROJECT (value never printed)
+  retire     after testing: delete the probe personalization and the probe token (the link token stays for the workflow)
 
-Env (required): TDX_ACCESS_TOKEN_FILE, PS_ID, TD_ACCOUNT, DB, SITE (us01 | ap01)
-Env (optional): TABLE (litecard_events), MASTER_KEY (email), IMPORTED_ATTRS (comma list of PS master columns; include
-  MASTER_KEY, the member-id column, the name column and the send-address column), PROBE_ATTRS (comma list, default =
-  IMPORTED_ATTRS), SERVICE_NAME (litecard_public), TOKEN_NAME (litecard_link), LINK_PROJECT (litecard_wallet_link)
+Probe exposure: the probe personalization answers a PROBE_LOOKUP with PROBE_ATTRS of the matched profile. Default =
+the member-id column only (no name, no address). Calling it needs BOTH the public service token and a write-only API key.
+Retire it after testing; without a personalization the service returns no profile data.
+
+Env (required): PS_ID, TD_ACCOUNT, DB, SITE (us01 | ap01)
+Env (optional): TABLE (litecard_events), MASTER_KEY (email), MEMBER_ID_ATTR (member_id), IMPORTED_ATTRS (comma list of PS
+  master columns; include MASTER_KEY, MEMBER_ID_ATTR, the name and the send-address columns), PROBE_ATTRS (default
+  MEMBER_ID_ATTR), SERVICE_NAME (litecard_public), LINK_PROJECT (litecard_wallet_link)
 Prints ids only. No secrets are written or printed.
 """
-import json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import json
+import os
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tdapi import SetupError, check, request, site  # noqa: E402
 
 E = os.environ
-HOSTS = {"us01": ("https://api.treasuredata.com", "https://api-cdp.treasuredata.com"),
-         "ap01": ("https://api.treasuredata.co.jp", "https://api-cdp.treasuredata.co.jp")}
-TD_API, CDP = HOSTS[E["SITE"]]
-TOKEN = open(E["TDX_ACCESS_TOKEN_FILE"]).read().strip()
-PS, ACCOUNT, DB = E["PS_ID"], E["TD_ACCOUNT"], E["DB"]
-TABLE = E.get("TABLE", "litecard_events")
-MASTER_KEY = E.get("MASTER_KEY", "email")
-IMPORTED = [a.strip() for a in E.get("IMPORTED_ATTRS", f"{MASTER_KEY},member_id,full_name").split(",") if a.strip()]
-PROBE = [a.strip() for a in E.get("PROBE_ATTRS", ",".join(IMPORTED)).split(",") if a.strip()]
-SERVICE_NAME, TOKEN_NAME = E.get("SERVICE_NAME", "litecard_public"), E.get("TOKEN_NAME", "litecard_link")
-LINK_PROJECT, PROBE_NAME = E.get("LINK_PROJECT", "litecard_wallet_link"), "litecard_profile_probe"
+HOSTS = site(E.get("SITE", ""))
+PS = check(E.get("PS_ID"), "numeric id", "PS_ID")
+ACCOUNT = check(E.get("TD_ACCOUNT"), "account", "TD_ACCOUNT")
+DB = check(E.get("DB"), "name", "DB")
+TABLE = check(E.get("TABLE", "litecard_events"), "name", "TABLE")
+MASTER_KEY = check(E.get("MASTER_KEY", "email"), "name", "MASTER_KEY")
+MEMBER_ID_ATTR = check(E.get("MEMBER_ID_ATTR", "member_id"), "name", "MEMBER_ID_ATTR")
+IMPORTED = [check(a.strip(), "name", "IMPORTED_ATTRS")
+            for a in E.get("IMPORTED_ATTRS", f"{MASTER_KEY},{MEMBER_ID_ATTR},full_name").split(",") if a.strip()]
+PROBE = [check(a.strip(), "name", "PROBE_ATTRS") for a in E.get("PROBE_ATTRS", MEMBER_ID_ATTR).split(",") if a.strip()]
+SERVICE_NAME = E.get("SERVICE_NAME", "litecard_public")
+LINK_TOKEN, PROBE_TOKEN = "litecard_link", "litecard_probe"
+LINK_PROJECT = E.get("LINK_PROJECT", "litecard_wallet_link")
+PROBE_NAME = "litecard_profile_probe"
+if MEMBER_ID_ATTR not in IMPORTED or MASTER_KEY not in IMPORTED:
+    raise SetupError("IMPORTED_ATTRS must include MASTER_KEY and MEMBER_ID_ATTR")
+if set(PROBE) - set(IMPORTED):
+    raise SetupError("PROBE_ATTRS must be a subset of IMPORTED_ATTRS")
 
 # Litecard webhook keys (raw) -> TD column. RT reads the RAW keys; TD columns are lower case.
 # The raw MASTER_KEY (sent only by the link workflow / tests) lands in <key>_link, so it never mixes with Litecard rows.
 SCHEMA = [["event", "string", "event"], ["externalId", "string", "external_id"], ["cardId", "string", "card_id"],
           ["timestamp", "string", "timestamp"], ["deviceType", "string", "device_type"], ["status", "string", "status"],
           ["templateId", "string", "template_id"], ["templateName", "string", "template_name"], ["data", "string", "data"],
-          ["eventId", "string", "eventid"], [MASTER_KEY, "string", f"{MASTER_KEY.lower()}_link"],
+          ["eventId", "string", "eventid"], [MASTER_KEY, "string", f"{MASTER_KEY}_link"],
           ["forwarded_by", "string", "forwarded_by"]]
-
-
-def call(method, url, body=None, form=None):
-    data = (json.dumps(body, ensure_ascii=False).encode() if body is not None
-            else urllib.parse.urlencode(form).encode() if form is not None else None)
-    headers = {"Authorization": "Bearer " + TOKEN}
-    if body is not None:
-        headers.update({"Content-Type": "application/vnd.treasuredata.v1+json", "Accept": "application/vnd.treasuredata.v1+json"})
-    try:
-        with urllib.request.urlopen(urllib.request.Request(url, method=method, data=data, headers=headers)) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"{method} {url} -> {e.code} {e.read().decode()[:1500]}")
-
-
-def cdp(method, path, body=None):
-    return call(method, CDP + path, body)
-
-
 AUX = {  # created empty if missing; used by the link workflow
     "litecard_link_log": [["external_id", "string", "external_id"], ["member_key", "string", "member_key"],
                           ["session_id", "string", "session_id"]],
@@ -64,13 +63,21 @@ AUX = {  # created empty if missing; used by the link workflow
 }
 
 
+def td(method, path, form=None):
+    return request(HOSTS["td"], path, method, form=form)[1]
+
+
+def cdp(method, path, body=None, ok_codes=None):
+    return request(HOSTS["cdp"], path, method, body=body, ok_codes=ok_codes)[1]
+
+
 def step_table():
-    names = [t["name"] for t in call("GET", f"{TD_API}/v3/table/list/{DB}")["tables"]]
+    names = [t["name"] for t in td("GET", f"/v3/table/list/{DB}")["tables"]]
     for t, schema in [(TABLE, SCHEMA)] + list(AUX.items()):
         if t not in names:
-            call("POST", f"{TD_API}/v3/table/create/{DB}/{t}/log", form={})
+            td("POST", f"/v3/table/create/{DB}/{t}/log", form={})
             print(f"table {DB}.{t}: created")
-        call("POST", f"{TD_API}/v3/table/update-schema/{DB}/{t}", form={"schema": json.dumps(schema)})
+        td("POST", f"/v3/table/update-schema/{DB}/{t}", form={"schema": json.dumps(schema)})
     print(f"tables ok; {DB}.{TABLE} maps raw externalId -> external_id")
 
 
@@ -87,7 +94,7 @@ def wait_ok(label, timeout=900):
             print(f"{label}: status ok after {int(time.time() - t0)} s, instance {s.get('instanceId')}")
             return s
         if time.time() - t0 > timeout:
-            raise SystemExit(f"{label}: still '{st}' after {timeout} s")
+            raise SetupError(f"{label}: RT status still '{st}' after {timeout} s")
         time.sleep(15)
 
 
@@ -96,7 +103,7 @@ def step_setting():
     print("before:", s.get("status"), "instance", repr(s.get("instanceId")))
     keys = [k["name"] for k in s.get("keyColumns", [])]
     if keys and set(keys) - {MASTER_KEY, "externalId"}:
-        raise SystemExit(f"PS already has stitching keys {keys}: merge by hand (keys can't be deleted after launch)")
+        raise SetupError(f"PS already has stitching keys {keys}: merge by hand (keys can't be deleted after launch)")
     tables = {(t["database"], t["table"]) for t in s.get("eventTables", [])} | {(DB, TABLE)}
     attrs = {b["column"]: b for b in s.get("batchAttributes", [])}
     for c in IMPORTED:
@@ -106,7 +113,8 @@ def step_setting():
         "eventTables": [{"database": d, "table": t} for d, t in sorted(tables)],
         "batchAttributes": list(attrs.values()), "extLookupKey": MASTER_KEY})
     s = wait_ok("setting")
-    assert s.get("extLookupKey") == MASTER_KEY, s
+    if s.get("extLookupKey") != MASTER_KEY:
+        raise SetupError(f"extLookupKey is {s.get('extLookupKey')!r}, expected {MASTER_KEY!r}: imported attributes won't load")
 
 
 def col(column, value, kind="Equal", negate=False):
@@ -149,29 +157,44 @@ def services():
     return {x["name"]: x for x in cdp("GET", f"/audiences/{PS}/realtime_personalization_services").get("data", [])}
 
 
+def service():
+    svc = services().get(SERVICE_NAME)
+    if not svc:
+        raise SetupError(f"p13n service {SERVICE_NAME} not found: run the p13n step first")
+    return svc
+
+
+def probes():
+    return [p for p in cdp("GET", f"/entities/parent_segments/{PS}/realtime_personalizations").get("data", [])
+            if p.get("attributes", {}).get("name") == PROBE_NAME]
+
+
 def step_p13n():
     svc = services().get(SERVICE_NAME)
     if not svc:
         cdp("POST", f"/audiences/{PS}/realtime_personalization_services",
-            {"name": SERVICE_NAME, "description": "Litecard wallet link + probe (public)", "public": True})
-        svc = services()[SERVICE_NAME]
+            {"name": SERVICE_NAME, "description": "Litecard wallet link (workflow) + temporary probe (tests)", "public": True})
+        svc = service()
     if not svc.get("public"):
-        raise SystemExit(f"service {SERVICE_NAME} exists but is private (can't be changed): pick another SERVICE_NAME")
-    if not any(t["name"] == TOKEN_NAME for t in svc.get("tokens", [])):
-        cdp("POST", f"/audiences/{PS}/realtime_personalization_services/{svc['id']}/tokens", {"name": TOKEN_NAME})
-        svc = services()[SERVICE_NAME]
-    print(f"p13n service {svc['id']} (public), tokens {[t['id'] for t in svc['tokens']]}")
-    existing = [p for p in cdp("GET", f"/entities/parent_segments/{PS}/realtime_personalizations").get("data", [])
-                if p.get("attributes", {}).get("name") == PROBE_NAME]
-    if existing:
-        print(f"personalization {PROBE_NAME}: exists {existing[0]['id']}")
+        raise SetupError(f"service {SERVICE_NAME} exists but is private (can't be changed): pick another SERVICE_NAME")
+    for tname in (LINK_TOKEN, PROBE_TOKEN):
+        if not any(t["name"] == tname for t in svc.get("tokens", [])):
+            cdp("POST", f"/audiences/{PS}/realtime_personalization_services/{svc['id']}/tokens", {"name": tname})
+    svc = service()
+    print(f"p13n service {svc['id']} (public), tokens {[(t['id'], t['name']) for t in svc['tokens']]}")
+    if probes():
+        print(f"personalization {PROBE_NAME}: exists {probes()[0]['id']}")
         return
     attrs = {a.get("identifier"): a for a in cdp("GET", f"/audiences/{PS}/realtime_attributes").get("data", [])}
+    missing = [n for n in PROBE if n not in attrs]
+    if missing:
+        raise SetupError(f"RT attributes {missing} not found: run the setting step (and the PS) first")
     root = cdp("GET", f"/audiences/{PS}")["rootFolderId"]
     payload = [{"realtimeAttributeId": attrs[n]["id"], "outputName": n} for n in PROBE]
     r = cdp("POST", "/entities/realtime_personalizations", {
         "attributes": {"audienceId": PS, "name": PROBE_NAME,
-                       "description": "Probe only: imported attributes of the profile of a PROBE_LOOKUP event (stitching test).",
+                       "description": f"TEMPORARY test probe: returns {PROBE} of the profile of a PROBE_LOOKUP event. "
+                                      "Delete after testing (rt_setup.py retire).",
                        "sections": [{"name": "profile",
                                      "entryCriteria": {"name": "entry", "description": None,
                                                        "keyEventCriteria": {"keyEventId": key_events()["rt_lookup_probe"]["id"],
@@ -182,24 +205,47 @@ def step_p13n():
                                                                        "stringBuilder": None}}},
                                      "includeSensitive": False}]},
         "relationships": {"parentFolder": {"data": {"id": root, "type": "folder-segment"}}}})
-    print(f"personalization {PROBE_NAME}: created {r['data']['id']}")
+    print(f"personalization {PROBE_NAME}: created {r['data']['id']} (exposes {PROBE} only)")
 
 
-def wp13n_token():
-    """<account>/<instance>/<public token value>. Returned, never printed."""
+def wp13n_token(name=LINK_TOKEN):
+    """<account>/<instance>/<token value> for the named token. Returned, never printed."""
     inst = get_setting()["instanceId"]
-    tok = [t for t in services()[SERVICE_NAME]["tokens"] if t["name"] == TOKEN_NAME][0]["value"]
-    return f"{ACCOUNT}/{inst}/{tok}"
+    toks = [t for t in service()["tokens"] if t["name"] == name]
+    if not toks:
+        raise SetupError(f"token {name} not found on {SERVICE_NAME} (retired? re-run the p13n step)")
+    return f"{ACCOUNT}/{inst}/{toks[0]['value']}"
 
 
 def step_secret():
-    r = subprocess.run(["tdx", "wf", "secrets", "set", LINK_PROJECT, f"p13n.token={wp13n_token()}"], capture_output=True, text=True)
-    print(f"secret p13n.token on {LINK_PROJECT}:", "set" if r.returncode == 0 else f"FAILED {r.stderr[-300:]}")
+    r = subprocess.run(["tdx", "wf", "secrets", "set", LINK_PROJECT, f"p13n.token={wp13n_token(LINK_TOKEN)}"],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SetupError(f"setting p13n.token on {LINK_PROJECT} failed: {r.stderr[-300:]}")
+    print(f"secret p13n.token on {LINK_PROJECT}: set")
+
+
+def step_retire():
+    for p in probes():
+        cdp("DELETE", f"/entities/realtime_personalizations/{p['id']}")
+        print(f"personalization {PROBE_NAME} {p['id']}: deleted")
+    svc = services().get(SERVICE_NAME)
+    for t in (svc or {}).get("tokens", []):
+        if t["name"] == PROBE_TOKEN:
+            cdp("DELETE", f"/audiences/{PS}/realtime_personalization_services/{svc['id']}/tokens/{t['id']}")
+            print(f"token {PROBE_TOKEN} {t['id']}: deleted")
+    left = [p["id"] for p in probes()]
+    if left:
+        raise SetupError(f"probe personalization still present: {left}")
+    print("probe retired; the link token remains for the link workflow")
 
 
 STEPS = {"table": step_table, "setting": step_setting, "keyevents": step_keyevents, "redeploy": step_redeploy,
-         "p13n": step_p13n, "secret": step_secret}
+         "p13n": step_p13n, "secret": step_secret, "retire": step_retire}
+DEFAULT = ["table", "setting", "keyevents", "redeploy", "p13n"]
 if __name__ == "__main__":
-    for name in sys.argv[1:] or list(STEPS):
+    for name in sys.argv[1:] or DEFAULT:
+        if name not in STEPS:
+            raise SetupError(f"unknown step {name!r}; steps: {list(STEPS)}")
         print(f"--- {name}")
         STEPS[name]()
