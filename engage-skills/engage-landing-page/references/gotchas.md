@@ -15,19 +15,21 @@
 - Hosts: `<region>.records.in.treasuredata.com` for us01/eu01/ap01/ap02/ap03. Columns not yet in the table are added on ingest. Create the database (and ideally the table) before the page goes live.
 - `time` must be Unix seconds (not ms). Column names should be lowercase snake_case.
 - CORS pre-check allows any Origin with `Authorization, Content-Type`.
-- Rows show up in queries about 2-3 min after the POST.
+- Rows show up in queries about 2-3 min after the POST. On a brand-new table the row count and `time` appear first, and queries that name the new columns fail with `COLUMN_NOT_FOUND` for a few more minutes (about 3-4 min after the POST in total). Wait for `tdx describe` to list the columns before checking values.
 - A 401 usually means a doubled prefix (`TD1 TD1 <key>`), or a key from another account/region.
 
 ## Hosting / packaging
 - Static only: no Liquid, no server code, no native forms. Landing Pages and Web Domains may need to be enabled for the account, and the customer must add DNS records.
 - A Web Domain needs its DNS records within the verification window (72 h), otherwise it shows Suspended. Fix the records, then `tdx engage domain deploy <domain>`.
-- Publishing invalidates the CDN in about 60-70 s. The CDN ignores query strings for caching.
+- A first publish served within about 10 s; republishing over an existing version has taken about 60-70 s to show. Unpublish/delete can keep serving cached files for a few seconds. The CDN ignores query strings for caching.
+- `https://<domain>/<slug>` (no trailing slash) returns 302 to `/<slug>/`; `/<slug>/thankyou` likewise redirects to `/<slug>/thankyou/`.
+- `tdx engage landing-page delete` only deletes drafts: unpublish first.
 - The LP domain's WAF can return 403 for `<script>` in a query string, so don't put HTML in URL parameters.
 - The TD Web SDK stores the full page URL (`td_url`), so never put personal data in query strings.
 - Some brand CDNs return 403 to curl and headless Chrome. Bundle or inline images where you can, and add an `onerror` fallback for hotlinked ones.
 
 ## tdx
-- `tdx engage landing-page push/publish` find the page by the YAML `name:`, not slug or id. If someone renamed it in the UI, push tries to create a new page and fails with 422 "slug has already been taken". Get the current name from `tdx engage landing-page list --format json`, set `name:`, diff the live files against local (`pull --dir <tmp>`), then push.
+- `tdx engage landing-page push/publish` find the page by the YAML `name:`, not slug or id. If someone renamed it in the UI, push tries to create a new page and fails with 422 "slug has already been taken", and publish by the old name returns NOT_FOUND. `push --dry-run` doesn't catch this: it just plans `action: create`, so treat a `create` plan for a page you expect to exist as a name mismatch. Get the current name from `tdx engage landing-page list --format json`, set `name:`, diff the live files against local (`pull --dir <tmp>`), then push.
 - `push` takes `landing-page.yaml`, not a ZIP or an HTML file. Re-pushing replaces the whole draft site, so files generated server-side (e.g. data files uploaded by a workflow) are lost unless they are in `site_dir`.
 - `pull` downloads site files only for a **published** page. A draft pulls as configuration only, with an empty `site/`.
 

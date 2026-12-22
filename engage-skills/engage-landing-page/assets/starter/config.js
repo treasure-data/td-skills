@@ -6,7 +6,7 @@
  *              fires RT 2.0 journeys / triggers. Needs p13n_token.
  *   "ingest" — streaming Ingestion API (records.in). Row is stored only;
  *              it does NOT trigger RT journeys.
- *              (Live sends verified on us01; other regions use the same
+ *              (Live sends verified on us01 and ap01; other regions use the same
  *              <region>.p13n.in / <region>.records.in host pattern.)
  *
  * write_key: a WRITE-ONLY API key, key only (no "TD1 " prefix).

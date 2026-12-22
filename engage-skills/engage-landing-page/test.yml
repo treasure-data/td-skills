@@ -111,5 +111,13 @@ scenarios:
     run:
       - "open https://<test domain>/<slug>/?dryrun=1, submit, then open without dryrun and submit once"
     expect: >
-      The dryrun submit logs the row and writes nothing. The real submit returns 200 and the row is queryable
-      in <db>.<table> within about 3 minutes.
+      The dryrun submit logs the row and makes no request to TD. The real submit returns 200 and the row,
+      with every column, is queryable in <db>.<table> within about 4 minutes (columns of a new table lag the row count).
+
+  - name: cleanup
+    run:
+      - tdx engage landing-page unpublish "LP Test" --workspace "<test ws>"
+      - tdx engage landing-page delete "LP Test" --workspace "<test ws>" --yes
+    expect: >
+      unpublish returns the page to DRAFT; delete succeeds (it refuses a published page); the URLs return 404
+      within seconds. Other pages on the same domain are untouched.

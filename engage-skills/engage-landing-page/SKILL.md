@@ -8,7 +8,7 @@ last-validated: 2026-12-22
 known-limitations: |
   Static Landing Pages only. In-app messages (including the in-app "landing page" layout) belong to the engage skill.
   The scripts need python3, zip and Google Chrome or Chromium; test_form.sh mocks fetch, so it never proves a live write.
-  Live browser sends were verified on us01 (ingest and p13n). Other regions use the same host pattern but were not tested from an LP.
+  Live browser sends were verified on us01 (ingest and p13n) and ap01 (ingest). Other region/mode pairs use the same host pattern but were not tested from an LP.
   Landing Pages and Web Domains must be available on the account; a new domain needs DNS set up before pages can be published.
 ---
 
