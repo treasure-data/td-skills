@@ -4,6 +4,8 @@ Security model (why the URLs can't be steered elsewhere):
 - Every TD host comes from the fixed SITES map below, selected by a validated site name. No host is taken from user input.
 - Path parts (ids, database/table names) are validated against strict patterns before they are put into a path.
 - The only external URL is the Litecard Inbound Listener. It must be https and its host must be in LITECARD_HOSTS.
+- Redirects are never followed (a 3xx is an error), so a bearer token can't be forwarded to another host.
+- Right before sending, the final URL is re-parsed: it must be https and its host must equal the fixed SITES host.
 - Failures raise SetupError (no `assert`: asserts disappear under `python -O`).
 """
 import json
@@ -32,6 +34,17 @@ PATTERNS = {
     "attribute": r"[A-Za-z_][A-Za-z0-9_]{0,127}",
     "account": r"[1-9][0-9]{0,9}",
 }
+
+
+ALLOWED_HOSTS = {urllib.parse.urlparse(u).hostname for s in SITES.values() for u in s.values()}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401 - urllib hook
+        return None  # refuse every redirect; urllib then raises HTTPError with the 3xx status
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
 
 
 class SetupError(SystemExit):
@@ -82,9 +95,14 @@ def request(base, path, method="GET", body=None, form=None, headers=None, auth=T
         data = urllib.parse.urlencode(form).encode()
     if auth:
         hdrs["Authorization"] = "Bearer " + token()
-    req = urllib.request.Request(base + path, method=method, data=data, headers=hdrs)
+    url = base + path
+    parsed_url = urllib.parse.urlparse(url)
+    if (parsed_url.scheme != "https" or parsed_url.hostname not in ALLOWED_HOSTS
+            or parsed_url.hostname != urllib.parse.urlparse(base).hostname or parsed_url.username or parsed_url.port):
+        raise SetupError(f"internal: refusing request to {parsed_url.scheme}://{parsed_url.hostname} (not a fixed TD host)")
+    req = urllib.request.Request(url, method=method, data=data, headers=hdrs)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _OPENER.open(req, timeout=timeout) as r:
             raw = r.read()
             status = r.status
     except urllib.error.HTTPError as e:
