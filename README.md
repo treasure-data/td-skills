@@ -79,6 +79,10 @@ If you have upstream access, make changes there first, then update the copy here
 - **[tdx-skills/parent-segment-analysis](./tdx-skills/parent-segment-analysis)** - Query and analyze CDP parent segment output databases: customers table, behavior tables, and attribute exploration
 - **[tdx-skills/engage](./tdx-skills/engage)** - Manage Treasure Engage email templates and campaigns using `tdx engage` with YAML+HTML configs, preview, and deployment
 
+### Engage Skills
+
+- **[engage-skills/engage-landing-page](./engage-skills/engage-landing-page)** - Build, migrate, test, package, and publish static Engage Studio Landing Pages (forms, surveys, sign-up and consent pages) that write to Treasure Data or trigger RT 2.0 journeys, with a starter kit, package checks, and a headless submit test
+
 ### Field Agent Skills
 
 - **[field-agent-skills/deployment](./field-agent-skills/deployment)** - Best practices for developing, testing, and deploying production-ready Field Agents including R&D workflows and release management
@@ -175,6 +179,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    - `workflow-skills` - Treasure Workflow creation, management, and dbt transformations
    - `sdk-skills` - TD JavaScript SDK and pytd Python SDK
    - `tdx-skills` - tdx CLI for managing TD from command line
+   - `engage-skills` - Engage Studio Landing Pages: forms and sign-up pages that write to TD or trigger RT journeys
    - `field-agent-skills` - Field Agent deployment, documentation, and visualization best practices
    - `studio-skills` - Treasure Studio skills: workspace management, skill creation, React dashboards, scheduled tasks, and web search
    - `treasure-work-skills` - Treasure Work skills (same set as `studio-skills`, but updated for the renamed `mcp__work__*` MCP namespace)
@@ -190,6 +195,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
    /plugin install workflow-skills@td-skills
    /plugin install sdk-skills@td-skills
    /plugin install tdx-skills@td-skills
+   /plugin install engage-skills@td-skills
    /plugin install field-agent-skills@td-skills
    /plugin install studio-skills@td-skills
    /plugin install treasure-work-skills@td-skills

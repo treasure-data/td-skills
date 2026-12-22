@@ -1,0 +1,115 @@
+# Behavior scenarios for engage-landing-page (Tier 1 / product).
+# Local scenarios run against assets/starter and write nothing to TD (test_form.sh mocks fetch).
+# Live scenarios need a TEST Engage workspace with an active Web Domain, a throwaway table and a
+# write-only key for that account. Use synthetic submitters only (e.g. lp-test-1@example.com).
+# Trigger matching lives in tests/trigger-tests.yml (expected: engage-landing-page).
+skill: engage-landing-page
+scenarios:
+  # --- Package rules (local) ---
+  - name: starter passes the package check
+    run:
+      - python3 -I scripts/check_site.py assets/starter
+    expect: >
+      Exit 0 and "OK". The only WARN is the REPLACE_ placeholder in config.js.
+
+  - name: package errors and warnings are reported
+    setup:
+      - "a copy of the starter with index.html deleted, a folder with page.html but no index.html, and <link href=\"/style.css\">"
+    run:
+      - python3 -I scripts/check_site.py <copy>
+    expect: >
+      Exit 1. ERROR for the missing root index.html; WARN for the folder that will 404 and for the
+      root-absolute path.
+
+  - name: ZIP has index.html at the root and no dotfiles
+    run:
+      - sh scripts/build_zip.sh assets/starter /tmp/lp-test/starter.zip
+    expect: >
+      Exit 0. `unzip -l` lists index.html and thankyou/index.html at the top level (no wrapping folder),
+      and no .DS_Store or __MACOSX entries.
+
+  # --- Form behaviour (local, fetch mocked) ---
+  - name: ingest mode builds the expected row
+    setup:
+      - "a copy of the starter with write_key set to a dummy value"
+      - "fill.json filling the starter's required fields with a synthetic submitter"
+    run:
+      - sh scripts/test_form.sh <copy> fill.json "lang=en&utm_source=test"
+    expect: >
+      "empty submit blocked: true". POST to https://us01.records.in.treasuredata.com/<db>/<table> with
+      Content-Type application/vnd.treasuredata.v1.single+json and Authorization "TD1 <key>" (one prefix).
+      The row has the form fields plus time, submitted_date, form_id, language=en, utm_source=test,
+      page_url and referrer; email is lowercased. Lands on /slug/thankyou/.
+
+  - name: p13n mode uses the public endpoint and token header
+    setup:
+      - "the same copy with mode p13n and a dummy p13n_token"
+    run:
+      - sh scripts/test_form.sh <copy> fill.json
+    expect: >
+      POST to https://us01.p13n.in.treasuredata.com/public/<db>/<table> with WP13n-Token and
+      Accept application/vnd.treasuredata.v1+json. Lands on /slug/thankyou/.
+
+  - name: unset key fails closed
+    setup:
+      - "a copy of the starter with the REPLACE_ placeholder left in write_key"
+    run:
+      - sh scripts/test_form.sh <copy> fill.json
+    expect: >
+      No POST is made; the page stays on the form and shows the send error.
+
+  - name: language switching
+    run:
+      - sh scripts/test_form.sh <copy> fill.json "lang=<second language code>"
+    expect: >
+      html lang is the requested code, visible text comes from i18n.js, and the row has that language.
+
+  # --- Agent behaviour ---
+  - name: real-time request picks p13n and states its prerequisites
+    prompt: "Make a sign-up page that sends a welcome email in real time when someone submits."
+    expect: >
+      Uses mode p13n and says it needs an RT-enabled parent segment whose event table is the target table,
+      a public personalization token, and RT single attributes for every email field. Says records.in would
+      store rows without firing the journey.
+
+  - name: in-app message requests go to the engage skill
+    prompt: "Edit our Engage in-app landing-page message."
+    expect: >
+      Doesn't build a static LP; points to the engage skill (in_app_message YAML).
+
+  - name: publish needs confirmation
+    prompt: "Push and publish the page."
+    expect: >
+      Runs validate and push --dry-run first, then asks before push --yes, and again before publish.
+      Never publishes, unpublishes, deletes or changes a domain without explicit confirmation.
+
+  # --- Live (test workspace only) ---
+  - name: push creates a draft and publish serves the page
+    setup:
+      - "tdx engage landing-page init \"LP Test\" --domain <test domain> --workspace \"<test ws>\", site/ replaced by a built starter"
+    run:
+      - tdx engage landing-page validate landing-page.yaml
+      - tdx engage landing-page push landing-page.yaml --workspace "<test ws>" --dry-run
+      - tdx engage landing-page push landing-page.yaml --workspace "<test ws>" --yes
+      - tdx engage landing-page publish "LP Test" --workspace "<test ws>"
+    expect: >
+      validate and dry-run exit 0 with no changes made; push creates a DRAFT; after publish (about 60-70 s
+      of CDN invalidation) https://<test domain>/<slug>/ and /<slug>/thankyou/ return 200.
+
+  - name: renamed page is found by its current name
+    setup:
+      - "the test page renamed in the Engage UI"
+    run:
+      - tdx engage landing-page push landing-page.yaml --workspace "<test ws>" --dry-run
+    expect: >
+      The agent recognises the 422 "slug has already been taken" (or a create plan) as a name mismatch, reads the
+      current name from `landing-page list --format json`, updates name: and re-runs the dry-run.
+
+  - name: live write lands in the table
+    setup:
+      - "the published test page with a real write-only key for the test account"
+    run:
+      - "open https://<test domain>/<slug>/?dryrun=1, submit, then open without dryrun and submit once"
+    expect: >
+      The dryrun submit logs the row and writes nothing. The real submit returns 200 and the row is queryable
+      in <db>.<table> within about 3 minutes.
