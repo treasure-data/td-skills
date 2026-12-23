@@ -10,6 +10,8 @@
 **/package.json @treasure-data/developers
 **/package-lock.json @treasure-data/developers
 
-# For changes limited to these shared files, the author finds an Engineering reviewer.
+# Shared files have no owner. For a PR that changes only shared files, the author asks the responsible Engineering team for review.
 /.claude-plugin/marketplace.json
+/.cursor-plugin/marketplace.json
 /README.md
+/tests/trigger-tests.yml
