@@ -311,7 +311,7 @@ The skill owner decides what testing is sufficient, verifies the skill, answers 
 
 Mark a draft PR ready for review when you finish testing. GitHub requests reviewers based on [CODEOWNERS](./.github/CODEOWNERS).
 
-- If AI Group and FDE are both listed for the same files, either team can approve those files.
+- If CODEOWNERS lists several owners for the same files, any one of them can approve those files.
 - For changes under `tdx-skills/`, GitHub also requests Product review. Engineering normally waits for Product feedback but can proceed with Engineering approval if that review is delayed.
 - Shared files have no owner in CODEOWNERS, so GitHub requests no reviewer for them. If you change only shared files, ask the responsible Engineering team for review in the PR.
 
