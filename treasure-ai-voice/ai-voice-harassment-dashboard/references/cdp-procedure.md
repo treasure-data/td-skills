@@ -1,33 +1,19 @@
----
-name: ai-voice-cdp-harassment-dashboard
-description: "Review suspected customer harassment (カスハラ) in AI Voice recordings exported to Treasure Data CDP across stores, service desks, call centers, and B2B sales. Use for a reported interaction or screening a requested collection, such as customer harassment last month, カスハラの疑いがある録音を探して, コールセンターの問い合わせを確認して, or 法人商談で威圧的な発言がなかったか確認して. Preview recording metadata and confirm all or part of the list before reading content. The agent judges bounded candidate excerpts and creates an HTML report with recorder names, minimized evidence, severity, counts, and a daily trend. Results are suspicions, not legal findings or employee-performance scores. Requires CDP read access; does not change permissions or write to CDP."
-owner: kentaro.omi@treasure.ai (JP CSE team)
-tier: 1
-classification: product
----
+# CDP route
 
-# AI Voice CDP Harassment Dashboard
+Use this route when the AI Voice recordings are exported to Treasure Data CDP and the user can read the export database. It narrows candidates with SQL (a lexicon and the talk share), reads a bounded excerpt of each candidate, and judges at most 40 candidates.
 
-Review suspected customer harassment (カスハラ) in customer-facing work across stores, service desks, call centers, and B2B sales, using AI Voice data exported to Treasure Data CDP. Readers are people responsible for reviewing the selected interactions, not necessarily store managers or technical users. Run the queries yourself, and show numbers and plain conclusions, not SQL. For what each table means, see ai-voice-cdp-table-guide.
-
-Reference: the definition and the examples of behavior follow the MHLW manual 「カスタマーハラスメント対策企業マニュアル」(厚生労働省, 令和8年度改訂版, September 2026; the 2022 edition for the older wording). The law that makes countermeasures an employer's duty (改正労働施策総合推進法) takes effect on 2026-10-01.
-
-The result is a **suspicion**, never a verdict. It can miss cases (some phrasings are in no dictionary), so never say "no harassment happened".
-
-## Before you start
+## Before you start (CDP)
 
 - AI Voice's CDP export must be enabled (an AI Voice admin turns it on under Export in the AI Voice Console). If the tables cannot be found, tell the user exactly that and stop.
 - Permission: this skill reads the export database, so the user needs read permission on that database. The scope follows that database permission, not the AI Voice permission on each recording. If the user cannot read it, tell them to ask an AI Voice administrator, and stop.
-- Whose recordings: establish the requested database, organization, period, and any site, inquiry, account, deal, or recording selection. Preview metadata only, then ask once whether to analyze all previewed recordings or a selected subset; wait before reading content. Follow [recording selection](references/recording-selection.md). This confirms the request's population, not a manager role or new access permission. Do not broaden an unresolved store or deal selection to the organization.
+- Whose recordings: establish the requested database, organization, period, and any site, inquiry, account, deal, or recording selection. Preview metadata only, then ask once whether to analyze all previewed recordings or a selected subset; wait before reading content. Follow [recording selection](recording-selection.md). This confirms the request's population, not a manager role or new access permission. Do not broaden an unresolved store or deal selection to the organization.
 - Read only toward CDP. Do not create tables, write results to CDP, or schedule workflows. Query JSONL, the renderer input, and the report are local files; they persist until removed under the host's retention policy. Tool responses and chat/query history follow host retention too. Do not claim that only the final report is saved or that raw data is automatically erased.
-- Language: write the reply in the language the user writes in, or in the language the user asks for. The report page supports only Japanese and English: set `lang` to `ja` when the reply is in Japanese and to `en` otherwise.
 - Time zone: `{tz}` in the queries defaults to Asia/Tokyo. If the user names another time zone, use its IANA name (for example UTC, America/Los_Angeles) everywhere `{tz}` appears and keep it for the rest of the conversation.
-- You need to write files and run `python3` (the report numbers come from `scripts/harassment_report.py`). If you cannot, tell the user that this skill needs it and stop.
 - Do not show the SQL unless asked. Request command approval for a bounded batch when needed, explaining whether it is metadata preview or selected content. Command approval does not replace recording selection.
-- Use the queries below with the fixed period and confirmed recording keys from [recording selection](references/recording-selection.md). Verify the export organization from the approved source; database access alone is not proof of organization membership. Escape literal values and validate identifiers. Never switch TD profiles. Default to the last 30 days and resolve it to fixed epoch bounds once, rather than moving `now` between queries.
+- Use the queries below with the fixed period and confirmed recording keys from [recording selection](recording-selection.md). Verify the export organization from the approved source; database access alone is not proof of organization membership. Escape literal values and validate identifiers. Never switch TD profiles. Default to the last 30 days and resolve it to fixed epoch bounds once, rather than moving `now` between queries.
 - Never run `select *` or print rows of the tables. Read recordings only through the queries below.
 
-## Step 1: Find the AI Voice tables (do not ask the user first)
+## CDP step 1: Find the AI Voice tables (do not ask the user first)
 
 If the user gave a name (for example 「`aiv_export` にエクスポート済み」), treat it as a CDP database name, not a work folder, and use it as is without searching (do not run `tdx tables`). If no name was given, search:
 
@@ -55,9 +41,9 @@ Run `tdx describe {database}.recordings` and `tdx describe {database}.transcript
 - Read the Query A result with `python3`, one candidate at a time, printing the header fields and then the excerpt split into lines (for example `json.loads` each line and `print(r["excerpt"])`). The Read tool cuts long lines, so do not read the raw JSONL with it.
 - Judge only from the excerpt. Do not write extra queries to read whole transcripts.
 
-## Step 2: Preview, confirm, then narrow candidates
+## CDP step 2: Preview, confirm, then narrow candidates
 
-Run the metadata-only preview in [recording selection](references/recording-selection.md). Stop for the user's confirmation of all or part of the list, then freeze the selected keys. Do not read transcript, summary, or inferred-title fields beforehand.
+Run the metadata-only preview in [recording selection](recording-selection.md). Stop for the user's confirmation of all or part of the list, then freeze the selected keys. Do not read transcript, summary, or inferred-title fields beforehand.
 
 ### Query 0: counts for the confirmed selection
 
@@ -250,7 +236,7 @@ Notes:
 - A segment with no `speaker_id` is still searched and shown as 不明. It is left out of the talk share, and its recording has no customer talk ratio.
 - Recordings longer than about 3 hours may be missing from `recordings`. They are not covered. Do not guess.
 
-## Step 3: Judge the candidates
+## CDP step 3: Judge the candidates
 
 Read `references/judge-criteria.md` and follow it. In short:
 
@@ -259,29 +245,8 @@ Read `references/judge-criteria.md` and follow it. In short:
 - A lexicon hit alone is not enough. Training talk, news, jokes, and calm confirmations are not harassment. A firm but reasonable demand is not harassment. Do not decide by politeness.
 - Do not judge or comment on how the staff member handled it.
 
-## Step 4: Build the report
+## Report input (CDP)
 
-1. Write `harassment-input.json` (see the top of `scripts/harassment_report.py` for the exact fields). `lang` is `ja` or `en`, as decided under Language above. `period_start` and `period_end` are the first and last day of the period you read. `totals.recordings` is the number of `COMPLETED` selected recordings from Query 0, `totals.candidates` is the number of rows Query A returned, `totals.judged` is the number you judged, and `failed` / `in_progress` come from Query 0. `findings` has only the recordings you judged `suspected`; `date`, `time`, `recorder`, and `minutes` come from the Query A row. Keep `recorder` visible as the recording's creator. Mask personal names, phone numbers, email addresses, and addresses in `title`, `quote`, `reason`, and `context` before writing this input. Set optional top-level `redact_terms` to known literal names or addresses needing masking; it never masks the separate `recorder` field. The script additionally masks phone/email patterns and these terms as defense in depth, not guaranteed anonymization. It rejects quotes over 60 characters after masking or context over 7 lines; correct the input without silently cutting away meaning.
-2. Run `python3 scripts/harassment_report.py harassment-input.json harassment-report-<today's date>.html` (use the real path of the `scripts` folder). It writes the page and prints the counts as JSON. If it prints an error, fix the input file as the message says and run it again.
-3. Do not edit the generated HTML, its colors, or its numbers. Never count the findings by hand.
+Fill `harassment-input.json` as follows, then continue with "Build the report" in SKILL.md.
 
-## Step 5: Reply
-
-Tell the user the file location and write at most 5 lines in the user's language, only in this form:
-
-```
-<file name or path>
-録音 N件のうち、カスハラの疑い M件(深刻度3が K件)
-いちばん多い類型:<type> X件
-```
-
-Then add this one line (do not write it from the second time on in the same conversation): 「これは AI が録音の内容から付けた『疑い』で、確定ではありません。見逃しをゼロにはできません。従業員の評価に使う場合は、社内での取り決めが別途必要です。」 Do not write it inside the page.
-
-If no recording was suspected, say so in one line and still give the file. Do not add advice, legal conclusions, or praise. Do not send the file or post it anywhere. The user shares it.
-
-## Do not
-
-- Do not call anyone guilty. Keep the recorder's name in its dedicated field so reviewers can identify the recording; it is not proof of who said a line. Do not rank staff members.
-- Show only a short quote and the few lines around it (`context`, up to 7 lines) for each suspected recording, and only in the report. Do not put the full transcript in the chat. Mask personal identifiers in evidence fields as described above; the dedicated recorder field is the explicit exception. Do not promise that arbitrary names or addresses are detected automatically.
-- Do not write to CDP, create tables, or run workflows.
-- Do not use these results to evaluate employees. If the user asks whether they can, say that it needs a separate agreement inside the company, and do not decide for them.
+- `mode` is `"excerpt"` (or leave it out). `lang` is `ja` or `en`, as decided under Language in SKILL.md. `period_start` and `period_end` are the first and last day of the period you read. `totals.recordings` is the number of `COMPLETED` selected recordings from Query 0, `totals.candidates` is the number of rows Query A returned, `totals.judged` is the number you judged, and `failed` / `in_progress` come from Query 0. `findings` has only the recordings you judged `suspected`; `date`, `time`, `recorder`, and `minutes` come from the Query A row. Keep `recorder` visible as the recording's creator. Mask personal names, phone numbers, email addresses, and addresses in `title`, `quote`, `reason`, and `context` before writing the input. Set optional top-level `redact_terms` to known literal names or addresses needing masking; it never masks the separate `recorder` field. The script additionally masks phone/email patterns and these terms as defense in depth, not guaranteed anonymization. It rejects quotes over 60 characters after masking or context over 7 lines; correct the input without silently cutting away meaning.

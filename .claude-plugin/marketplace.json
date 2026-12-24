@@ -241,12 +241,12 @@
       "strict": false,
       "skills": [
         "./treasure-ai-voice/ai-voice-analysis",
-        "./treasure-ai-voice/ai-voice-cdp-harassment-dashboard",
         "./treasure-ai-voice/ai-voice-cdp-meeting-digest",
         "./treasure-ai-voice/ai-voice-cdp-table-guide",
         "./treasure-ai-voice/ai-voice-cdp-usage-report",
         "./treasure-ai-voice/ai-voice-daily-report",
         "./treasure-ai-voice/ai-voice-followup-email",
+        "./treasure-ai-voice/ai-voice-harassment-dashboard",
         "./treasure-ai-voice/ai-voice-meeting-minutes",
         "./treasure-ai-voice/ai-voice-sales-call-notes",
         "./treasure-ai-voice/ai-voice-talk-analysis"

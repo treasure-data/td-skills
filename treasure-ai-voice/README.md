@@ -31,7 +31,12 @@ CDP skills require source database/organization access. That access is not a rep
 | `ai-voice-cdp-table-guide` | Explain exported tables and run scoped queries; metadata-only previews precede applicable content reads |
 | `ai-voice-cdp-meeting-digest` | Explicit CDP/export or multi-user meeting digest; confirm exact organization/recording keys before summaries, actions, or transcripts |
 | `ai-voice-cdp-usage-report` | Metadata-only usage by creator and device; unknown creators are separate from identified people |
-| `ai-voice-cdp-harassment-dashboard` | Review suspected customer harassment (カスハラ) in an authorized, scoped set of CDP-exported recordings: confirm the set, then one HTML page with severity, a short quote with the lines around it, counts by type, and a daily trend |
+
+One skill works on either access path. It chooses the connector or CDP from the request and what is available, and never switches silently.
+
+| Skill on both paths | Purpose |
+|---|---|
+| `ai-voice-harassment-dashboard` | Review suspected customer harassment (カスハラ): through the connector, every transcript of a confirmed period is read in full (up to about 50 recordings); from CDP, an authorized, scoped set is narrowed by SQL and judged from excerpts. Either way, one HTML page with severity, a short quote with the lines around it, counts by type, and a daily trend |
 
 ### How to ask in Treasure AI Studio
 
@@ -99,4 +104,4 @@ The [staging checklist](validation/staging-checklist.md) records the remaining u
 
 The maintenance owner is **kentaro.omi@treasure.ai** (JP CSE team), who answers for these skills when connector or export behavior changes. Public bug and request contact is [GitHub Issues in this repository](https://github.com/treasure-data/td-skills/issues).
 
-When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill in Treasure AI Studio. When the MHLW customer harassment manual is revised, update `ai-voice-cdp-harassment-dashboard/references/judge-criteria.md` and `lexicon.sql`. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.
+When connector operations/responses change, update the analysis tool table and `reference/tool-notes.md`, then exercise every connector skill in Treasure AI Studio. When the MHLW customer harassment manual is revised, update `ai-voice-harassment-dashboard/references/judge-criteria.md` and `lexicon.sql`. When export columns or timestamp semantics change, update the table guide and all affected CDP queries and revalidate scope and attribution. Keep test specifications and observed results distinct.

@@ -1,6 +1,6 @@
 """Execute the harassment dashboard's selection, Query 0, and Query A SQL on synthetic SQLite data.
 
-The SQL is read from the markers in SKILL.md and references/recording-selection.md, so the test
+The SQL is read from the markers in references/cdp-procedure.md and references/recording-selection.md, so the test
 runs the documented text, not a copy. Trino-only functions are replaced by SQLite stand-ins, and
 ordered/distinct aggregates are replaced by equivalent custom aggregates. This checks the logic and
 the scope gate, NOT Trino syntax, Trino functions, or permissions.
@@ -11,8 +11,8 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent / "ai-voice-cdp-harassment-dashboard"
-SKILL = SKILL_DIR / "SKILL.md"
+SKILL_DIR = Path(__file__).resolve().parent.parent / "ai-voice-harassment-dashboard"
+SKILL = SKILL_DIR / "references" / "cdp-procedure.md"
 SELECTION = SKILL_DIR / "references" / "recording-selection.md"
 LEXICON = SKILL_DIR / "references" / "lexicon.sql"
 

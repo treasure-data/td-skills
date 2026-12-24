@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TALK = ROOT / "ai-voice-talk-analysis" / "scripts" / "talk_analysis.py"
-HARASSMENT = ROOT / "ai-voice-cdp-harassment-dashboard" / "scripts" / "harassment_report.py"
+HARASSMENT = ROOT / "ai-voice-harassment-dashboard" / "scripts" / "harassment_report.py"
 
 JAPANESE = re.compile(r"[぀-ヿ㐀-鿿]")
 ENGLISH_WORD = re.compile(r"[A-Za-z][A-Za-z'\-]+")

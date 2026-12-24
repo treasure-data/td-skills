@@ -1,6 +1,6 @@
 """Speaker roles in the harassment dashboard stay unknown unless a verified mapping exists.
 
-Runs the role CTEs (verified_role_values, role_map, side, agg) copied from SKILL.md on SQLite
+Runs the role CTEs (verified_role_values, role_map, side, agg) copied from references/cdp-procedure.md on SQLite
 with synthetic speakers. Greeting phrases and speaking order are NOT evidence of roles.
 SQLite stands in for Trino here; this checks the logic, not Trino syntax.
 """
@@ -9,7 +9,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "ai-voice-cdp-harassment-dashboard" / "SKILL.md"
+SKILL = Path(__file__).resolve().parent.parent / "ai-voice-harassment-dashboard" / "references" / "cdp-procedure.md"
 
 
 def role_ctes():
@@ -18,7 +18,7 @@ def role_ctes():
                   r"role_map as \(.*?\n\),\n"
                   r"side as \(.*?\n\),\n"
                   r"agg as \(.*?\n\)", text, re.S)
-    assert m, "role CTEs not found in SKILL.md"
+    assert m, "role CTEs not found in references/cdp-procedure.md"
     return m.group(0)
 
 
@@ -37,7 +37,7 @@ def run(speakers, mapping):
         params = []
     original = role_ctes()
     placeholder = "verified_role_values(recording_id, speaker_id, side) as (\n  values {verified_role_values}\n)"
-    assert original.count(placeholder) == 1, "placeholder not found in SKILL.md"
+    assert original.count(placeholder) == 1, "placeholder not found in references/cdp-procedure.md"
     cte = original.replace(placeholder, mapping_cte)
     sql = "with " + cte + " select s.recording_id, s.speaker_id, s.side, a.cust_ratio " \
           "from side s join agg a using (recording_id) order by 1, 2"

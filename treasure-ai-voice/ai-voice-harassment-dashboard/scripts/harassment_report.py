@@ -9,6 +9,7 @@ Usage:
 Input (JSON):
 {
   "lang": "ja",                          # ja (default) or en. Language of the labels and the report
+  "mode": "excerpt",                     # excerpt (default, CDP route) or full_read (connector route: every recording read in full)
   "period_start": "2026-10-17",          # first day of the period read (left end of the daily trend)
   "period_end": "2026-11-16",            # last day of the period read
   "redact_terms": [],                    # optional known literal names/addresses to mask (nonempty strings)
@@ -40,6 +41,7 @@ from datetime import date, timedelta
 
 
 LANG = "ja"
+MODE = "excerpt"
 
 EN = {
     "暴言・侮辱": "Abuse and insults",
@@ -64,6 +66,8 @@ EN = {
     "深刻度2は %d 件、1は %d 件": "Severity 2: %d, severity 1: %d",
     "未判定": "Not judged",
     "判定の上限を超えた候補": "Candidates beyond the judging limit",
+    "全文を読む対象 %d 件": "%d recordings to read in full",
+    "文字起こしを読めなかった録音": "Transcripts that could not be read",
     "件": "",
     "%d件": "%d",
     "(無題)": "(untitled)",
@@ -146,10 +150,13 @@ def nonneg_int(v, name):
 def load(path):
     with open(path, encoding="utf-8") as f:
         d = json.load(f)
-    global LANG
+    global LANG, MODE
     LANG = d.get("lang") or "ja"
     if LANG not in ("ja", "en"):
         fail("lang must be ja or en")
+    MODE = d.get("mode") or "excerpt"
+    if MODE not in ("excerpt", "full_read"):
+        fail("mode must be excerpt or full_read")
     redact_terms = d.get("redact_terms", [])
     if not isinstance(redact_terms, list):
         fail("redact_terms must be a list of nonempty strings")
@@ -302,10 +309,10 @@ def render(start, end, totals, rows):
 
     pct = ("%.1f" % (n * 100.0 / rec)) if rec else "0"
     kpis = [
-        (T("分析した録音"), rec, unit, T("候補にした録音 %d 件") % totals["candidates"]),
+        (T("分析した録音"), rec, unit, T("全文を読む対象 %d 件" if MODE == "full_read" else "候補にした録音 %d 件") % totals["candidates"]),
         (T("カスハラの疑い"), n, unit, T("録音の %s%%") % pct),
         (T("深刻度3"), by_sev[3], unit, T("深刻度2は %d 件、1は %d 件") % (by_sev[2], by_sev[1])),
-        (T("未判定"), unjudged, unit, T("判定の上限を超えた候補")),
+        (T("未判定"), unjudged, unit, T("文字起こしを読めなかった録音" if MODE == "full_read" else "判定の上限を超えた候補")),
     ]
     kpi_html = "".join(
         '<div class="kpi"><div class="k">%s</div><div class="v">%d<span class="u">%s</span></div>'
