@@ -1,0 +1,50 @@
+# Image prompt
+
+Fill in every `{{placeholder}}`, delete the lines that do not apply, and send only the text inside the block. Keep the instructions in English and the text to draw in the language of the output.
+
+```text
+A one-page graphic recording of a meeting, drawn by hand with markers on clean white paper. Landscape, {{16:9 | 3:2 | 4:3}}.
+
+TEXT TO DRAW. Copy it exactly, in {{language}}. Do not add, translate, or repeat any words.
+
+Title: {{title}}
+
+Topic 1: {{topic name}}
+- {{point}}
+- {{point}}
+Topic 2: {{topic name}}
+- {{point}}
+- {{point}}
+
+Decisions and next steps ({{heading in the output language, e.g. 決まったこと・次にやること}}):
+- {{item}}
+
+Closing banner ({{heading in the output language, e.g. まとめ}}): {{one sentence}}
+
+Arrows: {{none | from "topic name" to "topic name"}}
+
+LAYOUT
+- The title is the largest text, across the top left.
+- Each topic is its own hand-drawn frame with a heading. Give topics with more points a larger frame, so the page does not look like a table.
+- The reading order is clear from top left to bottom right.
+- Decisions and next steps sit together in one frame near the bottom. The closing banner runs along the bottom.
+- Draw only the arrows listed above, between those two topic frames. If the list says none, draw no arrows between frames.
+- Leave an even margin on all four sides. Nothing touches or crosses the edge.
+
+DRAWING
+- Steady marker lines with a slight natural wobble. Rounded frames, simple underlines.
+- One or two small, simple icons per topic that show what the topic is about (for example a calendar, a graph, a box, a speech bubble). Icons contain no words, letters, or numbers. Signs, screens, and papers in icons show blank lines only.
+- Navy lines and text, light blue and pale gray fills, and one orange accent used only for the most important number or decision.
+
+LETTERING
+- Neat hand-printed letters, large enough to read when the image is placed on a slide.
+- Every character is complete and correct. Leave space between lines.
+
+DO NOT DRAW
+- People, faces, animals, mascots, or characters
+- Company logos, brand marks, signatures, or watermarks
+- Any word or number that is not in the text to draw, and labels such as "Topic 1"
+- Photographs, 3D effects, or gradients
+```
+
+If the user asks for other colors or a portrait image, change only those lines. For portrait, use `--size 1024x1536`. Do not imitate a named artist, a brand, or an existing character. Offer a plain description of the look instead.

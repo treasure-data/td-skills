@@ -401,6 +401,12 @@ tests:
     expected: ai-voice-talk-analysis
   - prompt: Show the talk-to-listen ratio and interruptions of my recorded sales call
     expected: ai-voice-talk-analysis
+  - prompt: AI Voice の録音から、さっきの会議のグラレコを作って
+    expected: ai-voice-graphic-recording
+  - prompt: この議事録をグラレコにして
+    expected: ai-voice-graphic-recording
+  - prompt: Make a graphic recording of my last meeting from my AI Voice recordings
+    expected: ai-voice-graphic-recording
   - prompt: AI Voice のエクスポートデータで、recordings テーブルには何が入っている?
     expected: ai-voice-cdp-table-guide
   - prompt: How do I join the AI Voice tables exported to Treasure Data
