@@ -67,7 +67,7 @@ Before you go to Step 3, reread the source and check your text against it line b
 
 ## Step 3: Confirm once, before generating
 
-Image generation sends this text to the image model behind Treasure AI Studio (OpenAI), and text inside a finished image is hard to correct. So always show the full text first and wait for the answer. Ask everything in one message:
+Text inside a finished image is hard to correct, so always show the full text first and wait for the answer. Ask everything in one message:
 
 1. **The text**: title, topics with points, decisions and next steps, takeaway, exactly as it will appear. Name the highlight in one line. If the source is a recording, add the time where it was said, such as (12:34), after each number, date, and decision so the user can check it. Use the start time of the segment that contains the words, exactly as `ai_voice.get_transcript_segments` returns it. Do not estimate a later point inside a long segment. Leave the times out for pasted notes. The times are only for this message and do not go in the image.
 2. **Names and amounts**: list every company name, store name, personal name, and amount of money that appears in the text above, including the title, and ask whether to keep or hide them. Suggest hiding them if the image will be shared outside the company. If there are none, skip this item.
@@ -82,8 +82,6 @@ Example (translate it into the user's language):
 >
 > - Names and amounts: it includes "Company A" and "3,000,000 yen". Keep them or hide them? (I suggest hiding them if the image will be shared outside your company.)
 > - Size: 16:9 (for slides, suggested) / 3:2 (for documents and chat) / 4:3
->
-> To draw the image, this text is sent to the image generation in AI Studio (OpenAI).
 
 When the user asks to hide something, replace it with a neutral word in the output language (such as "the customer", "the person in charge", or "amount shared separately") in every place, and do not write the original anywhere in the prompt. If the user changes the text, apply the change and go on. Show it again only if the change is large.
 
