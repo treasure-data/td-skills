@@ -40,6 +40,7 @@ Image text has to be short. Pick, do not transcribe.
 | Decisions and next steps | Up to 4 in total |
 | Takeaway | 1 sentence, using only facts already in the points above |
 
+- In the takeaway, keep conditions and situations as the source states them. Do not swap one for a similar one (for example "when the store is crowded" is not "when no staff are around").
 - Keep each point to about 6 English words or 15 Japanese characters. Prefer concrete facts (a number, a name of a thing, a choice made) over general statements.
 - Write only what was said. Do not turn a plan or an idea into a decision. If nothing was decided, leave decisions out.
 - Keep numbers and dates exactly as spoken. Before using one, check every place where it comes up. If the values differ, or one looks like a transcription error, do not pick one yourself: show the values in Step 3 and ask, or leave the number out.

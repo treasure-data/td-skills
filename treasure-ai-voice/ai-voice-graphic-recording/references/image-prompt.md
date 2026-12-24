@@ -45,6 +45,7 @@ DO NOT DRAW
 - Company logos, brand marks, signatures, or watermarks
 - Any word or number that is not in the text to draw, and labels such as "Topic 1"
 - Photographs, 3D effects, or gradients
+- QR codes or barcodes, even inside an icon. Where the topic is a QR code, draw a blank square
 ```
 
 If the user asks for other colors or a portrait image, change only those lines. For portrait, use `--size 1024x1536`. Do not imitate a named artist, a brand, or an existing character. Offer a plain description of the look instead.
