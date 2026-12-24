@@ -40,19 +40,37 @@ Image text has to be short. Pick, do not transcribe.
 | Decisions and next steps | Up to 4 in total |
 | Takeaway | 1 sentence, using only facts already in the points above |
 
-- In the takeaway, keep conditions and situations as the source states them. Do not swap one for a similar one (for example "when the store is crowded" is not "when no staff are around").
+- Shorten the wording, not the meaning. In every point and in the takeaway, keep conditions, situations, and the strength of a statement as the source has them. "Cannot" is not "is hard to", "might" is not "will", "in some cases" is not "always", and "when the store is crowded" is not "when no staff are around".
 - Keep each point to about 6 English words or 15 Japanese characters. Prefer concrete facts (a number, a name of a thing, a choice made) over general statements.
 - Write only what was said. Do not turn a plan or an idea into a decision. If nothing was decided, leave decisions out.
 - Keep numbers and dates exactly as spoken. Before using one, check every place where it comes up. If the values differ, or one looks like a transcription error, do not pick one yourself: show the values in Step 3 and ask, or leave the number out.
 - Connect two topics with an arrow only when the conversation stated the link (cause, order, comparison).
 - Leave out small talk, personal matters, and remarks about individuals.
 
+Then choose two things for the drawing:
+
+- **Highlight**: the one number or decision that matters most, copied from the text chosen above. If it is not in that text, choose another. Only this is drawn in orange.
+- **Layout**: the one that fits how the conversation went.
+
+| The conversation | Layout |
+|---|---|
+| Moves through steps or a timeline | Flow: topics follow a path from left to right |
+| Compares options, or weighs for and against | Two sides: one on the left, one on the right |
+| Explores one theme from several angles | Center: the theme in the middle, topics around it |
+| None of these | Main topic: the most important topic in a frame about twice the size of the others |
+
+Before you go to Step 3, reread the source and check your text against it line by line, including the takeaway. Fix any line where:
+
+- a number no longer says the same thing ("falls from 200 a month" is not "falls by 200 a month")
+- "cannot", "might", "some", or a condition was dropped, weakened, or made stronger
+- a word or fact is not in the source
+
 ## Step 3: Confirm once, before generating
 
 Image generation sends this text to the image model behind Treasure AI Studio (OpenAI), and text inside a finished image is hard to correct. So always show the full text first and wait for the answer. Ask everything in one message:
 
-1. **The text**: title, topics with points, decisions and next steps, takeaway, exactly as it will appear.
-2. **Names and amounts**: list every company name, store name, personal name, and amount of money in the text, including the title, and ask whether to keep or hide them. Suggest hiding them if the image will be shared outside the company. If there are none, skip this item.
+1. **The text**: title, topics with points, decisions and next steps, takeaway, exactly as it will appear. Name the highlight in one line. If the source is a recording, add the time where it was said, such as (12:34), after each number, date, and decision so the user can check it. Use the start time of the segment that contains the words, exactly as `ai_voice.get_transcript_segments` returns it. Do not estimate a later point inside a long segment. Leave the times out for pasted notes. The times are only for this message and do not go in the image.
+2. **Names and amounts**: list every company name, store name, personal name, and amount of money that appears in the text above, including the title, and ask whether to keep or hide them. Suggest hiding them if the image will be shared outside the company. If there are none, skip this item.
 3. **Unclear numbers**: any number or date that was stated differently in different places, with the values. Skip this item if there are none.
 4. **Size**: 16:9 for slides (suggested), 3:2 for documents and chat, or 4:3. Skip this item if the user already gave a size.
 
@@ -60,6 +78,7 @@ Example (translate it into the user's language):
 
 > Here is what will go into the graphic recording. Anything to change?
 > (title, topics, decisions and next steps, takeaway)
+> Highlighted in orange: "by September 10"
 >
 > - Names and amounts: it includes "Company A" and "3,000,000 yen". Keep them or hide them? (I suggest hiding them if the image will be shared outside your company.)
 > - Size: 16:9 (for slides, suggested) / 3:2 (for documents and chat) / 4:3
@@ -93,7 +112,7 @@ Open the image and compare it with the approved text:
 
 - Every title, topic, number, and name is present and spelled correctly, with no broken characters.
 - No word or number was added, including on signs, screens, and papers inside the icons. An added number (for example a waiting time on a signboard) is an error, not decoration, because readers take it as a fact.
-- Nothing hidden is visible, and there is no arrow that was not in the prompt.
+- Nothing hidden is visible, no recording time is shown, and there is no arrow between topics that was not in the prompt.
 - Nothing is cut off at the edges, and there are no people, characters, or logos.
 
 If something is wrong, shorten or simplify the text around it and generate once more. If it is still wrong, show the better image and say exactly which part is wrong. Do not keep regenerating without asking, because each image uses credits.

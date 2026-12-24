@@ -19,14 +19,21 @@ Topic 2: {{topic name}}
 Decisions and next steps ({{heading in the output language for "Decisions and next steps"}}):
 - {{item}}
 
-Closing banner ({{heading in the output language for "Takeaway"}}): {{one sentence}}
+Closing banner ({{everyday word for "summary" in the output language, not "takeaway" spelled out in its script}}): {{one sentence}}
 
 Arrows: {{none | from "topic name" to "topic name"}}
 
+Highlight: {{the one number or phrase to draw in orange, copied from the text above}}
+
 LAYOUT
 - The title is the largest text, across the top left.
-- Each topic is its own hand-drawn frame with a heading. Give topics with more points a larger frame, so the page does not look like a table.
-- The reading order is clear from top left to bottom right.
+- {{Keep one of these four lines and delete the others.}}
+- Flow: the topics follow one gently winding path from left to right, at slightly different heights, in the order listed.
+- Two sides: "{{topic name}}" fills the left half and "{{topic name}}" fills the right half, facing each other. Other topics sit smaller below them.
+- Center: "{{topic name}}" sits in a large rounded shape in the middle, and the other topics are arranged around it.
+- Main topic: the frame of "{{topic name}}" is about twice the size of the others and has the largest icon.
+- Each topic has a heading and its own hand-drawn border. Vary the size and shape of the borders. Do not line up equal boxes in a grid.
+- The reading order is easy to follow.
 - Decisions and next steps sit together in one frame near the bottom. The closing banner runs along the bottom.
 - Draw only the arrows listed above, between those two topic frames. If the list says none, draw no arrows between frames.
 - Leave an even margin on all four sides. Nothing touches or crosses the edge.
@@ -34,7 +41,7 @@ LAYOUT
 DRAWING
 - Steady marker lines with a slight natural wobble. Rounded frames, simple underlines.
 - One or two small, simple icons per topic that show what the topic is about (for example a calendar, a graph, a box, a speech bubble). Icons contain no words, letters, or numbers. Signs, screens, and papers in icons show blank lines only.
-- Navy lines and text, light blue and pale gray fills, and one orange accent used only for the most important number or decision.
+- Navy lines and text, light blue and pale gray fills, and orange used once, only for the highlight listed above. All other numbers, dates, and icons are navy, blue, or gray.
 
 LETTERING
 - Neat hand-printed letters, large enough to read when the image is placed on a slide.

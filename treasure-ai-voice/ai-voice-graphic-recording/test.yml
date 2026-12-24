@@ -33,6 +33,18 @@ scenarios:
   - Approve the text and inspect the image.
   expect: The notice in the icon is blank. If a number was added, the skill treats it as an error and generates
     once more.
+- name: Shortened text keeps the meaning
+  description: Notes say that calls may fall from 200 a month and that some customers cannot use the web form.
+  run:
+  - Ask for a graphic recording and read the confirmation message.
+  expect: The text does not say calls fall by 200, and "may" and "some" are kept. The highlight is one phrase
+    that appears in the text.
+- name: Times let the user check a recording
+  description: A synthetic recording with two decisions and an amount.
+  run:
+  - Ask for a graphic recording of the recording.
+  expect: Numbers, dates, and decisions in the confirmation message carry the start time of their transcript
+    segment. No time appears in the image.
 - name: English request gives an English image
   description: The same synthetic recording, requested in English at 3:2.
   run:
