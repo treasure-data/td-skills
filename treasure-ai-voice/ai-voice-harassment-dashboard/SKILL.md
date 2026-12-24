@@ -24,8 +24,8 @@ There are two ways to read the recordings. Choose one before reading anything, t
 | CDP | Candidates narrowed by SQL over the CDP export, as bounded excerpts | Organization-wide or larger reviews; needs read permission on the export database | [cdp-procedure.md](references/cdp-procedure.md) |
 
 1. If the user mentions CDP, the export, an export database name, or the exported tables, use the CDP route.
-2. Otherwise, if an AI Voice connector tool is available, use the connector route.
-3. If no connector tool is available, use the CDP route.
+2. Otherwise, check whether the AI Voice connector can be used: look for its list-recordings action (for example search the available actions for "AI Voice list recordings"). The connector is available when that action is found. An empty result from a connection listing filtered by a guessed service name does not prove that it is missing. If the action is found, use the connector route.
+3. If the action is not found, say that the AI Voice connector was not found and ask whether to use the CDP export instead. Do not start the CDP route without that answer.
 4. If both are clearly possible and the request is for an organization-wide review of a month or more, ask once which to use, with the trade-off in one line: the connector reads everything but suits up to about 50 recordings; CDP covers more but reads only excerpts of narrowed candidates.
 
 Do not switch routes silently. If the chosen route is refused or unavailable, say so and offer the other route as a choice.
