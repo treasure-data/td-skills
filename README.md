@@ -90,6 +90,7 @@ If you have upstream access, make changes there first, then update the copy here
 - **[analysis-skills/grid-dashboard](./analysis-skills/grid-dashboard)** - YAML format reference for grid dashboards rendered via `preview_grid_dashboard`: page structure, cell types, layout rules
 - **[analysis-skills/action-report](./analysis-skills/action-report)** - YAML format reference for action reports rendered via `preview_action_report`: prioritized recommendations with as-is/to-be diffs
 - **[analysis-skills/seo-analysis](./analysis-skills/seo-analysis)** - SEO and AEO (Answer Engine Optimization) audit producing data dashboards and action reports with before/after recommendations
+- **[analysis-skills/message-impact-measurement](./analysis-skills/message-impact-measurement)** - Did a message change behavior? Holdout uplift (ITT), SRM and balance checks, engagement-trap and attribution-vs-incrementality explanations, CUPED, verdicts, and holdout sizing, for campaign tables and CDP journey A/B steps with a Control variant
 
 ### Creative Skills
 
