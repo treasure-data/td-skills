@@ -245,6 +245,15 @@ tests:
   - prompt: "Create an action report with recommendations"
     expected: action-report
 
+  - prompt: "Our SQL revenue estimate for October is 4% higher than what finance booked. Which part of the query causes the gap?"
+    expected: sql-discrepancy-investigation
+
+  - prompt: "Reconcile our subscription billing query against the carrier and card settlement totals, they don't match"
+    expected: sql-discrepancy-investigation
+
+  - prompt: "Write diagnostic SQL to find why our member count doesn't match the billing report, and a runbook the customer can follow"
+    expected: sql-discrepancy-investigation
+
   # === Data Governance Skills ===
 
   - prompt: "Generate column descriptions for my data dictionary"
