@@ -16,10 +16,10 @@ Topic 2: {{topic name}}
 - {{point}}
 - {{point}}
 
-Decisions and next steps ({{heading in the output language, e.g. 決まったこと・次にやること}}):
+Decisions and next steps ({{heading in the output language for "Decisions and next steps"}}):
 - {{item}}
 
-Closing banner ({{heading in the output language, e.g. まとめ}}): {{one sentence}}
+Closing banner ({{heading in the output language for "Takeaway"}}): {{one sentence}}
 
 Arrows: {{none | from "topic name" to "topic name"}}
 
