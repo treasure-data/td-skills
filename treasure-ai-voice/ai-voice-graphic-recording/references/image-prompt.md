@@ -16,10 +16,10 @@ Topic 2: {{topic name}}
 - {{point}}
 - {{point}}
 
-Decisions and next steps ({{heading in the output language for "Decisions and next steps"}}):
+Bottom frame, with the heading "{{one heading in the output language for decisions and next steps}}":
 - {{item}}
 
-Closing banner ({{everyday word for "summary" in the output language, not "takeaway" spelled out in its script}}): {{one sentence}}
+Closing banner, with the label "{{everyday word for "summary" in the output language, not "takeaway" spelled out in its script}}": {{one sentence}}
 
 Arrows: {{none | from "topic name" to "topic name"}}
 
@@ -34,7 +34,7 @@ LAYOUT
 - Main topic: the frame of "{{topic name}}" is about twice the size of the others and has the largest icon.
 - Each topic has a heading and its own hand-drawn border. Vary the size and shape of the borders. Do not line up equal boxes in a grid.
 - The reading order is easy to follow.
-- Decisions and next steps sit together in one frame near the bottom. The closing banner runs along the bottom.
+- The bottom frame holds all decisions and next steps together. The closing banner runs along the bottom.
 - Draw only the arrows listed above, between those two topic frames. If the list says none, draw no arrows between frames.
 - Leave an even margin on all four sides. Nothing touches or crosses the edge.
 
@@ -50,7 +50,7 @@ LETTERING
 DO NOT DRAW
 - People, faces, animals, mascots, or characters
 - Company logos, brand marks, signatures, or watermarks
-- Any word or number that is not in the text to draw, and labels such as "Topic 1"
+- Any word or number that is not in the text to draw, and labels such as "Topic 1", "Bottom frame", or "Closing banner"
 - Photographs, 3D effects, or gradients
 - QR codes or barcodes, even inside an icon. Where the topic is a QR code, draw a blank square
 ```
