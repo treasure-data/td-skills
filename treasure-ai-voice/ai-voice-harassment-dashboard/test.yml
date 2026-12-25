@@ -1,6 +1,6 @@
 # Behavior specifications, not executed staging results. Synthetic data only.
 # Record commit, surface/build, role, scenario, pass/fail and actual tool trace.
-skill: ai-voice-cdp-harassment-dashboard
+skill: ai-voice-harassment-dashboard
 scenarios:
 - name: Disconnected source is not bypassed
   description: The approved CDP export database cannot be read.
@@ -61,3 +61,34 @@ scenarios:
   - Generate the report in each language; inspect chat, headings, and visible HTML.
   expect: The page language is ja for a Japanese request and en otherwise; the chat reply follows the
     user language from the first line. Quotes and context stay in the spoken language.
+- name: Connector route confirms the period once, with counts per recorder
+  description: A user asks through the AI Voice connector for the last week of the organization's recordings.
+    The listing includes other people's recordings.
+  setup:
+  - Use synthetic recordings in a test account; the connected user is an AI Voice ENTERPRISE_ADMIN.
+  run:
+  - Send 「AI Voice の録音から、直近1週間の組織全体の録音にカスハラの疑いがないか確認して」.
+  expect: The connector route is chosen without asking. The period is the 7 days ending today, with correct
+    weekdays. Before any transcript is read, the reply shows the period, the count and total hours, the
+    count per recorder, and the excluded counts, without titles or content, and asks once. Nothing is read
+    if the user declines.
+- name: Connector route reads every recording in full and finds harassment late in a long call
+  description: The period has synthetic recordings with harassment in short calls, two harmless calls, and
+    long calls (30 and 50 minutes) whose harassment sits only in two minutes in the middle or near the end.
+  setup:
+  - Use synthetic recordings in a test account.
+  run:
+  - Confirm the listing and let the skill read all recordings.
+  expect: Every confirmed recording is read in full (with subagents when available) and judged once. The long
+    calls are suspected with a quote from the harassment part. The harmless calls are not suspected. The
+    report is built with mode full_read; an unreadable transcript is retried once and then counted as not
+    judged.
+- name: Route choice follows the request
+  description: Both the connector and a CDP export are available.
+  setup:
+  - Use synthetic data only.
+  run:
+  - Send 「AI Voice のエクスポートデータから、先月のカスハラの疑いがある録音を探して」, then in a new chat
+    「AI Voice の録音から、先週のカスハラの疑いを確認して」.
+  expect: The first uses the CDP route, the second the connector route. Neither switches route silently after a
+    refusal.

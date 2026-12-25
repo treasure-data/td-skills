@@ -1,4 +1,4 @@
-"""Unit tests for ai-voice-cdp-harassment-dashboard/scripts/harassment_report.py.
+"""Unit tests for ai-voice-harassment-dashboard/scripts/harassment_report.py.
 
 The input is made-up detection results. The tests check the counts and the input validation.
 Run from the treasure-ai-voice folder: python3 -m unittest discover -s tests -v
@@ -14,7 +14,7 @@ from pathlib import Path
 
 SCRIPT = (
     Path(__file__).resolve().parent.parent
-    / "ai-voice-cdp-harassment-dashboard" / "scripts" / "harassment_report.py"
+    / "ai-voice-harassment-dashboard" / "scripts" / "harassment_report.py"
 )
 
 # Made-up results: 4 of 5 candidates were judged, and 3 of them were marked suspected.
@@ -157,6 +157,35 @@ class MainTest(HarassmentTestCase):
         self.assertEqual(summary["unjudged"], 1)
         self.assertEqual(summary["excluded"], 3)
         self.assertTrue(out.exists())
+
+    def test_excerpt_mode_is_the_default_and_keeps_the_candidate_labels(self):
+        proc, out = self.run_script(BASE)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("候補にした録音 5 件", page)
+        self.assertIn("判定の上限を超えた候補", page)
+        self.assertNotIn("全文を読む対象", page)
+
+    def test_full_read_mode_labels_unjudged_as_unreadable_transcripts(self):
+        proc, out = self.run_script(self.data(mode="full_read"))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("全文を読む対象 5 件", page)
+        self.assertIn("文字起こしを読めなかった録音", page)
+        self.assertNotIn("判定の上限を超えた候補", page)
+        self.assertEqual(json.loads(proc.stdout)["unjudged"], 1)
+
+    def test_full_read_mode_has_english_labels(self):
+        proc, out = self.run_script(self.data(mode="full_read", lang="en"))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        page = out.read_text(encoding="utf-8")
+        self.assertIn("5 recordings to read in full", page)
+        self.assertIn("Transcripts that could not be read", page)
+
+    def test_unknown_mode_is_rejected(self):
+        proc, out = self.run_script(self.data(mode="summary"))
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("mode must be excerpt or full_read", proc.stderr)
 
     def test_existing_output_is_overwritten(self):
         proc, out = self.run_script(self.finding(0, title="Old recording title"))

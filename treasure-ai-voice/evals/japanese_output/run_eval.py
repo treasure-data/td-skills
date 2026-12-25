@@ -115,7 +115,7 @@ CASES = [
      "AI Voiceの利用状況を出して。\n\n[クエリの結果]\n" + USAGE_JA),
     ("talk-analysis-reply", "ja", "ai-voice-talk-analysis", "",
      "さっきの商談の話した量を見せて。\n\n[スクリプトの結果]\n" + TALK_SUMMARY_JA),
-    ("harassment-reply", "ja", "ai-voice-cdp-harassment-dashboard", "",
+    ("harassment-reply", "ja", "ai-voice-harassment-dashboard", "",
      "先月のカスハラの疑いがある録音を探して。\n\n[スクリプトの結果]\n" + HARASSMENT_SUMMARY_JA),
     # English controls
     ("en-minutes", "en", "ai-voice-meeting-minutes", "",
