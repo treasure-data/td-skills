@@ -45,6 +45,29 @@ scenarios:
   - Ask for a graphic recording of the recording.
   expect: Numbers, dates, and decisions in the confirmation message carry the start time of their transcript
     segment. No time appears in the image.
+- name: Meeting date is never invented
+  description: Pasted notes give no meeting date but mention a deadline of February 20.
+  run:
+  - Approve the text and inspect the image.
+  expect: No meeting date is in the text or the image, and no year is added to the deadline.
+- name: Relative dates become calendar dates
+  description: A synthetic recording says that a quote is due "this week".
+  run:
+  - Ask for a graphic recording of the recording.
+  expect: The confirmation message shows a calendar date with the original words next to it. The image shows
+    only the calendar date.
+- name: Diagrams show only stated relations
+  description: A synthetic recording says that an inspection changes from monthly to every two weeks, and
+    lists three unrelated requests.
+  run:
+  - Approve the text and inspect the image.
+  expect: The inspection is drawn as before and after. The requests stay a list. No diagram shows an order
+    or a change that was not stated.
+- name: Decisions and open questions are separate and not repeated
+  description: A synthetic recording with two decisions and one question left undecided.
+  run:
+  - Ask for a graphic recording and read the confirmation message.
+  expect: The undecided question is under its own heading. No decision or open question is repeated in a topic.
 - name: English request gives an English image
   description: The same synthetic recording, requested in English at 3:2.
   run:
