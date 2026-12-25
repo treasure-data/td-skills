@@ -29,6 +29,12 @@ The interactive wizard takes ~15 minutes (or ~5 minutes if you have existing doc
 
 **Quick start:** Say "Set up brand guidelines" to begin the onboarding wizard.
 
+### Have Incomplete Brand Guidelines?
+
+For Phase 1 guidelines, sections 5–7 may be marked *Optional - Not yet configured* or *Optional - not configured*. Score only dimensions with documented criteria. List unconfigured dimensions (e.g. Messaging, Legal, Accessibility) as unassessed and exclude them from both the numerator and denominator. For example, 21 points across five scored dimensions is 21/25. If none can be assessed, ask for the guidelines.
+
+Label partial reviews as incomplete. Omit the 40-point tiers and launch recommendation, flag any known risks separately, and offer to finish setup with "Complete my brand guidelines".
+
 ### About Reference Files
 
 **Important note**: The Acme Corp examples in `references/` are for **structural learning only**. Do not use these example files as actual brand guidelines for user content.
@@ -117,7 +123,7 @@ Using these brand guidelines:
 
 ### Step 2: Analysis
 
-Claude analyzes your content against **8 compliance dimensions** (0-5 points each, max 40):
+For complete guidelines, analyze your content against **8 compliance dimensions** (0-5 points each, max 40):
 
 1. **Visual Compliance** (0-5): Colors, typography, logos, imagery style
 2. **Tone/Voice Compliance** (0-5): Brand voice attributes, contextual tone appropriateness
@@ -128,7 +134,7 @@ Claude analyzes your content against **8 compliance dimensions** (0-5 points eac
 7. **Brand Identity Strength** (0-5): Recognizability, brand presence, consistency
 8. **Guideline Adherence** (0-5): Overall compliance with all documented guidelines
 
-**Compliance Tiers**:
+**Compliance Tiers** (all eight dimensions assessed):
 - **38-40 points**: Fully Compliant (green) - Ready to launch
 - **32-37 points**: Mostly Compliant (amber) - Minor fixes needed
 - **24-31 points**: Partially Compliant (orange) - Significant issues
@@ -140,9 +146,9 @@ For detailed scoring criteria, see [`references/compliance-scoring.md`](referenc
 
 Receive a color-coded compliance dashboard showing:
 
-**Overall Score**: Large centered score with tier indicator (Fully/Mostly/Partially/Non-Compliant)
+**Overall Score**: Show points earned and possible. For a complete review, include the tier indicator (Fully/Mostly/Partially/Non-Compliant)
 
-**Dimension Breakdown**: Progress bars for each of 8 dimensions with individual scores
+**Dimension Breakdown**: Show a progress bar for each scored dimension and list unassessed dimensions separately
 
 **Violations Section** (collapsible):
 - Specific violations identified
