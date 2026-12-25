@@ -16,4 +16,4 @@
 
 <!-- For Engineering reviewers: The workflow requests Product review for changes under tdx-skills/. Wait for Product review in the normal course. If the review is delayed, the responsible Engineering team can proceed with Engineering approval. -->
 
-<!-- If you change only .claude-plugin/marketplace.json, the root README.md, or both, ask the responsible Engineering team for review. The merging engineer confirms that approval. -->
+<!-- Shared files have no owner in .github/CODEOWNERS. If you change only shared files, ask the responsible Engineering team for review. The merging engineer confirms that approval. -->

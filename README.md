@@ -311,9 +311,9 @@ The skill owner decides what testing is sufficient, verifies the skill, answers 
 
 Mark a draft PR ready for review when you finish testing. GitHub requests reviewers based on [CODEOWNERS](./.github/CODEOWNERS).
 
-- If AI Group and FDE are both listed for the same files, either team can approve those files.
+- If CODEOWNERS lists several owners for the same files, any one of them can approve those files.
 - For changes under `tdx-skills/`, GitHub also requests Product review. Engineering normally waits for Product feedback but can proceed with Engineering approval if that review is delayed.
-- If you change only the root `README.md`, `.claude-plugin/marketplace.json`, or both, ask the responsible Engineering team for review in the PR. These files have no automatic Engineering reviewer assignment.
+- Shared files have no owner in CODEOWNERS, so GitHub requests no reviewer for them. If you change only shared files, ask the responsible Engineering team for review in the PR.
 
 The approving engineer merges the PR once all required checks and reviews pass. The skill owner remains responsible for quality verification.
 
