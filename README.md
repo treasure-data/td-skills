@@ -22,6 +22,7 @@ Skills are folders of instructions and resources that Claude loads dynamically t
 #### End-to-End Orchestrators (Recommended for New Setups)
 - **[realtime-skills/rt-setup-personalization](./realtime-skills/rt-setup-personalization)** - Complete personalization setup workflow: validates parent segment RT status, discovers events/attributes, configures RT infrastructure (events, attributes, ID stitching), creates personalization service AND entity with payload. Implements full 9-step workflow from discovery to deployment.
 - **[realtime-skills/rt-setup-triggers](./realtime-skills/rt-setup-triggers)** - Complete RT triggers/journey setup workflow: same RT configuration as personalization, then creates RT journey with activations (webhook, Salesforce, email) and launches for event processing.
+- **[realtime-skills/litecard-rt-welcome-journey](./realtime-skills/litecard-rt-welcome-journey)** - Litecard Apple/Google Wallet pass welcome flow: Litecard webhook → Postback API → RT 2.0 ID stitching (externalId = member ID) → RT journey sending a welcome email via Engage and a wallet push via the Litecard Inbound Listener. Includes setup scripts, a Postback → RT reliability test and partner gotchas.
 
 #### RT 2.0 Setup & Configuration
 - **[realtime-skills/rt-config](./realtime-skills/rt-config)** - RT 2.0 configuration overview (entry point)

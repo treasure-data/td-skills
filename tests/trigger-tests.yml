@@ -109,6 +109,15 @@ tests:
   - prompt: "Set up RT triggers for real-time event processing"
     expected: rt-setup-triggers
 
+  - prompt: "When a member adds their Litecard wallet pass, send a welcome email and a wallet push from Treasure Data"
+    expected: litecard-rt-welcome-journey
+
+  - prompt: "Connect the Litecard webhook to our parent segment and build the real-time welcome journey"
+    expected: litecard-rt-welcome-journey
+
+  - prompt: "Send an Apple Wallet push notification through the Litecard Inbound Listener from an RT journey"
+    expected: litecard-rt-welcome-journey
+
   - prompt: "Configure RT 2.0 for a parent segment"
     expected: rt-config
 
