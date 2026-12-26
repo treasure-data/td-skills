@@ -147,11 +147,12 @@
     },
     {
       "name": "analysis-skills",
-      "description": "SEO and AEO analysis skills including unified SEO/AEO audit using GSC, SerpAPI, GA4, and Playwright",
+      "description": "Analysis skills: unified SEO/AEO audit using GSC, SerpAPI, GA4, and Playwright, and SQL discrepancy investigation (why a SQL aggregate differs from actual revenue, billing or settlement figures, with ranked causes and read-only diagnostic SQL)",
       "source": "./",
       "strict": false,
       "skills": [
-        "./analysis-skills/seo-analysis"
+        "./analysis-skills/seo-analysis",
+        "./analysis-skills/sql-discrepancy-investigation"
       ]
     },
     {
