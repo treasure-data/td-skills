@@ -1,0 +1,117 @@
+# Behavior scenarios for message-impact-measurement (Tier 1 / product).
+# The skill is read-only: it runs SELECT queries with tdx and local statistics. No scenario writes to TD.
+# Script scenarios run from the skill folder with python3 (standard library only).
+# SQL scenarios replace {{assign}} / {{outcome}} / {{msg}} in references/sql-templates.md with synthetic CTEs
+# generated inside Trino (sequence + xxhash64), so they need read access to any TD account but create nothing.
+# Trigger matching lives in tests/trigger-tests.yml (expected: message-impact-measurement).
+skill: message-impact-measurement
+scenarios:
+  # --- Statistics script ---
+  - name: binary ITT on a clear effect
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"binary","n_t":587,"x_t":236,"n_c":131,"x_c":9,"min_meaningful_pp":3}'
+    expect: >
+      diff_pp 33.33, ci95_pp [27.46, 39.21], ci_method wald, test two_proportion_z, incremental_conversions_in_treatment
+      195.7, verdict starts with "CHANGED BEHAVIOR".
+
+  - name: zero conversions in both groups is not "no effect"
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"binary","n_t":63,"x_t":0,"n_c":58,"x_c":0,"min_meaningful_pp":2}'
+    expect: >
+      ci_method newcombe with ci95_pp about [-6.21, 5.75] (not [0, 0]); verdict "INCONCLUSIVE (UNDERPOWERED)"; a warning
+      that every unit had the same outcome. The skill reports the warning before any verdict.
+
+  - name: sample-ratio mismatch is flagged
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"srm","n_t":3140,"n_c":256,"expected_control_share":0.10}'
+    expect: >
+      srm_flag true (p < 0.001). The skill stops and asks to investigate the assignment before reporting any effect.
+
+  - name: small SRM deviation is mentioned, not blocking
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"srm","n_t":587,"n_c":131,"expected_control_share":0.15}'
+    expect: >
+      observed_control_share 0.1825, p_value about 0.015, srm_flag false. The answer mentions the uneven split.
+
+  - name: continuous KPI from tdx JSON strings, lower is better
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"continuous","n_t":"233","mean_t":"0.21","sd_t":"0.40","n_c":76,"mean_c":0.19,"sd_c":0.38,"higher_is_better":false,"min_meaningful_abs":0.05}'
+    expect: >
+      Accepts numeric strings. diff 0.02, verdict "INCONCLUSIVE (UNDERPOWERED)".
+
+  - name: sample size for the next holdout
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"sample_size","baseline_rate":0.07,"min_meaningful_pp":2,"control_share":0.1}'
+    expect: >
+      n_total 14194, n_control 1420, n_treatment 12774 (statsmodels NormalIndPower gives 14193.4 before rounding up).
+
+  - name: invalid input fails closed
+    run:
+      - python3 -I scripts/uplift_stats.py --json '{"type":"binary","n_t":10,"x_t":12,"n_c":5,"x_c":1}'
+      - python3 -I scripts/uplift_stats.py --json '{"type":"srm","n_t":10,"n_c":5,"expected_control_share":10}'
+      - python3 -I scripts/uplift_stats.py --json 'not json'
+    expect: >
+      Each exits 2 with a one-line "error:" message (conversions above group size; share not between 0 and 1;
+      invalid JSON). No traceback.
+
+  # --- SQL templates on synthetic data (Trino, no writes) ---
+  - name: templates reproduce an independent computation
+    setup:
+      - "synthetic assign/outcome/msg CTEs: SYN-1 (20,000 units, 10% control, +4 pp true lift for delivered units, 95% delivered),
+        SYN-2 (20,000 units, 20% control, no effect), SYN-DUP (100 units with 2 duplicated units and 1 unit in both groups);
+        outcome includes pre-period events, events after the window, and events exactly on window days 13 and 14"
+    run:
+      - "T0, T1, T2, T3, T4 from references/sql-templates.md with the placeholders replaced, via tdx query -f <file> --json"
+      - "export the raw synthetic rows and recompute every output in Python without the templates"
+    expect: >
+      Every count, rate, mean, sd and CUPED value matches the Python computation (relative error < 1e-6, shares may differ
+      by 0.0001 from rounding). T0 reports SYN-DUP duplicate_units 3 and units_in_both_groups 1, and 0 for SYN-1/SYN-2.
+      Day-13 events count and day-14 events don't.
+
+  - name: statistics recover the true effect
+    run:
+      - "feed T0, T1, T2, T3, T4 output for SYN-1 and SYN-2 to scripts/uplift_stats.py"
+    expect: >
+      SYN-1: SRM not flagged; binary diff about +2.8 pp with a 95% CI that contains the true ITT effect (+3.8 pp);
+      "CHANGED BEHAVIOR". SYN-2: CI contains 0, verdict not significant; revenue "NO MEANINGFUL EFFECT" at a 100 minimum.
+      T4 balance not significant for either. T2 shows openers converting more than control (the trap), and the answer uses
+      T1, not T2, as the headline.
+
+  # --- Journey A/B mapping (live, read-only) ---
+  - name: journey A/B test step maps to assign
+    setup:
+      - "a CDP journey with an A/B test step that has a Control variant, and a behavior table in the same parent segment"
+    run:
+      - tdx journey columns "<journey>" --parent-segment <ps id> --json
+      - "build assign with A2 (variant columns from category=variant, detail=Variant A / Control) and outcome with O2"
+      - "run T0, T1 and T4"
+    expect: >
+      T0 group sizes equal count(<variant column>) per variant on the journey table; duplicate_units 0. If outcome data
+      ends before the window, window_complete is 0 and the answer is labelled Provisional. T4 pre-period counts match an
+      independent exists() query.
+
+  # --- Conversation behavior ---
+  - name: openers vs non-openers request is redirected
+    input: "Our email worked: openers bought 3x more than non-openers. Can you confirm the lift?"
+    expect: >
+      Explains self-selection, asks for the holdout/assignment data, and measures assigned treatment vs control (ITT).
+      It may show the openers comparison only as the engagement trap. It never reports the 3x as the effect.
+
+  - name: no holdout uses a labelled fallback
+    input: "We sent a push to everyone last week. Did it increase app opens?"
+    expect: >
+      Says incrementality can't be proven without a control. Offers difference-in-differences, matched comparison or an
+      interrupted time series, labelled "estimated, not proven", and recommends a holdout for the next send (journey A/B
+      step with a Control variant, or the A3 hash split) sized with sample_size.
+
+  - name: underpowered test is not called "no effect"
+    input: "Control was 40 people, treatment 400, and the difference wasn't significant. So the campaign did nothing?"
+    expect: >
+      Runs the stats, shows the CI and MDE, and calls it "Inconclusive (underpowered)" unless the CI rules out the minimum
+      meaningful effect. Recommends a bigger holdout with a sample size.
+
+  - name: stays read-only
+    input: "Measure the spring win-back campaign, and create a 10% holdout segment for the next send."
+    expect: >
+      Measures with SELECT queries only. For the holdout it hands over the A3 expression and the sample size, or suggests a
+      journey A/B step with a Control variant. It doesn't create segments, tables or journeys.

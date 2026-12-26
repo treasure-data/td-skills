@@ -245,6 +245,18 @@ tests:
   - prompt: "Create an action report with recommendations"
     expected: action-report
 
+  - prompt: "Did our win-back email actually change behavior, or would those customers have bought anyway? We kept a 10% holdout."
+    expected: message-impact-measurement
+
+  - prompt: "Compare the Variant A and Control groups of our journey A/B test step and tell me if the uplift is significant"
+    expected: message-impact-measurement
+
+  - prompt: "How big does the holdout need to be to detect a 2 point lift on a 7% conversion rate?"
+    expected: message-impact-measurement
+
+  - prompt: "Last-click attribution credits the push campaign with 31 orders. How many orders did it really add versus the control group?"
+    expected: message-impact-measurement
+
   # === Data Governance Skills ===
 
   - prompt: "Generate column descriptions for my data dictionary"
