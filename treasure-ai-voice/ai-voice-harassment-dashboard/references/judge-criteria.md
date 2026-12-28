@@ -1,6 +1,6 @@
-# How to judge a candidate recording
+# How to judge a recording
 
-You judge candidate recordings from stores, service desks, call centers, and B2B sales that the scoped SQL narrowed down. The goal is to say whether a recording is **suspected customer harassment (カスハラ)**, how serious it looks, and why. You never say that harassment is confirmed. Firm price negotiations, a request to honor a contract, or a legitimate service complaint are not harassment by themselves.
+You judge recordings from stores, service desks, call centers, and B2B sales: candidates that the scoped SQL narrowed down (CDP route), or every recording of a confirmed period (connector route). The goal is to say whether a recording is **suspected customer harassment (カスハラ)**, how serious it looks, and why. You never say that harassment is confirmed. Firm price negotiations, a request to honor a contract, or a legitimate service complaint are not harassment by themselves.
 
 ## What counts
 
@@ -57,12 +57,21 @@ Some lexicon patterns are everyday words in sales, service, and support calls. A
 
 When these are the only hits in a recording, do not flag it unless the surrounding lines show a threat, an insult, an unreasonable demand, or pressure on the staff member. 「契約内容は書面でいただけますか」, 「弁護士に確認してから回答します」, 「他社への乗り換えも検討しています」 are normal. 「書面で謝罪しろ、でなければ弁護士を立てる」 or 「融通きかせろよ、それなりの対応ってものがあるだろう」 can be suspected. A recording whose only hits are these words and that shows none of that pressure is not suspected.
 
-## What you receive for each candidate
+## What you receive for each candidate (CDP route)
 
 - The header: when, recorder, length in minutes, customer talk ratio, top speaker share, speaker roles (`known` or `unknown`), number of lexicon hits, lexicon categories.
 - The excerpt: lines like `[mm:ss] 顧客側: ...`, `[mm:ss] 対応者側: ...`, and `[mm:ss] 不明: ...`. Roles come only from a verified mapping, not greeting phrases or speaking order. With no mapping, all lines stay 不明 and the customer talk ratio is empty. A partially mapped call can include known and unknown lines, but its ratio is still empty. Up to 100 lines are kept: lines with lexicon hits first, then the lines just before and after them, then lines spread across the rest of the call; within each group customer/unknown lines come before responder lines, so some responder lines may be skipped and the lines are not always consecutive. A long line is cut: a line with a lexicon hit is cut around the first match, with a second short window around a later match that does not fit, and `…` marks where text was cut. Do not copy `…` into `quote` or `context`. A recording longer than the excerpt is shown in part. Say so in `reason` if it affected your judgment.
 
+## When you read the whole transcript (connector route)
+
+- The header: recording id, date and time, recorder, length in minutes, title.
+- The whole transcript from `get_transcript_segments`: one line per segment with the start time, the speaker label from AI Voice (for example `Speaker 1`), and the text. Format each line as `[mm:ss] 不明(Speaker 1): ...` while you read. Speaker labels separate voices; they do not say who is the customer. Treat every line as 不明 unless the user confirmed which label is the customer for that recording. In `context`, `who` is just `不明`; the speaker label stays out of it.
+- There are no lexicon hits or talk-share numbers. The lexicon words named above are still a guide to what to look at closely, and the same rules apply: a strong word alone is not a reason to flag a recording.
+- You read the whole call, not an excerpt. Harassment can sit in two minutes of a one-hour call, so read every part. A long call may come back as a saved file: read it in order, in chunks, with a little overlap, and do not stop after the first chunk. Copy `quote` and `context` from the transcript.
+
 ## When the speaker roles are unknown
+
+On the connector route, read "the excerpt" below as "the transcript".
 
 Keep unverified roles unknown: do not decide who said a line from speaking order, politeness, greeting phrases, or the recorder's identity. Do not relabel 不明 lines as 顧客側 or 対応者側. A clear threat or abuse can still be reported as suspected conduct with an explicit note that the speaker role is unverified; do not assert that a customer said it. If the excerpt cannot support a judgment, do not flag it and state the evidence limitation in the review notes. Do not call insufficient context proof that no harassment occurred.
 
@@ -82,4 +91,5 @@ For each candidate, one JSON object (the recording id is `recording_id` in the q
 - `context`: the lines just before and after the quote, so that a manager can see how the conversation went. Up to 7 lines in time order, including the line with the quote. Copy `t` (mm:ss), `who` (`顧客側`, `対応者側`, or `不明`; legacy `客`/`店` are accepted), and `text` exactly from the excerpt, but mask personal names, phone numbers, and addresses with 「○○」. Do not invent or complete lines that are not in the excerpt.
 - `quote`: copy the customer's words (or a 不明 line, when the roles are unknown) exactly from the excerpt (one or two sentences, at most 60 characters after masking). Remove personal names, phone numbers, and addresses (replace with 「○○」). Never quote the staff member.
 - `reason`: one sentence in the report language (Japanese by default, English when `lang` is `en`), about the customer's behavior. `type` always stays one of the fixed Japanese values above; the report translates it. `quote` and `context` stay in the language that was spoken. Do not judge the staff member's handling.
-- Judge 5 recordings per batch. If a response is cut off, keep what you got and judge the missing recordings one by one. Never leave a candidate silently unjudged.
+- CDP route: judge 5 recordings per batch. If a response is cut off, keep what you got and judge the missing recordings one by one. Never leave a candidate silently unjudged.
+- Connector route: return one object for every recording you were given, in the same order. If a transcript could not be read, return `{"id": "<id>", "suspected": null, "error": "<short reason>"}` instead. Never leave a recording silently out.
