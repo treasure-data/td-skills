@@ -7,6 +7,8 @@ description: Orchestrates multi-channel ad ideation for email, SMS, and Instagra
 
 Generate creative ad concepts for **Email, SMS, and Instagram (image ads only)** campaigns. This skill is your ideation engine for rapid creative exploration across advertising channels.
 
+For final previews, use the host’s `open_file` tool with the absolute path (`mcp__tas__open_file` in Treasure AI Studio, `mcp__work__open_file` in Treasure Work). If unavailable, give the user the saved file path.
+
 ## Core Philosophy: Ideation-First
 
 Generate ad concepts, support iterative refinement, provide HTML previews, and self-score for quality.
@@ -24,15 +26,15 @@ Generate ad concepts, support iterative refinement, provide HTML previews, and s
 1. User request → Clarify missing inputs (brief, segment, channels)
 2. Ask about brand guidelines (optional but proactive)
 3. Creative direction ideation (3-5 strategic options in table format)
-4. **Checkpoint**: User selects direction
+4. **CHECKPOINT 1 — STOP and wait**: User selects direction. DO NOT continue until user responds.
 5. Ask for channel selection (all channels at once or work sequentially)
-6. **Checkpoint**: User confirms channel selection
+6. **CHECKPOINT 2 — STOP and wait**: User confirms channel selection. DO NOT continue until user responds.
 7. Generate text concepts (copy only, no HTML yet)
-8. **Checkpoint**: User confirms concepts
+8. **CHECKPOINT 3 — STOP and wait**: User confirms concepts. DO NOT continue until user responds.
 9. Generate HTML previews (only for confirmed concepts)
 10. Support iterative refinement at any phase
 
-At each checkpoint, briefly explain why you're pausing — help the user understand how the next step builds on their input.
+At each checkpoint, STOP and wait for the user to respond. Briefly explain why you're pausing — help the user understand how the next step builds on their input.
 
 **Benefits**: User-directed ideation, explore strategies before execution, multiple checkpoints, efficient (HTML only for confirmed concepts)
 
@@ -131,6 +133,8 @@ After presenting directions, highlight highest-scoring direction and ask user to
 
 **User can**: Select direction → proceed to Channel Selection | Request more → generate new | Iterate → adjust tone/angle | Combine → blend elements
 
+**CHECKPOINT 1 — STOP HERE. DO NOT proceed to Channel Selection until the user explicitly selects a creative direction by number or name. Wait for user response before continuing.**
+
 ## Channel Selection Step
 
 After user selects creative direction, ask these three questions:
@@ -148,6 +152,8 @@ After user selects creative direction, ask these three questions:
 - **Sequential**: Perfect one channel before moving to next. After completing a channel, return to generate text concepts for the next channel. Better for iterative refinement.
 
 **Default recommendation**: Sequential for first-timers, all-at-once for experienced users.
+
+**CHECKPOINT 2 — STOP HERE. DO NOT proceed to generate concepts until the user confirms their channel selection and workflow preference. Wait for user response before continuing.**
 
 ## Delegating to Channel Skills
 
@@ -209,7 +215,7 @@ After completing Channel Selection Step, follow this delegation workflow:
 - Creative Direction: Social Proof-Driven - "Join 10,000+ teams who switched"
 - Brief: Mobile app launch, emphasizing community and trust
 - Segment: Young professionals (25-35) interested in productivity
-- Image Specs: 1080x1080px square
+- Image Specs: Confirm the placement and format before rendering
 
 [Read channels/instagram/SKILL.md]
 [Follow Phase 1: Text Concept Format with table format]
@@ -218,12 +224,14 @@ After completing Channel Selection Step, follow this delegation workflow:
 
 **For detailed delegation workflows and patterns**, see [references/delegation-examples.md](references/delegation-examples.md).
 
+**CHECKPOINT 3 — STOP HERE. DO NOT proceed to Phase 2 (HTML/ASCII previews) until the user explicitly confirms the text concepts. Wait for user response before continuing.**
+
 ### Phase 2 Delegation
 
 After user confirms text concepts, delegate preview generation:
-- **Email**: Read email/SKILL.md Phase 2, generate HTML, write file, call `mcp__tdx-studio__open_file`
-- **SMS**: Read sms/SKILL.md Phase 2, generate ASCII mobile screen mockups
-- **Instagram**: Read instagram/SKILL.md Phase 2, generate HTML mockup, auto-detect AI images if available
+- **Email**: Read channels/email/SKILL.md Phase 2, generate HTML, write file, call `open_file`
+- **SMS**: Read channels/sms/SKILL.md Phase 2, generate ASCII mobile screen mockups
+- **Instagram**: Follow the placement and format checkpoint in channels/instagram/SKILL.md, then generate the approved HTML mockup, embed the approved PNG for each concept and placement if available
 
 ### Context Bundle (Always Pass)
 
@@ -303,7 +311,7 @@ After user confirms text concepts, delegate HTML/ASCII preview generation to cha
 ### Instagram Image Ads
 - Primary text (125 chars), headline (40 chars), description (30 chars)
 - Image concept descriptions (composition, color, focal point)
-- Specs: 1080x1080px (square) or 1080x1350px (portrait)
+- Confirm placement and format before rendering. Use the corresponding ratio and dimensions from the Instagram skill.
 - HTML mockups in Instagram post format
 
 **Read**: `channels/instagram/SKILL.md` for full guidance

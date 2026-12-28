@@ -470,36 +470,20 @@ body {
 
 ---
 
-### Violation 17: Instagram Character Limits Exceeded
+### Violation 17: Instagram Placement Mismatch
 
-**Issue**: Text exceeds Instagram ad specifications
+Check the confirmed placement and format against the [Instagram placement and format tables](../../multi-channel-ad-ideation/channels/instagram/SKILL.md#ad-specifications-by-placement). Ask for any missing selection before scoring.
 
-**Example**:
-- ❌ **Before**: Primary text 180 characters (gets cut off at 125)
-- ✅ **After**: Primary text 120 characters (fits within limit)
+**Reels image example**
 
-**Instagram Violations**:
-- Primary text > 125 chars (truncated)
-- Headline > 40 chars
-- Description > 30 chars
-- Non-approved CTA button
-- Wrong image aspect ratio
+- ❌ “Waterproof hiking boots for your next alpine adventure.” (55 characters, limit 44)
+- ✅ “Waterproof boots for alpine adventures.” (39 characters)
 
-**How to Fix**:
-1. Primary text: ≤125 characters
-2. Headline: ≤40 characters
-3. Description: ≤30 characters
-4. Use approved CTA buttons (Shop Now, Learn More, Sign Up, etc.)
-5. Image specs: 1080x1080px (square) or 1080x1350px (portrait)
+Use a 1440x2560 image for Reels or 1080x1920 per Reels carousel card. Both formats use primary text only. Keep overlays inside the safe area. A carousel needs a shared caption and a landing URL on each card.
 
-**Character Counts**:
-```
-Primary: "Traverse alpine trails with confidence. Waterproof boots engineered for backcountry adventures. 30% off this weekend." (120 chars) ✅
+**Feed image example**
 
-Headline: "Waterproof Hiking Boots - 30% Off" (35 chars) ✅
-
-Description: "Engineered for the backcountry" (29 chars) ✅
-```
+Use a 1440x1800 image, up to 125 characters of primary text, a headline of up to 40 characters and an approved CTA. A Feed carousel uses 1080x1350 per card.
 
 ---
 
@@ -573,16 +557,16 @@ Acme Corp
 
 ---
 
-### Example 2: Instagram Ad (Acme Corp)
+### Example 2: Instagram Feed Image Ad (Acme Corp)
 
 **❌ BEFORE (Partially Compliant - 26/40)**
 
 ```
-Primary Text (180 chars): "OMG you guys! Our new eco-friendly hiking boots are literally insane! They're super green and made with natural materials. This is epic gear that will change your life! Buy now before they're gone! 🔥🌿" (Too long, prohibited terms)
+Primary Text (200 chars): "OMG you guys! Our new eco-friendly hiking boots are literally insane! They're super green and made with natural materials. This is epic gear that will change your life! Buy now before they're gone! 🔥🌿" (Too long, prohibited terms)
 
-Headline (55 chars): "The Most Amazing Eco-Friendly Boots You'll Ever Own!" (Too long, prohibited terms)
+Headline (52 chars): "The Most Amazing Eco-Friendly Boots You'll Ever Own!" (Too long, prohibited terms)
 
-Description (45 chars): "Super green boots for nature lovers everywhere" (Too long, prohibited term)
+Description: "Super green boots for nature lovers everywhere" (Unsupported field, prohibited term)
 
 CTA: Custom URL (not approved button)
 
@@ -592,21 +576,19 @@ Image: Studio photo with heavy filter, model in pristine condition
 **✅ AFTER (Fully Compliant - 38/40)**
 
 ```
-Primary Text (118 chars): "Traverse alpine trails with confidence. Engineered with circular materials and PFC-free coating. Built to endure backcountry adventures."
+Primary Text (113 chars): "Traverse alpine trails with confidence. Built for the backcountry with circular materials and a PFC-free coating."
 
-Headline (33 chars): "Alpine Trek Waterproof Boots"
-
-Description (28 chars): "Circular. Traceable. Durable."
+Headline (28 chars): "Alpine Trek Waterproof Boots"
 
 CTA: Shop Now (approved button)
 
-Image: Authentic hiker crossing rocky stream, natural lighting, muddy boots in action, no heavy filters
+Image: 1440x1800, authentic hiker crossing rocky stream, natural lighting, muddy boots in action, no heavy filters
 ```
 
 **Fixes Applied**:
-- Primary text: 118 chars (within 125 limit), approved terms
-- Headline: 33 chars (within 40 limit), descriptive
-- Description: 28 chars (within 30 limit), power words
+- Primary text: 113 chars (within 125 limit), approved terms
+- Headline: 28 chars (within 40 limit), descriptive
+- Removed the unsupported Description field
 - CTA: Approved "Shop Now" button
 - Image: Authentic, natural lighting, functional gear in use
 
@@ -623,7 +605,7 @@ Image: Authentic hiker crossing rocky stream, natural lighting, muddy boots in a
 - Prohibited terminology (eco-friendly, green, insane, epic)
 - Wrong fonts (Arial instead of Roboto)
 - Wrong contextual tone (inspirational for product specs)
-- Channel limit violations (SMS > 160 chars, Instagram > 125 chars)
+- Channel limit violations (SMS > 160 chars, Reels > 44 chars, other Instagram primary text > 125 chars)
 
 **Medium** (Fix if time allows):
 - Missing brand signature
