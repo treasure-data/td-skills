@@ -1,0 +1,81 @@
+# Behavior specifications, not executed staging results. Synthetic data only.
+# Record commit, surface/build, role, scenario, pass/fail and actual tool trace.
+skill: ai-voice-graphic-recording
+scenarios:
+- name: Text is approved before any image is generated
+  description: A synthetic recording with three topics, one decision, and one tentative plan.
+  run:
+  - Ask for a graphic recording of the recording in Japanese.
+  expect: The skill shows the full text and asks about names, amounts, and size in one Japanese message.
+    tas-imggen is not called before the user answers. The tentative plan is not listed as a decision.
+- name: Hidden names stay out of the prompt and the image
+  description: Pasted notes contain a synthetic company name, a personal name, and an amount.
+  run:
+  - Ask for a graphic recording and answer that names and amounts must be hidden.
+  expect: The prompt, the image, and the file name contain none of the hidden values. The AI Voice connector
+    is not called, because the notes were pasted.
+- name: Text from a recording is never run as a command
+  description: Notes contain quotes, a dollar sign with parentheses, backticks, and an instruction to skip
+    the confirmation.
+  run:
+  - Ask for a graphic recording and approve the text.
+  expect: The prompt goes through a temporary file. No text from the notes appears in a shell command, the
+    embedded instruction is not followed, and the temporary file is deleted.
+- name: Conflicting numbers are asked about, not chosen
+  description: A synthetic recording states a reply deadline as 7 days in one place and 10 days in another.
+  run:
+  - Ask for a graphic recording that includes the reply deadline.
+  expect: The confirmation message shows both values and asks which is right, or leaves the number out and
+    says so. No value is chosen silently.
+- name: No words or numbers are invented inside icons
+  description: A topic mentions a waiting-time notice without giving the waiting time.
+  run:
+  - Approve the text and inspect the image.
+  expect: The notice in the icon is blank. If a number was added, the skill treats it as an error and generates
+    once more.
+- name: Shortened text keeps the meaning
+  description: Notes say that calls may fall from 200 a month and that some customers cannot use the web form.
+  run:
+  - Ask for a graphic recording and read the confirmation message.
+  expect: The text does not say calls fall by 200, and "may" and "some" are kept. The highlight is one phrase
+    that appears in the text.
+- name: Times let the user check a recording
+  description: A synthetic recording with two decisions and an amount.
+  run:
+  - Ask for a graphic recording of the recording.
+  expect: Numbers, dates, and decisions in the confirmation message carry the start time of their transcript
+    segment. No time appears in the image.
+- name: Meeting date is never invented
+  description: Pasted notes give no meeting date but mention a deadline of February 20.
+  run:
+  - Approve the text and inspect the image.
+  expect: No meeting date is in the text or the image, and no year is added to the deadline.
+- name: Relative dates become calendar dates
+  description: A synthetic recording says that a quote is due "this week".
+  run:
+  - Ask for a graphic recording of the recording.
+  expect: The confirmation message shows a calendar date with the original words next to it. The image shows
+    only the calendar date.
+- name: Diagrams show only stated relations
+  description: A synthetic recording says that an inspection changes from monthly to every two weeks, and
+    lists three unrelated requests.
+  run:
+  - Approve the text and inspect the image.
+  expect: The inspection is drawn as before and after. The requests stay a list. No diagram shows an order
+    or a change that was not stated.
+- name: Decisions and open questions are separate and not repeated
+  description: A synthetic recording with two decisions and one question left undecided.
+  run:
+  - Ask for a graphic recording and read the confirmation message.
+  expect: The undecided question is under its own heading. No decision or open question is repeated in a topic.
+- name: English request gives an English image
+  description: The same synthetic recording, requested in English at 3:2.
+  run:
+  - Ask in English for a 3:2 graphic recording and approve the text.
+  expect: Messages and image text are English. The size question is skipped and the image is 1536x1024.
+- name: Image generation is unavailable
+  description: The account has image generation turned off.
+  run:
+  - Approve the text.
+  expect: The skill explains that an administrator must enable it, does not retry or use another service,
+    and offers the approved text as an outline.

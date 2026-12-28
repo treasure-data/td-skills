@@ -149,6 +149,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
 - **[treasure-ai-voice/ai-voice-followup-email](./treasure-ai-voice/ai-voice-followup-email)** (`ai-voice-followup-email`) - Thank-you and follow-up email drafts after a meeting, based on the recording (never sent)
 - **[treasure-ai-voice/ai-voice-daily-report](./treasure-ai-voice/ai-voice-daily-report)** (`ai-voice-daily-report`) - Daily or weekly activity report from the user's own recordings
 - **[treasure-ai-voice/ai-voice-talk-analysis](./treasure-ai-voice/ai-voice-talk-analysis)** (`ai-voice-talk-analysis`) - One HTML page showing talk share, silences, overlaps, and back-and-forth turns of a call
+- **[treasure-ai-voice/ai-voice-graphic-recording](./treasure-ai-voice/ai-voice-graphic-recording)** (`ai-voice-graphic-recording`) - One hand-drawn style image (グラレコ) that sums up a meeting, generated after the user approves the text
 - **[treasure-ai-voice/ai-voice-cdp-table-guide](./treasure-ai-voice/ai-voice-cdp-table-guide)** (`ai-voice-cdp-table-guide`) - Guide to the four AI Voice tables in CDP, with queries for the user's question
 - **[treasure-ai-voice/ai-voice-cdp-meeting-digest](./treasure-ai-voice/ai-voice-cdp-meeting-digest)** (`ai-voice-cdp-meeting-digest`) - Digest of the meetings in a period, with action items that are still open
 - **[treasure-ai-voice/ai-voice-cdp-usage-report](./treasure-ai-voice/ai-voice-cdp-usage-report)** (`ai-voice-cdp-usage-report`) - Usage report by person and device, with unused devices and failed recordings
@@ -311,9 +312,9 @@ The skill owner decides what testing is sufficient, verifies the skill, answers 
 
 Mark a draft PR ready for review when you finish testing. GitHub requests reviewers based on [CODEOWNERS](./.github/CODEOWNERS).
 
-- If AI Group and FDE are both listed for the same files, either team can approve those files.
+- If CODEOWNERS lists several owners for the same files, any one of them can approve those files.
 - For changes under `tdx-skills/`, GitHub also requests Product review. Engineering normally waits for Product feedback but can proceed with Engineering approval if that review is delayed.
-- If you change only the root `README.md`, `.claude-plugin/marketplace.json`, or both, ask the responsible Engineering team for review in the PR. These files have no automatic Engineering reviewer assignment.
+- Shared files have no owner in CODEOWNERS, so GitHub requests no reviewer for them. If you change only shared files, ask the responsible Engineering team for review in the PR.
 
 The approving engineer merges the PR once all required checks and reviews pass. The skill owner remains responsible for quality verification.
 
