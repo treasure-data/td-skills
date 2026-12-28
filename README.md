@@ -149,6 +149,7 @@ Skills for Treasure AI Voice recordings. The connector skills read recordings th
 - **[treasure-ai-voice/ai-voice-followup-email](./treasure-ai-voice/ai-voice-followup-email)** (`ai-voice-followup-email`) - Thank-you and follow-up email drafts after a meeting, based on the recording (never sent)
 - **[treasure-ai-voice/ai-voice-daily-report](./treasure-ai-voice/ai-voice-daily-report)** (`ai-voice-daily-report`) - Daily or weekly activity report from the user's own recordings
 - **[treasure-ai-voice/ai-voice-talk-analysis](./treasure-ai-voice/ai-voice-talk-analysis)** (`ai-voice-talk-analysis`) - One HTML page showing talk share, silences, overlaps, and back-and-forth turns of a call
+- **[treasure-ai-voice/ai-voice-graphic-recording](./treasure-ai-voice/ai-voice-graphic-recording)** (`ai-voice-graphic-recording`) - One hand-drawn style image (グラレコ) that sums up a meeting, generated after the user approves the text
 - **[treasure-ai-voice/ai-voice-cdp-table-guide](./treasure-ai-voice/ai-voice-cdp-table-guide)** (`ai-voice-cdp-table-guide`) - Guide to the four AI Voice tables in CDP, with queries for the user's question
 - **[treasure-ai-voice/ai-voice-cdp-meeting-digest](./treasure-ai-voice/ai-voice-cdp-meeting-digest)** (`ai-voice-cdp-meeting-digest`) - Digest of the meetings in a period, with action items that are still open
 - **[treasure-ai-voice/ai-voice-cdp-usage-report](./treasure-ai-voice/ai-voice-cdp-usage-report)** (`ai-voice-cdp-usage-report`) - Usage report by person and device, with unused devices and failed recordings

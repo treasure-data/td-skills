@@ -1,6 +1,6 @@
 # Treasure AI Voice Starter Skills
 
-Ten skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP, including a review of suspected customer harassment across stores, service desks, call centers, and B2B sales, for authorized CDP exports.
+Eleven skills for already-recorded Treasure AI Voice conversations and the AI Voice data exported to Treasure Data CDP, including a review of suspected customer harassment across stores, service desks, call centers, and B2B sales, for authorized CDP exports.
 
 ## Install
 
@@ -23,6 +23,7 @@ Connector skills use the connected user's AI Voice access. The uploader, partici
 | `ai-voice-followup-email` | Thank-you/follow-up subject and body only; never sends or creates a Gmail draft |
 | `ai-voice-daily-report` | Daily/weekly activity from the user's own recordings, including a personal activity report for a manager |
 | `ai-voice-talk-analysis` | Talk share, silence, overlap, and back-and-forth visualization for one call, after speaker-side confirmation |
+| `ai-voice-graphic-recording` | One hand-drawn style image of a meeting (グラレコ) from a recording or pasted notes, after the user approves the text |
 
 CDP skills require source database/organization access. That access is not a replacement for establishing the permitted recording population or confirming the requested selection before content reads.
 
@@ -45,6 +46,7 @@ Start the request with "from my AI Voice recordings" (「AI Voiceの録音から
 | 「AI Voiceの録音から、直近の打ち合わせのお礼メールを書いて」 | `ai-voice-followup-email` |
 | 「AI Voiceの録音から、A社との商談メモを作って」 | `ai-voice-sales-call-notes` |
 | 「AI Voiceの録音から、さっきの商談で誰がどれだけ話したかを見せて」 | `ai-voice-talk-analysis` |
+| 「AI Voiceの録音から、さっきの会議のグラレコを作って」 | `ai-voice-graphic-recording` |
 
 Naming the skill (for example `/ai-voice-meeting-minutes`) also works.
 
@@ -55,6 +57,7 @@ For manager-facing requests, route by subject: personal activity goes to daily-r
 - Supported surface: Treasure AI Studio. Treasure Work is not covered by this release.
 - The AI Voice connector is connected for connector skills. CDP skills need an enabled export, an approved database/organization, read permission, and `tdx`. Do not switch TD profiles.
 - Talk analysis and the harassment dashboard use Python 3.8+ and the standard library. The synthetic SQL regression tests use Python 3.9+ because their time-zone stand-ins use `zoneinfo`.
+- Graphic recording uses the built-in image generation in Treasure AI Studio (`tas-imggen`, backed by OpenAI). It is not available on free accounts or where the account has turned it off. The approved text is sent to the image model, and each image uses credits.
 - Use the user's own recordings by default. Other-owner full content requires established access and the applicable selection confirmation. A role assertion or confirmation does not grant access.
 - CDP table-guide/digest content reads use frozen organization/recording pairs. Preview returns no transcript, summary, action-item, or inferred-title fields. Missing metadata does not authorize orphan summaries/segments.
 - Creator email, not current device assignment, identifies personal usage. Null, empty, and whitespace-only creators form an unknown-creator bucket: included in total recordings/hours, excluded from identified-person counts. Current device assignment is shown only in the device view.

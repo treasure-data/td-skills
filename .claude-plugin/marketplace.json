@@ -236,7 +236,7 @@
     },
     {
       "name": "treasure-ai-voice",
-      "description": "Treasure AI Voice skills. Connector skills turn recordings into meeting minutes, sales call notes, follow-up email drafts, daily reports, and talk analysis. CDP skills read the AI Voice tables exported to Treasure Data CDP for a table guide, meeting digests, usage reports, and a review of suspected customer harassment for authorized CDP exports.",
+      "description": "Treasure AI Voice skills. Connector skills turn recordings into meeting minutes, sales call notes, follow-up email drafts, daily reports, talk analysis, and graphic recording images. CDP skills read the AI Voice tables exported to Treasure Data CDP for a table guide, meeting digests, usage reports, and a review of suspected customer harassment for authorized CDP exports.",
       "source": "./",
       "strict": false,
       "skills": [
@@ -247,6 +247,7 @@
         "./treasure-ai-voice/ai-voice-cdp-usage-report",
         "./treasure-ai-voice/ai-voice-daily-report",
         "./treasure-ai-voice/ai-voice-followup-email",
+        "./treasure-ai-voice/ai-voice-graphic-recording",
         "./treasure-ai-voice/ai-voice-meeting-minutes",
         "./treasure-ai-voice/ai-voice-sales-call-notes",
         "./treasure-ai-voice/ai-voice-talk-analysis"
