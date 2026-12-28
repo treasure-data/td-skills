@@ -168,6 +168,15 @@ tests:
   - prompt: "Copy the Engage email template from the Marketing Team workspace to the EMEA workspace"
     expected: engage
 
+  - prompt: "Build a sign-up form landing page in Engage Studio that saves submissions to a TD table"
+    expected: engage-landing-page
+
+  - prompt: "Migrate our SFMC CloudPage consent form to an Engage landing page and zip it for upload"
+    expected: engage-landing-page
+
+  - prompt: "Our landing page form writes rows but the RT journey never fires, what's wrong?"
+    expected: engage-landing-page
+
   # === Document Skills ===
 
   - prompt: "Create a PowerPoint presentation about our Q4 results"

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Register your interest</title>
+  <link rel="icon" href="data:,">
+  <!-- Relative paths only: "/style.css" would resolve to the domain root, not this slug -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="lang">
+      <label for="lang" data-i18n="label.lang">Language</label>
+      <select id="lang" data-skip>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+    </div>
+
+    <h1 data-i18n="title">Register your interest</h1>
+    <p class="lead" data-i18n="lead">Tell us a little about yourself and we will be in touch.</p>
+
+    <!-- Every named control becomes a column: name="phone_number" → phone_number -->
+    <form id="lp-form" novalidate>
+      <div class="row">
+        <label for="name" data-i18n="label.name">Name*</label>
+        <input type="text" id="name" name="name" required maxlength="200" autocomplete="name">
+      </div>
+      <div class="row">
+        <label for="email" data-i18n="label.email">Email address*</label>
+        <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" data-msg="msg.email">
+      </div>
+      <div class="row">
+        <label for="country" data-i18n="label.country">Country*</label>
+        <select id="country" name="country" required>
+          <option value="" data-i18n="opt.select">Please select</option>
+          <option value="SG" data-i18n="opt.sg">Singapore</option>
+          <option value="JP" data-i18n="opt.jp">Japan</option>
+          <option value="OTHER" data-i18n="opt.other">Other</option>
+        </select>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" name="marketing_consent">
+        <span data-i18n="label.marketing">I would like to receive marketing emails</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="privacy_consent" required data-msg="msg.consent">
+        <span data-i18n-html="label.privacy">I agree to the Privacy Policy*</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" id="submit" data-i18n="button.submit">Submit</button>
+        <p id="send-error" class="error" hidden data-i18n="msg.send">Sorry, your submission could not be sent.</p>
+      </div>
+    </form>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="form.js"></script>
+</body>
+</html>

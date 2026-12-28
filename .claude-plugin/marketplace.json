@@ -113,6 +113,15 @@
       ]
     },
     {
+      "name": "engage-skills",
+      "description": "Treasure Engage Studio Landing Pages: build, migrate, test, package and publish static form, survey, sign-up and consent pages that write to Treasure Data or trigger RT 2.0 journeys, with a starter kit, package checks and a headless submit test",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./engage-skills/engage-landing-page"
+      ]
+    },
+    {
       "name": "creative-skills",
       "description": "Multi-channel ad ideation for email, SMS, and Instagram campaigns with structured creative direction workflows, brand compliance validation, brand guideline onboarding, creative brief architect, and image brand compliance review",
       "source": "./",

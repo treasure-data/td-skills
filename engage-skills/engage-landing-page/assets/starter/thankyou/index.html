@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Thank you</title>
+  <link rel="icon" href="data:,">
+  <!-- This page lives in thankyou/, so shared files are one level up -->
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1 data-i18n="ty.heading">Thank you for your submission.</h1>
+    <p class="lead" data-i18n="ty.lead">We have received your details.</p>
+    <p><a id="back" href="../" data-i18n="ty.back">&laquo; Back to the form</a></p>
+  </main>
+  <script src="../config.js"></script>
+  <script src="../i18n.js"></script>
+  <script>
+    /* Same language as the form: ?lang= from the redirect, else default_lang */
+    (function () {
+      var T = window.LP_I18N || {}, C = window.LP_CONFIG || {};
+      var want = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+      var lang = T[want] ? want : (C.default_lang || 'en');
+      if (!T[lang]) return;
+      document.documentElement.lang = lang;
+      if (T[lang]['ty.title']) document.title = T[lang]['ty.title'];
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var v = T[lang][el.getAttribute('data-i18n')]; if (v) el.textContent = v;
+      });
+      document.getElementById('back').href = '../?lang=' + encodeURIComponent(lang);
+    }());
+  </script>
+</body>
+</html>

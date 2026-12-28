@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f6f4; color: #1d1d1f; font: 15px/1.5 "Segoe UI", Arial, Helvetica, sans-serif; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+.lang { display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; }
+.lang select { padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
+h1 { margin: 24px 0 6px; font-size: 30px; }
+.lead { margin: 0 0 24px; color: #555; }
+form { background: #fff; border-radius: 8px; padding: 28px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.row { margin-bottom: 16px; }
+.row label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+.row input, .row select { width: 100%; padding: 11px 12px; border: 1px solid #c9c9c9; border-radius: 4px; font: inherit; background: #fff; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0; font-size: 14px; cursor: pointer; }
+.check input { width: 17px; height: 17px; margin: 2px 0 0; flex: none; }
+.actions { margin-top: 24px; text-align: center; }
+button { min-width: 180px; padding: 12px 24px; border: 0; border-radius: 999px; background: #1d1d1f; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button[disabled] { opacity: .6; cursor: wait; }
+.error { color: #c0392b; font-size: 14px; }
+@media (max-width: 480px) { form { padding: 20px 16px; } h1 { font-size: 24px; } }
