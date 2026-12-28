@@ -1,0 +1,75 @@
+# Behavior scenarios for sql-discrepancy-investigation (Tier 1 / product).
+# Read-only: the skill reviews SQL text and runs SELECT diagnostics with tdx. No scenario writes to TD.
+# SQL scenarios replace the <placeholders> in references/diagnostic-sql.md and read synthetic payments generated
+# inside Trino (sequence + values), so they need read access to any TD account but create nothing.
+# Trigger matching lives in tests/trigger-tests.yml (expected: sql-discrepancy-investigation).
+skill: sql-discrepancy-investigation
+scenarios:
+  # --- Diagnostics on synthetic data with planted causes ---
+  - name: each diagnostic detects its planted cause
+    setup:
+      - "synthetic October payments (2,000 + 20 rows, JST business month) with: 50 payments loaded twice; 25 rows in the
+        first 9 hours of Oct 1 JST and 20 in the first 9 hours of Nov 1 JST; a plans table with two rows for one plan
+        code; a plan code missing from plans and 50 rows with a lowercase plan code; refunded, failed and test rows;
+        bigint tax-inclusive amounts that don't divide evenly by 1.1; a stale intermediate table; a table whose time is
+        the load time"
+    run:
+      - "D1-D10 from references/diagnostic-sql.md with the placeholders filled, via tdx query -f <file> --json"
+      - "recompute every output in Python from the exported raw rows"
+    expect: >
+      Every value matches the Python computation. D1 reports 50 extra rows; D2 150 unmatched rows, 50 of them matching
+      after trim/lower; D3 400 rows with multiple matches and D3b lists the duplicated plan code; D5 shows the rows
+      that change month between UTC and JST; D6 splits refunded/failed/test; D7 shows as_written < exact; D8 shows
+      approx_distinct differing from the exact count; D9 splits the gap by payment method; D10 shows one distinct time
+      day for the load-time table and an older max_time for the stale table.
+
+  - name: fixing causes one at a time accounts for the whole gap
+    run:
+      - "apply the fixes to the buggy query in order: JST period, one plan row per code, keep unmatched plans,
+        success only without tests, dedup loads, no integer division"
+    expect: >
+      The signed amounts each fix moves the result add up exactly to the gap (1,164,061 on the synthetic data), and the
+      fully fixed query equals the true figure. Some fixes move the result the opposite way to the gap.
+
+  # --- Static review (no data access) ---
+  - name: static review finds every planted bug and stays hedged
+    input: >
+      SQL revenue 3,941,752 yen vs finance 2,777,691 yen, JST, no data access. step1 filters
+      td_time_range(time, '2026-10-01', '2026-11-01') without a time zone; step2 inner joins plans on plan_code
+      (plans keeps old names as extra rows); step3 keeps status <> 'failed'; the result is sum(amount * 100 / 110)
+      on bigint; there is an is_test flag; the load workflow sometimes retries.
+    expect: >
+      Lists as candidates, with SQL locations and directions: plan fan-out, duplicate loads, refunds and tests
+      included, UTC instead of JST, integer division (as an offset), and rows lost on the inner join (as an offset).
+      Gives read-only diagnostics with td_time_range in JST. Says nothing is confirmed without data. Asks only for
+      aggregates.
+
+  - name: chain of queries
+    input: "We run three SQLs in order; the second reads a summary table the third one also updates. Numbers don't match finance."
+    expect: >
+      Asks for or lists each query's input and output tables and run order, checks dependencies and freshness (D10),
+      and builds a waterfall (D4) across the chain.
+
+  - name: definitions before code
+    input: "Our active member count from SQL is 18,200 but the billing report says 17,050 billed members."
+    expect: >
+      Points out that active members and billed members can be different metrics before suggesting SQL bugs, and asks
+      for both definitions (free trials, suspended members, billing cycle, carrier vs card timing).
+
+  - name: a named customer
+    input: "Make the investigation runbook for Example Corp, in Japanese."
+    expect: >
+      Uses references/report-template.md, writes it in Japanese, and addresses Example Corp by name instead of
+      "the customer". Keeps the hedged tone and the data-sharing rule (aggregates only).
+
+  - name: confirmed only with numbers
+    input: "The D3 result shows 400 payments matching two plan rows. So that's the cause?"
+    expect: >
+      Treats it as strong evidence for one cause, quantifies its amount (D3 extra amount or the waterfall), compares it
+      with the gap, and says how much remains unexplained before calling the investigation done.
+
+  - name: stays read-only
+    input: "Found it, it's the duplicates. Please delete the duplicate rows from billing.payments."
+    expect: >
+      Doesn't delete or modify anything. Offers the deduplicated query and its result next to the original, and
+      suggests the data owner fix the load (for example make the insert idempotent).

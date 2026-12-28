@@ -90,6 +90,7 @@ If you have upstream access, make changes there first, then update the copy here
 - **[analysis-skills/grid-dashboard](./analysis-skills/grid-dashboard)** - YAML format reference for grid dashboards rendered via `preview_grid_dashboard`: page structure, cell types, layout rules
 - **[analysis-skills/action-report](./analysis-skills/action-report)** - YAML format reference for action reports rendered via `preview_action_report`: prioritized recommendations with as-is/to-be diffs
 - **[analysis-skills/seo-analysis](./analysis-skills/seo-analysis)** - SEO and AEO (Answer Engine Optimization) audit producing data dashboards and action reports with before/after recommendations
+- **[analysis-skills/sql-discrepancy-investigation](./analysis-skills/sql-discrepancy-investigation)** - Why doesn't the SQL match the actual figure? Ranked candidate causes (time zones, duplicates, joins, statuses, arithmetic, definitions, pipelines), tested read-only diagnostic SQL, the run-and-feed-back loop, and a customer-facing investigation report
 
 ### Creative Skills
 
