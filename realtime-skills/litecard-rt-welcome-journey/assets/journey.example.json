@@ -1,0 +1,31 @@
+{
+  "site": "ap01",
+  "ps_id": "1234567",
+  "journey_name": "Wallet pass welcome (RT) - TEST",
+  "stage_name": "Welcome",
+  "stale_exit_minutes": 30,
+  "required_entry_attrs": ["email_opt_in"],
+  "test_population": ["lc-test-1@example.com"],
+  "entry_profile_criteria": null,
+  "engage": {
+    "auth_id": "00000000-0000-0000-0000-000000000000",
+    "workspace_id": "00000000-0000-0000-0000-000000000000",
+    "campaign_id": "00000000-0000-0000-0000-000000000000",
+    "recipient_attr": "email",
+    "profile_attrs": ["full_name", "member_id", "membership_tier"]
+  },
+  "push": {
+    "auth_id": "00000000-0000-0000-0000-000000000000",
+    "listener_url": "https://bff-api.demo.litecard.io/api/v1/external/callback/LC_INBOUND_LISTENER/<businessId with # as %23>/<templateId>",
+    "member_id_attr": "member_id",
+    "title": "Welcome to <Brand> Membership",
+    "message": "{{imported.full_name}}, thanks for adding your membership card. Show it at checkout."
+  },
+  "_notes": {
+    "auth_id": "Engage Streaming / Realtime Webhook Activation authentication UUIDs: copy from the console page URL",
+    "required_entry_attrs": "consent attribute(s) the entry condition must reference, e.g. the email opt-in flag",
+    "test_population": "dedicated synthetic test members (master-key values) allowed to enter while testing; empty for production",
+    "entry_profile_criteria": "optional raw RT profileCriteria object; otherwise add the condition in the journey editor before `check`",
+    "listener_url": "Inbound Listener URL from the Litecard dashboard (template > integrations > LC Inbound Listener)"
+  }
+}

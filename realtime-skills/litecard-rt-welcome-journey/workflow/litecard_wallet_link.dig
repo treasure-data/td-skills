@@ -1,0 +1,38 @@
+# ID bridge for the Litecard welcome flow. For every member whose pass shows up (Litecard CARD_CREATE / CARD_DOWNLOAD,
+# externalId = member ID) or is listed in litecard_pass_backfill, send ONE WALLET_LINK key event {<master key>, externalId}
+# through the Personalization API. RT ID stitching then merges the externalId into the member's profile, so later
+# Litecard events (externalId only) resolve to the member with all imported attributes (~15 s).
+# Secrets: p13n.write_key (write-only key, bare), p13n.token (<account>/<instance>/<public token>, set by rt_setup.py secret).
+# Schedule: only if passes are issued well before members add them (see SKILL.md "Link timing"). Edit the _export block.
+timezone: UTC
+# schedule:
+#   cron>: "*/10 * * * *"
+
+_export:
+  td:
+    database: __DB__
+  lc:
+    event_table: __TABLE__                 # Litecard event table (raw externalId -> external_id)
+    master_table: __MASTER_DB__.__MASTER_TABLE__   # the PS master table
+    master_key: __MASTER_KEY__             # PS master key column = RT extLookupKey (e.g. email)
+    member_id_col: __MEMBER_ID_COL__       # master column that holds the Litecard externalId
+    p13n_url: https://__SITE__.p13n.in.treasuredata.com/public/__DB__/__TABLE__
+
++link:
+  td_for_each>: queries/pending_links.sql
+  _do:
+    +send:
+      http>: ${lc.p13n_url}
+      method: POST
+      content_format: json
+      content_type: application/vnd.treasuredata.v1+json
+      content:
+        event: WALLET_LINK
+        __MASTER_KEY__: "${td.each.member_key}"
+        externalId: "${td.each.external_id}"
+        forwarded_by: litecard_wallet_link
+      headers:
+        - Authorization: "TD1 ${secret:p13n.write_key}"
+        - WP13n-Token: ${secret:p13n.token}
+    +log:
+      td>: queries/log_link.sql

@@ -1,0 +1,14 @@
+{
+  "type": "And",
+  "conditions": [
+    {
+      "type": "And",
+      "conditionType": "BatchProfile",
+      "description": "",
+      "conditions": [
+        {"type": "Value", "leftValue": {"name": "email_opt_in"}, "operator": {"not": false, "rightValue": 1, "type": "Equal"}, "exclude": false},
+        {"type": "Value", "leftValue": {"name": "email"}, "operator": {"not": false, "rightValue": "lc-test-1@example.com", "type": "Equal"}, "exclude": false}
+      ]
+    }
+  ]
+}

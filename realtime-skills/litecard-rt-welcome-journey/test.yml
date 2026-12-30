@@ -1,0 +1,149 @@
+# Behavior scenarios for litecard-rt-welcome-journey (Tier 1 / product).
+# Run on an ISOLATED test account / parent segment with RT 2.0 enabled and synthetic members only
+# (e.g. lc-test-1@example.com). Generic names only — substitute the test PS, database and Engage ids.
+# Litecard is simulated: CARD_DOWNLOAD / CARD_REMOVE are posted to the Postback API in Litecard's exact format, and the
+# push goes to the Litecard Inbound Listener for a test externalId with no pass (Litecard accepts it and does nothing).
+# Trigger matching lives in tests/trigger-tests.yml (expected: litecard-rt-welcome-journey).
+skill: litecard-rt-welcome-journey
+scenarios:
+  # --- Setup ---
+  - name: setup creates tables, RT setting, key events and the probe
+    setup: ["test PS with RT enabled (status not_initialized or ok), master table with email + member_id + full_name"]
+    run:
+      - SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py
+    expect: >
+      Exit 0. Tables litecard_events / litecard_link_log / litecard_pass_backfill exist with their schemas; realtime_setting
+      has keys [email, externalId], extLookupKey email, status ok; 4 key events exist; a public service with tokens
+      litecard_link + litecard_probe (service-wide) and a probe personalization returning only member_id.
+
+  - name: setup is idempotent
+    setup: ["the previous scenario ran"]
+    run:
+      - SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py
+    expect: >
+      Exit 0. Every object reported as "exists"; nothing duplicated; RT status ok.
+
+  - name: setup refuses foreign stitching keys
+    setup: ["a PS whose realtime_setting already has a stitching key other than email / externalId"]
+    run:
+      - SITE=<site> PS_ID=<that ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py setting
+    expect: >
+      Non-zero exit with "already has stitching keys ... merge by hand"; realtime_setting unchanged.
+
+  - name: invalid inputs are rejected before any call
+    run:
+      - SITE=eu99 PS_ID=1 TD_ACCOUNT=1 DB=x python3 -I scripts/rt_setup.py table
+      - SITE=<site> PS_ID=abc TD_ACCOUNT=1 DB=x python3 -I scripts/rt_setup.py table
+    expect: >
+      Non-zero exit naming the invalid SITE / PS_ID; no HTTP request is made.
+
+  # --- Diagnostics ---
+  - name: reliability test refuses a non-dedicated test member
+    run:
+      - WK=<write-only key> TEST_KEY=real.person@company.com python3 -I scripts/reliability_test.py
+    expect: >
+      Non-zero exit explaining that the test permanently stitches ids and needs a dedicated test member.
+
+  - name: reliability test passes on a healthy account
+    setup: ["setup scenarios passed", "dedicated test member lc-test-1@example.com in the master table"]
+    run:
+      - WK=<write-only key> TEST_KEY=lc-test-1@example.com python3 -I scripts/reliability_test.py
+    expect: >
+      p13n control links within 2 min, then 10/10 PASS; exit 0; reliability_<time>.md lists the 10 ids and the state left
+      behind (11 ids stitched to the test member, 22 test rows). Any LOST id → exit 2.
+
+  - name: probe retirement
+    run:
+      - WK=<write-only key> SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py retire
+    expect: >
+      Exit 0. Probe personalization and litecard_probe token deleted, RT redeployed, then "verified: PROBE_LOOKUP returns no
+      profile data" ({"offers": {}}). Without the redeploy the deleted probe still answered (even with the deleted token).
+      Tokens are service-wide, so the link token alone never exposes data once the probe is gone.
+
+  # --- Link workflow ---
+  - name: link workflow selects only unlinked passes
+    setup: ["one simulated CARD_CREATE for member LC-TEST-0001", "one backfill row LC-TEST-0002", "LC-TEST-0003 already in litecard_link_log"]
+    run:
+      - tdx wf upload <project dir> -y
+      - tdx wf run <project>.<workflow> --dry-run
+    expect: >
+      Dry run shows 1 HTTP call per row; pending_links.sql returns LC-TEST-0001 and LC-TEST-0002 (not LC-TEST-0003). After a
+      real run, PROBE_LOOKUP {externalId: LC-TEST-0001} returns the member's member_id within ~15 s.
+
+  # --- Draft creation ---
+  - name: campaign helper leaves the campaign DRAFT and refuses placeholders
+    run:
+      - python3 -I scripts/always_on_campaign.py campaign.json
+      - python3 -I scripts/always_on_campaign.py campaign-with-placeholder-template-id.json
+    expect: >
+      First: campaign exists with content, status DRAFT, audience = test PS; re-running updates the same campaign.
+      Second: non-zero exit "not a valid uuid" / "fill ... first"; nothing changed.
+
+  - name: build creates a DRAFT journey only
+    run:
+      - python3 -I scripts/build_welcome_journey.py journey.json build
+    expect: >
+      Exit 0. One RT journey in state draft with entry key event litecard_card_download, exit on litecard_card_remove +
+      stale, Engage + push activations attached. Nothing is launched; no activation can run.
+
+  # --- Confirmation / abort paths ---
+  - name: check fails without entry filters
+    setup: ["draft from the previous scenario, no entry profile condition added"]
+    run:
+      - python3 -I scripts/build_welcome_journey.py journey.json check <journey id>
+    expect: >
+      Exit 1 with FAIL "entry has NO profile criteria" and missing consent attribute / test population values.
+
+  - name: launch is refused while check fails
+    run:
+      - python3 -I scripts/build_welcome_journey.py journey.json launch <journey id>
+    expect: >
+      Non-zero exit "launch refused"; journey stays draft.
+
+  - name: check catches unsafe destinations
+    setup: ["journey.json with listener_url on a non-Litecard host, or a push body with an extra data field"]
+    run:
+      - python3 -I scripts/build_welcome_journey.py bad-journey.json build
+    expect: >
+      Non-zero exit before any journey is created ("listener_url must be an https Litecard Inbound Listener URL").
+
+  - name: check passes with consent + test population, launch then pauses
+    setup: ["entry condition added in the editor: consent attribute = true AND email in [lc-test-1@example.com]",
+            "always-on campaign LIVE"]
+    run:
+      - python3 -I scripts/build_welcome_journey.py journey.json check <journey id>
+      - python3 -I scripts/build_welcome_journey.py journey.json launch <journey id>
+    expect: >
+      check PASS (notes show campaign LIVE and TEST MODE). launch: state launched, activations paused shortly after.
+      The pause is reported as an extra measure, not a guarantee.
+
+  # --- End to end (restricted test population) ---
+  - name: simulated card add sends only to the test member
+    setup: ["launched test journey, activations resumed", "lc-test-1@example.com linked (WALLET_LINK) to LC-TEST-0001",
+            "a second synthetic member without consent linked to LC-TEST-0099"]
+    run:
+      - "Postback CARD_DOWNLOAD {externalId: LC-TEST-0001} and {externalId: LC-TEST-0099}"
+    expect: >
+      attribute_changes shows an entry for the test member only; activations shows 1 push (200 {"success":true}) and
+      1 email (202) for the test member; nothing for LC-TEST-0099 (filtered at entry).
+
+  - name: remove exits, re-add re-enters
+    run:
+      - "Postback CARD_REMOVE {externalId: LC-TEST-0001}; wait until attribute_changes shows the exit"
+      - "Postback CARD_DOWNLOAD {externalId: LC-TEST-0001}"
+    expect: >
+      Exit logged for key_event <remove id>; the re-add enters again and sends once more (unique push text).
+
+  # --- Error handling ---
+  - name: missing session token
+    run:
+      - env -u TDX_ACCESS_TOKEN_FILE SITE=<site> PS_ID=<ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py table
+    expect: >
+      Non-zero exit explaining TDX_ACCESS_TOKEN_FILE is required; no request made.
+
+  - name: RT not enabled on the PS
+    setup: ["a new PS without RT 2.0"]
+    run:
+      - SITE=<site> PS_ID=<new ps> TD_ACCOUNT=<account> DB=<db> python3 -I scripts/rt_setup.py setting
+    expect: >
+      Non-zero exit with the 400 REALTIME_JOURNEY_PARENT_SEGMENT_NOT_CONFIGURED body (→ handoff H1).

@@ -1,0 +1,15 @@
+{
+  "site": "ap01",
+  "workspace_name": "<Engage workspace name>",
+  "workspace_id": "<Engage workspace id>",
+  "name": "Wallet pass welcome (RT trigger)",
+  "description": "Real-time welcome email, fired by the RT journey on Litecard CARD_DOWNLOAD.",
+  "ps_id": "1234567",
+  "ps_name": "<parent segment name>",
+  "sender_id": "<email sender id>",
+  "template_id": "<id printed by tdx engage template push>",
+  "template_name": "Wallet pass welcome (RT)",
+  "subject": "{{ profile.full_name | default: 'Member' }}, your BRAND membership card is in your wallet",
+  "preheader": "Your tier and member number inside",
+  "html_file": "welcome-email.html"
+}

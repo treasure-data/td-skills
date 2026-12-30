@@ -30,6 +30,7 @@
       "skills": [
         "./realtime-skills/rt-setup-personalization",
         "./realtime-skills/rt-setup-triggers",
+        "./realtime-skills/litecard-rt-welcome-journey",
         "./realtime-skills/rt-personalization-validation",
         "./realtime-skills/activations",
         "./realtime-skills/identity",
